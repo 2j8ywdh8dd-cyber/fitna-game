@@ -103,7 +103,7 @@ http.createServer((req,res)=>{
  const send=(s,d,t='application/json')=>{res.writeHead(s,{'Content-Type':t+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(d)};
  if(req.method==='GET'){
   const f={'/':'index.html','/admin':'admin.html'}[url];
-  return f?send(200,fs.readFileSync(path.join(__dirname',f)),'text/html'):send(404,'404','text/plain');
+  return f?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html'):send(404,'404','text/plain');
  }
  const chunks=[];let size=0;
  req.on('data',c=>{size+=c.length;if(size>1e6)req.destroy();else chunks.push(c)});
