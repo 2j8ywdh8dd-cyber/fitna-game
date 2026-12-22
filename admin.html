@@ -7,36 +7,20 @@
 <title>فِطنة | لوحة الإدارة</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:16px;
-  background:#123c43;color:#fff6e5;
-  font:17px system-ui;max-width:650px;margin:auto
-}
+body{margin:0;padding:16px;background:#123c43;color:#fff6e5;font:17px system-ui;max-width:700px;margin:auto}
 h1{color:#ffb627;text-align:center}
-h2{font-size:21px}
-section{
-  background:#fff;color:#123c43;
-  padding:14px;border-radius:14px;margin:14px 0
-}
-input,button{
-  width:100%;padding:11px;margin:5px 0;
-  border-radius:10px;font:inherit
-}
+section{background:#fff;color:#123c43;padding:14px;border-radius:14px;margin:14px 0}
+input,button{width:100%;padding:11px;margin:5px 0;border-radius:10px;font:inherit}
 input{border:1px solid #aaa;background:#fff;color:#123c43}
-button{
-  border:0;background:#ffb627;color:#123c43;
-  font-weight:bold;cursor:pointer
-}
+button{border:0;background:#ffb627;color:#123c43;font-weight:bold;cursor:pointer}
 button.alt{background:#e5eeee}
 button.danger{background:#ffd5d0;color:#8c2018}
-button:disabled{opacity:.5}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .row button{flex:1;min-width:100px}
-small{color:#567}
-#msg{min-height:30px;text-align:center;color:#ffcf69}
-#lists button{text-align:right}
 .card{border:1px solid #ccd8d5;padding:10px;border-radius:10px;margin:10px 0}
 .hidden{display:none}
+#msg{min-height:30px;text-align:center;color:#ffcf69}
+small{color:#567}
 </style>
 </head>
 <body>
@@ -45,351 +29,272 @@ small{color:#567}
 <h2>لوحة إدارة القوائم والباقات</h2>
 
 <section id="login">
-  <input id="password" type="password" placeholder="كلمة مرور المشرف">
-  <button onclick="load()">دخول لوحة الإدارة</button>
+<input id="password" type="password" placeholder="كلمة مرور المشرف">
+<button onclick="load()">دخول لوحة الإدارة</button>
 </section>
 
-<p id="msg" role="status"></p>
+<p id="msg"></p>
 
 <div id="panel" class="hidden">
-  <section>
-    <h2>القوائم</h2>
-    <div id="lists"></div>
-    <button onclick="addCategory()">+ إضافة قائمة</button>
-    <button class="alt" onclick="exportData()">تنزيل نسخة احتياطية</button>
-    <label>
-      استعادة نسخة احتياطية
-      <input type="file" accept=".json,application/json" onchange="importData(this.files[0]);this.value=''">
-    </label>
-  </section>
+<section>
+<h2>القوائم الرئيسية</h2>
+<button onclick="setupCategories()">إنشاء الفئات السبع وباقاتها</button>
+<div id="lists"></div>
+<button onclick="addCategory()">+ إضافة قائمة جديدة</button>
+<button class="alt" onclick="exportData()">تنزيل نسخة احتياطية</button>
+<label>
+استعادة نسخة احتياطية
+<input type="file" accept=".json,application/json" onchange="importData(this.files[0]);this.value=''">
+</label>
+</section>
 
-  <section id="editor" class="hidden">
-    <h2 id="categoryTitle"></h2>
-    <div class="row">
-      <button onclick="renameCategory()">تعديل اسم القائمة</button>
-      <button class="danger" onclick="deleteCategory()">حذف القائمة</button>
-    </div>
+<section id="editor" class="hidden">
+<h2 id="categoryTitle"></h2>
+<div class="row">
+<button onclick="renameCategory()">تعديل الاسم</button>
+<button class="danger" onclick="deleteCategory()">حذف القائمة</button>
+</div>
+<h2>الباقات</h2>
+<div id="bundles"></div>
+<button onclick="addBundle()">+ إضافة باقة</button>
+</section>
 
-    <h2>الباقات</h2>
-    <div id="bundles"></div>
-    <button onclick="addBundle()">+ إضافة باقة</button>
-  </section>
-
-  <section id="questions" class="hidden">
-    <h2 id="bundleTitle"></h2>
-    <div id="questionList"></div>
-    <button onclick="addQuestion()">+ إضافة سؤال</button>
-    <button class="alt" onclick="closeBundle()">رجوع للباقات</button>
-  </section>
+<section id="questions" class="hidden">
+<h2 id="bundleTitle"></h2>
+<div id="questionList"></div>
+<button onclick="addQuestion()">+ إضافة سؤال</button>
+<button class="alt" onclick="closeBundle()">رجوع للباقات</button>
+</section>
 </div>
 
 <script>
-const $ = s => document.querySelector(s);
+const $=s=>document.querySelector(s);
+let C=[],categoryIndex=-1,bundleIndex=-1;
 
-let C = [];
-let categoryIndex = -1;
-let bundleIndex = -1;
+const presets=[
+["إسلاميات",["القرآن الكريم","الأنبياء والرسل","السيرة النبوية","الصحابة","الفقه الإسلامي","الحديث الشريف","الغزوات","التاريخ الإسلامي","العبادات","معلومات إسلامية"]],
+["ألغاز ومضحكات",["ألغاز منطقية","ألغاز رياضية","ألغاز كلمات","ألغاز ذكاء","ألغاز صعبة","خمن الشيء","من أنا؟","ألغاز شعبية","ألغاز خداع","أسئلة مضحكة"]],
+["رياضة",["كرة القدم","كأس العالم","الدوري الأوروبي","الدوري الإنجليزي","الدوري الإسباني","المنتخبات","الأولمبياد","كرة السلة","رياضات قتالية","أرقام قياسية"]],
+["تاريخ",["الحضارات القديمة","التاريخ الإسلامي","تاريخ الأردن","التاريخ العربي","الحروب والمعارك","الإمبراطوريات","تاريخ أوروبا","تاريخ آسيا","شخصيات تاريخية","أحداث غيرت العالم"]],
+["عربي",["النحو","الصرف","البلاغة","الشعر الجاهلي","الشعر العباسي","الأدب العربي","معاني المفردات","الإملاء","العروض","الأمثال العربية"]],
+["جغرافيا",["عواصم العالم","أنهار العالم","جبال وقمم","بحار ومضائق","دول وحدود","جزر وأرخبيلات","جغرافيا عربية","المناخ","الخرائط","مدن ومعالم"]],
+["علوم",["الفيزياء","الكيمياء","الأحياء","الفضاء والفلك","جسم الإنسان","الأرض والجيولوجيا","الاختراعات","التكنولوجيا","علم الحيوان","العلوم العامة"]]
+];
 
-function message(text){
-  $('#msg').textContent = text;
-}
-
-function esc(value){
-  return String(value).replace(/[&<>"']/g, c =>
-    '&#' + c.charCodeAt(0) + ';'
-  );
-}
+function message(t){$("#msg").textContent=t}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 
 async function request(data){
-  const response = await fetch('/api/admin',{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json',
-      'x-key':encodeURIComponent($('#password').value)
-    },
-    body:JSON.stringify(data)
-  });
-
-  const result = await response.json();
-
-  if(!response.ok){
-    throw new Error(result.error || 'حدث خطأ');
-  }
-
-  return result;
+ const r=await fetch("/api/admin",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","x-key":encodeURIComponent($("#password").value)},
+  body:JSON.stringify(data)
+ });
+ const result=await r.json();
+ if(!r.ok)throw new Error(result.error||"حدث خطأ");
+ return result;
 }
 
 async function load(){
-  try{
-    const result = await request({});
-    C = result.cats || [];
-
-    $('#panel').classList.remove('hidden');
-    $('#login').classList.add('hidden');
-
-    message('تم الدخول بنجاح');
-    drawLists();
-  }catch(error){
-    message(error.message);
-  }
+ try{
+  const r=await request({});
+  C=r.cats||[];
+  $("#panel").classList.remove("hidden");
+  $("#login").classList.add("hidden");
+  message("تم الدخول بنجاح");
+  drawLists();
+ }catch(e){message(e.message)}
 }
 
 async function save(){
-  try{
-    const result = await request({cats:C});
-    C = result.cats || [];
-    message('تم الحفظ بنجاح');
-    drawLists();
+ try{
+  const r=await request({cats:C});
+  C=r.cats||C;
+  message("تم الحفظ بنجاح");
+  drawLists();
+  if(categoryIndex>=0)drawBundles();
+  if(bundleIndex>=0)drawQuestions();
+ }catch(e){message(e.message)}
+}
 
-    if(categoryIndex >= 0){
-      drawBundles();
-    }
-    if(bundleIndex >= 0){
-      drawQuestions();
-    }
-  }catch(error){
-    message(error.message);
+async function setupCategories(){
+ if(!confirm("سيتم إنشاء الفئات السبع والباقات العشر داخل كل فئة. لن تُحذف القوائم الحالية. متابعة؟"))return;
+ for(const [name,bundles] of presets){
+  let category=C.find(c=>c.name===name);
+  if(!category){
+   category={id:crypto.randomUUID(),name,bundles:[]};
+   C.push(category);
   }
+  for(const bundleName of bundles){
+   if(!category.bundles.some(b=>b.name===bundleName)){
+    category.bundles.push({
+     id:crypto.randomUUID(),
+     name:bundleName,
+     questions:[]
+    });
+   }
+  }
+ }
+ await save();
+ message("تم تجهيز 7 فئات و70 باقة. الباقات تحتاج إضافة الأسئلة.");
 }
 
 function drawLists(){
-  $('#lists').innerHTML = C.map((c,i)=>`
-    <button class="alt" onclick="openCategory(${i})">
-      ${esc(c.name)}
-      (${c.bundles.length} باقة)
-    </button>
-  `).join('');
+ $("#lists").innerHTML=C.map((c,i)=>`
+ <button class="alt" onclick="openCategory(${i})">
+ ${esc(c.name)} (${(c.bundles||[]).length} باقة)
+ </button>`).join("");
 }
 
 function openCategory(i){
-  categoryIndex = i;
-  bundleIndex = -1;
-
-  $('#editor').classList.remove('hidden');
-  $('#questions').classList.add('hidden');
-
-  drawBundles();
+ categoryIndex=i;bundleIndex=-1;
+ $("#editor").classList.remove("hidden");
+ $("#questions").classList.add("hidden");
+ drawBundles();
 }
 
 function drawBundles(){
-  if(categoryIndex < 0 || !C[categoryIndex]) return;
-
-  const c = C[categoryIndex];
-
-  $('#categoryTitle').textContent = c.name;
-  $('#bundles').innerHTML = c.bundles.map((b,i)=>`
-    <div class="card">
-      <b>${esc(b.name)}</b>
-      <p>عدد الأسئلة: ${b.questions.length}</p>
-      <div class="row">
-        <button onclick="openBundle(${i})">فتح الباقة</button>
-        <button class="alt" onclick="renameBundle(${i})">تعديل الاسم</button>
-        <button class="danger" onclick="deleteBundle(${i})">حذف</button>
-      </div>
-    </div>
-  `).join('');
+ const c=C[categoryIndex];
+ if(!c)return;
+ $("#categoryTitle").textContent=c.name;
+ $("#bundles").innerHTML=(c.bundles||[]).map((b,i)=>`
+ <div class="card">
+ <b>${esc(b.name)}</b>
+ <p>عدد الأسئلة: ${(b.questions||[]).length}</p>
+ <div class="row">
+ <button onclick="openBundle(${i})">فتح الباقة</button>
+ <button class="alt" onclick="renameBundle(${i})">تعديل الاسم</button>
+ <button class="danger" onclick="deleteBundle(${i})">حذف</button>
+ </div></div>`).join("");
 }
 
 async function addCategory(){
-  const name = prompt('اسم القائمة الجديدة');
-  if(!name || !name.trim()) return;
-
-  C.push({
-    id:crypto.randomUUID(),
-    name:name.trim(),
-    bundles:[]
-  });
-
-  await save();
+ const name=prompt("اسم القائمة الجديدة");
+ if(!name||!name.trim())return;
+ C.push({id:crypto.randomUUID(),name:name.trim(),bundles:[]});
+ await save();
 }
 
 async function renameCategory(){
-  if(categoryIndex < 0) return;
-
-  const name = prompt('الاسم الجديد',C[categoryIndex].name);
-  if(!name || !name.trim()) return;
-
-  C[categoryIndex].name = name.trim();
-  await save();
+ const c=C[categoryIndex];
+ const name=prompt("الاسم الجديد",c.name);
+ if(!name||!name.trim())return;
+ c.name=name.trim();await save();
 }
 
 async function deleteCategory(){
-  if(categoryIndex < 0) return;
-
-  if(!confirm('هل تريد حذف القائمة وكل الباقات والأسئلة التابعة لها؟')) return;
-
-  C.splice(categoryIndex,1);
-  categoryIndex = -1;
-  bundleIndex = -1;
-
-  $('#editor').classList.add('hidden');
-  $('#questions').classList.add('hidden');
-
-  await save();
+ if(!confirm("حذف القائمة وكل محتوياتها؟"))return;
+ C.splice(categoryIndex,1);
+ categoryIndex=-1;bundleIndex=-1;
+ $("#editor").classList.add("hidden");
+ $("#questions").classList.add("hidden");
+ await save();
 }
 
 async function addBundle(){
-  if(categoryIndex < 0) return;
-
-  const name = prompt('اسم الباقة الجديدة');
-  if(!name || !name.trim()) return;
-
-  C[categoryIndex].bundles.push({
-    id:crypto.randomUUID(),
-    name:name.trim(),
-    questions:[]
-  });
-
-  await save();
+ const name=prompt("اسم الباقة");
+ if(!name||!name.trim())return;
+ C[categoryIndex].bundles.push({
+  id:crypto.randomUUID(),name:name.trim(),questions:[]
+ });
+ await save();
 }
 
 async function renameBundle(i){
-  const b = C[categoryIndex].bundles[i];
-  const name = prompt('اسم الباقة الجديد',b.name);
-
-  if(!name || !name.trim()) return;
-
-  b.name = name.trim();
-  await save();
+ const b=C[categoryIndex].bundles[i];
+ const name=prompt("الاسم الجديد",b.name);
+ if(!name||!name.trim())return;
+ b.name=name.trim();await save();
 }
 
 async function deleteBundle(i){
-  if(!confirm('حذف هذه الباقة وكل أسئلتها؟')) return;
-
-  C[categoryIndex].bundles.splice(i,1);
-  bundleIndex = -1;
-
-  $('#questions').classList.add('hidden');
-  await save();
+ if(!confirm("حذف الباقة وأسئلتها؟"))return;
+ C[categoryIndex].bundles.splice(i,1);
+ bundleIndex=-1;
+ $("#questions").classList.add("hidden");
+ await save();
 }
 
 function openBundle(i){
-  bundleIndex = i;
-  $('#questions').classList.remove('hidden');
-  drawQuestions();
-
-  $('#questions').scrollIntoView({behavior:'smooth'});
+ bundleIndex=i;
+ $("#questions").classList.remove("hidden");
+ drawQuestions();
+ $("#questions").scrollIntoView({behavior:"smooth"});
 }
 
 function closeBundle(){
-  bundleIndex = -1;
-  $('#questions').classList.add('hidden');
+ bundleIndex=-1;
+ $("#questions").classList.add("hidden");
 }
 
 function drawQuestions(){
-  if(categoryIndex < 0 || bundleIndex < 0) return;
-
-  const b = C[categoryIndex].bundles[bundleIndex];
-
-  $('#bundleTitle').textContent =
-    b.name + ' - ' + b.questions.length + ' سؤال';
-
-  $('#questionList').innerHTML = b.questions.map((q,i)=>`
-    <div class="card">
-      <b>${i+1}. ${esc(q.q)}</b>
-      <p>الإجابة: ${esc(q.a)}</p>
-      <div class="row">
-        <button onclick="editQuestion(${i})">تعديل</button>
-        <button class="danger" onclick="deleteQuestion(${i})">حذف</button>
-      </div>
-    </div>
-  `).join('');
+ const b=C[categoryIndex].bundles[bundleIndex];
+ if(!b)return;
+ $("#bundleTitle").textContent=b.name+" - "+b.questions.length+" سؤال";
+ $("#questionList").innerHTML=b.questions.map((q,i)=>`
+ <div class="card">
+ <b>${i+1}. ${esc(q.q)}</b>
+ <p>الإجابة: ${esc(q.a)}</p>
+ <div class="row">
+ <button onclick="editQuestion(${i})">تعديل</button>
+ <button class="danger" onclick="deleteQuestion(${i})">حذف</button>
+ </div></div>`).join("");
 }
 
 async function addQuestion(){
-  const q = prompt('اكتب السؤال');
-  if(!q || !q.trim()) return;
-
-  const a = prompt('اكتب الإجابة الصحيحة');
-  if(!a || !a.trim()) return;
-
-  C[categoryIndex].bundles[bundleIndex].questions.push({
-    q:q.trim(),
-    a:a.trim()
-  });
-
-  await save();
+ const q=prompt("اكتب السؤال");
+ if(!q||!q.trim())return;
+ const a=prompt("اكتب الإجابة الصحيحة");
+ if(!a||!a.trim())return;
+ C[categoryIndex].bundles[bundleIndex].questions.push({q:q.trim(),a:a.trim()});
+ await save();
 }
 
 async function editQuestion(i){
-  const item = C[categoryIndex].bundles[bundleIndex].questions[i];
-
-  const q = prompt('تعديل السؤال',item.q);
-  if(!q || !q.trim()) return;
-
-  const a = prompt('تعديل الإجابة',item.a);
-  if(!a || !a.trim()) return;
-
-  item.q = q.trim();
-  item.a = a.trim();
-
-  await save();
+ const item=C[categoryIndex].bundles[bundleIndex].questions[i];
+ const q=prompt("تعديل السؤال",item.q);
+ if(!q||!q.trim())return;
+ const a=prompt("تعديل الإجابة",item.a);
+ if(!a||!a.trim())return;
+ item.q=q.trim();item.a=a.trim();await save();
 }
 
 async function deleteQuestion(i){
-  if(!confirm('هل تريد حذف السؤال؟')) return;
-
-  C[categoryIndex].bundles[bundleIndex].questions.splice(i,1);
-  await save();
+ if(!confirm("حذف السؤال؟"))return;
+ C[categoryIndex].bundles[bundleIndex].questions.splice(i,1);
+ await save();
 }
 
 function exportData(){
-  const file = new Blob(
-    [JSON.stringify(C,null,2)],
-    {type:'application/json'}
-  );
-
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = 'fitna-backup.json';
-  link.click();
-
-  URL.revokeObjectURL(url);
+ const blob=new Blob([JSON.stringify(C,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="fitna-backup.json";a.click();
+ URL.revokeObjectURL(url);
 }
 
 async function importData(file){
-  if(!file) return;
-
-  try{
-    const data = JSON.parse(await file.text());
-
-    if(!Array.isArray(data)) throw new Error();
-
-    for(const c of data){
-      if(!c || typeof c.name !== 'string' || !Array.isArray(c.bundles)){
-        throw new Error();
-      }
-
-      for(const b of c.bundles){
-        if(typeof b.name !== 'string' || !Array.isArray(b.questions)){
-          throw new Error();
-        }
-
-        for(const q of b.questions){
-          if(typeof q.q !== 'string' || typeof q.a !== 'string'){
-            throw new Error();
-          }
-        }
-      }
+ if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data))throw new Error();
+  for(const c of data){
+   if(!c||typeof c.name!=="string"||!Array.isArray(c.bundles))throw new Error();
+   for(const b of c.bundles){
+    if(typeof b.name!=="string"||!Array.isArray(b.questions))throw new Error();
+    for(const q of b.questions){
+     if(typeof q.q!=="string"||typeof q.a!=="string")throw new Error();
     }
-
-    if(!confirm('استبدال جميع القوائم والباقات الحالية؟')) return;
-
-    C = data;
-    categoryIndex = -1;
-    bundleIndex = -1;
-
-    await save();
-
-    $('#editor').classList.add('hidden');
-    $('#questions').classList.add('hidden');
-
-  }catch(error){
-    message('الملف غير صالح أو تعذرت استعادته');
+   }
   }
+  if(!confirm("استبدال جميع القوائم الحالية بالملف؟"))return;
+  C=data;categoryIndex=-1;bundleIndex=-1;
+  await save();
+  $("#editor").classList.add("hidden");
+  $("#questions").classList.add("hidden");
+ }catch(e){message("الملف غير صالح أو تعذرت استعادته")}
 }
 </script>
 </body>
 </html>
+
