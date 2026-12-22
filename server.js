@@ -15,7 +15,7 @@ const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','�
 const rooms = new Map();
 const uid = () => crypto.randomUUID();
 const clean = (s,n) => String(s ?? '').trim().slice(0,n);
-const norm = s => String(s)
+const norm = s => String(s ?? '')
   .replace(/[\u064B-\u065F\u0640]/g,'')
   .replace(/[أإآ]/g,'ا')
   .replace(/ة/g,'ه')
@@ -42,23 +42,36 @@ const STARTER_BANK = {
   'القرآن الكريم': [
     { q: 'ما أطول سورة في القرآن الكريم؟', a: 'البقرة' },
     { q: 'ما السورة التي تُعرف بقلب القرآن؟', a: 'يس' },
-    { q: 'كم عدد سور القرآن الكريم؟', a: '114' }
+    { q: 'كم عدد سور القرآن الكريم؟', a: '114' },
+    { q: 'ما أقصر سورة في القرآن الكريم؟', a: 'الكوثر' }
   ],
   'السيرة النبوية': [
     { q: 'ما اسم ناقة النبي ﷺ يوم الهجرة؟', a: 'القصواء' },
-    { q: 'في أي عام وقعت غزوة بدر؟', a: '2 هـ' }
+    { q: 'في أي عام هجري وقعت غزوة بدر؟', a: '2' },
+    { q: 'ما اسم غار ثور الذي اختبأ فيه النبي ﷺ وصاحبه؟', a: 'ثور' }
   ],
   'تاريخ الأردن': [
     { q: 'ما المدينة الأردنية الملقبة بالمدينة الوردية؟', a: 'البتراء' },
-    { q: 'ما اسم قلعة عجلون التاريخية الأخرى؟', a: 'قلعة الربض' }
+    { q: 'ما اسم قلعة عجلون التاريخية الأخرى؟', a: 'قلعة الربض' },
+    { q: 'ما أقدم مدينة مأهولة في الأردن؟', a: 'عمان' }
   ],
   'دول وعواصم': [
     { q: 'ما عاصمة الأردن؟', a: 'عمان' },
-    { q: 'ما عاصمة اليابان؟', a: 'طوكيو' }
+    { q: 'ما عاصمة اليابان؟', a: 'طوكيو' },
+    { q: 'ما عاصمة مصر؟', a: 'القاهرة' }
   ],
   'كرة القدم': [
     { q: 'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', a: '11' },
-    { q: 'أي منتخب فاز بكأس العالم 2022؟', a: 'الأرجنتين' }
+    { q: 'أي منتخب فاز بكأس العالم 2022؟', a: 'الأرجنتين' },
+    { q: 'كم مدة شوط المباراة الأصلي في كرة القدم بالدقائق؟', a: '45' }
+  ],
+  'الفضاء والكواكب': [
+    { q: 'ما أكبر كوكب في المجموعة الشمسية؟', a: 'المشتري' },
+    { q: 'ما الكوكب المعروف بالكوكب الأحمر؟', a: 'المريخ' }
+  ],
+  'جسم الإنسان': [
+    { q: 'ما أكبر عضو في جسم الإنسان؟', a: 'الجلد' },
+    { q: 'كم عدد العظام التقريبي في جسم الإنسان البالغ؟', a: '206' }
   ]
 };
 
@@ -78,8 +91,9 @@ function makeDefaults(){
 function seedEmptyBundles(list){
   for(const c of list){
     for(const b of (c.bundles||[])){
-      if(!b.questions || !b.questions.length){
-        b.questions = [...(STARTER_BANK[b.name]||[])];
+      if(!Array.isArray(b.questions))b.questions=[];
+      if(!b.questions.length && STARTER_BANK[b.name]){
+        b.questions=[...STARTER_BANK[b.name]];
       }
     }
   }
@@ -93,18 +107,20 @@ try{
   if(!Array.isArray(data))throw new Error('ملف البيانات غير صالح');
 
   cats=data.map(c=>({
-    id:c.id||uid(),
-    name:c.name,
+    id:clean(c.id,40)||uid(),
+    name:clean(c.name,30)||'تصنيف',
     bundles:(c.bundles||[
       {id:uid(),name:'الباقة القديمة',questions:c.questions||[]}
     ]).map(b=>({
-      id:b.id||uid(),
-      name:b.name||'باقة جديدة',
+      id:clean(b.id,40)||uid(),
+      name:clean(b.name,50)||'باقة جديدة',
       image:clean(b.image,500),
-      questions:(b.questions||[]).map(q=>({
-        q:clean(q.q,200),
-        a:clean(q.a,60)
-      }))
+      questions:(b.questions||[])
+        .map(q=>({
+          q:clean(q.q,200),
+          a:clean(q.a,60)
+        }))
+        .filter(q=>q.q && q.a)
     }))
   }));
   seedEmptyBundles(cats);
@@ -130,7 +146,7 @@ function generateInfiniteQuestion(bundle, used){
     () => {
       const a = crypto.randomInt(12, 90);
       const b = crypto.randomInt(5, 40);
-      const mul = crypto.randomInt(2, 12);
+      const mul = crypto.randomInt(2, 9);
       return {
         q: `ما ناتج (${a} + ${b}) × ${mul} - ${b}؟`,
         a: String((a+b)*mul - b)
@@ -148,27 +164,34 @@ function generateInfiniteQuestion(bundle, used){
         ['شيء يكتب ولا يقرأ، ما هو؟', 'القلم'],
         ['ما الشيء الذي كلما زاد نقص؟', 'العمر'],
         ['ما الشيء الذي له أسنان ولا يعض؟', 'المشط'],
-        ['ما الشيء الذي يمشي بلا رجلين ويدخل الأذنين؟', 'الصوت']
+        ['ما الشيء الذي يمشي بلا رجلين ويدخل الأذنين؟', 'الصوت'],
+        ['ما الشيء الذي له أوراق وليس بنبات؟', 'الكتاب']
       ];
       const [q, a] = pickRand(pairs);
       return { q, a };
+    },
+    () => {
+      const n = crypto.randomInt(10, 200);
+      return {
+        q: `ما ضعف العدد ${n}؟`,
+        a: String(n * 2)
+      };
     }
   ];
 
-  for(let attempt=0; attempt<25; attempt++){
+  for(let attempt=0; attempt<30; attempt++){
     const item = pickRand(generators)();
-    const key = `gen|${bundle.id}|${norm(item.q)}`;
+    const key = `gen|${bundle.id}|${norm(item.q)}|${norm(item.a)}`;
     if(!used.has(key)){
       used.add(key);
-      return { q: clean(item.q,200), a: clean(item.a,60), generated: true };
+      return { q: clean(item.q,200), a: clean(item.a,60) };
     }
   }
 
-  const half = crypto.randomInt(500, 500000);
+  const n = crypto.randomInt(100, 9999);
   return {
-    q: `تحدي سريع (${bundle.name}): ما ضعف العدد ${half}؟`,
-    a: String(half * 2),
-    generated: true
+    q: `سؤال سريع (${bundle.name}): ما ناتج ${n} + ${n}؟`,
+    a: String(n * 2)
   };
 }
 
@@ -239,12 +262,15 @@ function pick(r){
 }
 
 function toVote(r){
+  if(!r.q)fail('لا يوجد سؤال نشط');
+
   const m=new Map([
     [norm(r.q.a),{text:r.q.a,by:[],truth:true}]
   ]);
 
   for(const [p,t] of Object.entries(r.lies)){
     const k=norm(t);
+    if(!k)continue;
 
     if(!m.has(k)){
       m.set(k,{text:t,by:[]});
@@ -263,6 +289,7 @@ function toVote(r){
 
 function reveal(r){
   const add=(p,n)=>{
+    if(!r.players[p])return;
     r.players[p].score+=n;
     r.gain[p]=(r.gain[p]||0)+n;
   };
@@ -279,6 +306,7 @@ function reveal(r){
 
 function tick(r){
   const n=r.players.length;
+  if(!n)return;
   const late=r.end&&Date.now()>r.end;
 
   if(r.phase==='pick'&&late){
@@ -299,6 +327,7 @@ function view(r,i){
     me:i,
     round:r.round,
     rounds:ROUNDS,
+    infiniteRounds:INFINITE_ROUNDS,
     chooser:r.chooser,
 
     players:r.players.map(p=>({
@@ -407,7 +436,7 @@ function api(url,b){
       rooms.set(code,r);
 
     }else{
-      r=rooms.get(norm(b.code));
+      r=rooms.get(clean(b.code,10));
 
       if(!r)fail('الغرفة غير موجودة',404);
       if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
@@ -430,78 +459,4 @@ function api(url,b){
       character:CHARACTERS[r.players.length%CHARACTERS.length]
     });
 
-    if(r.players.length>1){
-      r.players.forEach(p=>p.ready=false);
-    }
-
-    return {code:r.code,token};
-  }
-
-  const r=rooms.get(String(b.code));
-
-  if(!r)fail('الغرفة غير موجودة',404);
-
-  const i=r.players.findIndex(p=>p.token===b.token);
-
-  if(i<0)fail('غير مصرح',403);
-
-  r.seen=Date.now();
-
-  tick(r);
-
-  const need=p=>{
-    if(r.phase!==p)fail('انتهت هذه المرحلة');
-  };
-
-  if(url==='/api/kick'){
-    if(i!==0)fail('المضيف فقط يستطيع طرد اللاعبين',403);
-
-    const target=Number(b.target);
-
-    if(!Number.isInteger(target)||target<1||target>=r.players.length){
-      fail('لا يمكن طرد هذا اللاعب');
-    }
-
-    r.players.splice(target,1);
-
-    const remapIndex=n=>
-      n===target?-1:(n>target?n-1:n);
-
-    const remapMap=obj=>Object.fromEntries(
-      Object.entries(obj||{}).flatMap(([k,v])=>{
-        const n=remapIndex(Number(k));
-        return n<0?[]:[[n,v]];
-      })
-    );
-
-    r.lies=remapMap(r.lies);
-    r.votes=remapMap(r.votes);
-    r.gain=remapMap(r.gain);
-
-    r.opts=(r.opts||[]).map(o=>({
-      ...o,
-      by:(o.by||[]).map(remapIndex).filter(n=>n>=0)
-    }));
-
-    if(r.chooser!==undefined){
-      r.chooser=remapIndex(r.chooser);
-    }
-
-    if(r.chooser<0&&r.phase==='pick'){
-      r.chooser=0;
-    }
-
-    if(r.phase==='vote'){
-      const keep=r.opts
-        .map((o,k)=>({o,k}))
-        .filter(x=>x.o.truth||x.o.by.length);
-
-      const keyMap=new Map(
-        keep.map((x,n)=>[x.k,n])
-      );
-
-      r.opts=keep.map(x=>x.o);
-
-      r.votes=Object.fromEntries(
-        Object.entries(r.votes).flatMap(([pl,k])=>
-          keyMap.has(k)?[[pl,keyMap.get(k)]
+    if(r.players.length
