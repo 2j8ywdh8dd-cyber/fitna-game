@@ -179,6 +179,11 @@ function beginIfConfirmed(r){
 
 function kick(r,target){
   if(!Number.isInteger(target)||target<1||target>=r.players.length)fail('لا يمكن طرد هذا اللاعب');
+  removePlayer(r,target);
+}
+
+// إذا خرج المضيف (رقم 0) يصير اللاعب التالي مضيفاً تلقائياً
+function removePlayer(r,target){
   r.players.splice(target,1);
 
   const remap=n=>n===target?-1:(n>target?n-1:n);
@@ -195,7 +200,7 @@ function kick(r,target){
 
   if(r.chooser!==undefined){
     r.chooser=remap(r.chooser);
-    if(r.chooser<0)r.chooser=target%r.players.length;
+    if(r.chooser<0)r.chooser=target%(r.players.length||1);
   }
 
   if(r.phase==='vote'){
@@ -206,7 +211,7 @@ function kick(r,target){
       Object.entries(r.votes).flatMap(([pl,k])=>keyMap.has(k)?[[pl,keyMap.get(k)]]:[])
     );
   }
-  if(r.phase==='setup')beginIfConfirmed(r);
+  if(r.phase==='setup'&&r.players.length)beginIfConfirmed(r);
 }
 
 function view(r,i){
@@ -293,16 +298,29 @@ function api(url,b){
 
     const token=uid();
     const character=CHARACTERS.find(c=>!r.players.some(p=>p.character===c));
-    r.players.push({name,token,score:0,bundleIds:[],confirmed:false,ready:false,character});
+    r.players.push({seen:Date.now(),name,token,score:0,bundleIds:[],confirmed:false,ready:false,character});
     r.players.forEach(p=>p.ready=false);
     return {code:r.code,token};
   }
 
   const r=rooms.get(norm(b.code));
   if(!r)fail('الغرفة غير موجودة',404);
-  const i=r.players.findIndex(p=>p.token===b.token);
-  if(i<0)fail('غير مصرح',403);
-  r.seen=Date.now();
+  const me=r.players.find(x=>x.token===b.token);
+  if(!me)fail('لم تعد داخل الغرفة',403);
+  r.seen=me.seen=Date.now();
+  // إزالة من انقطع أكثر من دقيقتين
+  if(r.phase!=='over'){
+    for(let j=r.players.length-1;j>=0;j--){
+      if(Date.now()-r.players[j].seen>120000)removePlayer(r,j);
+    }
+  }
+  const i=r.players.indexOf(me);
+  if(url==='/api/leave'){
+    if(r.phase!=='over')removePlayer(r,i);
+    if(!r.players.length)rooms.delete(r.code);
+    else tick(r);
+    return {left:true};
+  }
   tick(r);
 
   const need=p=>{ if(r.phase!==p)fail('انتهت هذه المرحلة'); };
@@ -366,6 +384,7 @@ function api(url,b){
     const t=clean(b.text,60);
     if(!t)fail('اكتب إجابة');
     if(norm(t)===norm(r.q.a))fail('هذه هي الإجابة الصحيحة! اكتب إجابة مضللة');
+    if(r.lies[i]!==undefined)fail('أرسلت إجابتك من قبل');
     r.lies[i]=t;
 
   }else if(url==='/api/vote'){
