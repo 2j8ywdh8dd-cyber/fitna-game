@@ -140,4 +140,79 @@ app.addEventListener('click',async e=>{
 });
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
 render();
-</script></body></html>
+</script>
+<!-- فِطنة: التصميم الجديد. الصق هذا الملف كاملاً في index.html قبل </body> مباشرة -->
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--card:#ffffff12;--line:#ffffff2b;--ink:#fbf6ea;--dim:#bdb6d8;--gold:#ffc95c;--ok:#6fe0b0}
+html{background:#171238}
+body{background:none;font-family:Tajawal,Tahoma,sans-serif}
+h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400}
+h1{font-size:4.2rem;line-height:1.2;text-shadow:0 4px 0 #8a4b2a,0 0 30px #ffc95c66}
+h2{font-size:1.7rem}
+.dock{background:#171238f2}
+.go{background:linear-gradient(#ffd77e,#f2a93b);color:#3a2000;box-shadow:0 5px 0 #a8651c,0 10px 24px #0005}
+.go:active{box-shadow:0 1px 0 #a8651c;transform:translateY(4px)}
+button,input,.row,.ans,.q{transition:transform .2s,background .3s,border-color .3s}
+.q{background:linear-gradient(160deg,#4a3b8f,#2c2463);border:2px solid #ffc95c80;box-shadow:0 10px 30px #0005}
+.grid>.ans:nth-child(4n+1),.grid>button[data-a=vote]:nth-child(4n+1){background:#e0607e33}
+.grid>.ans:nth-child(4n+2),.grid>button[data-a=vote]:nth-child(4n+2){background:#3fb8af33}
+.grid>.ans.ok{background:#2fae7a66;box-shadow:0 0 22px #6fe0b080}
+.grid>button.sel[data-a=vote]{background:#ffc95c40}
+.page.in{animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.96)}}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at 50% 110%,#7a3f7d,#2a1f5c 45%,#171238 80%)}
+#sky i{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite alternate}
+#sky svg{position:absolute;top:0;width:54px;transform-origin:top;animation:sw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.15}}
+@keyframes sw{from{rotate:-5deg}to{rotate:5deg}}
+.bar{height:14px;border-radius:9px;background:#0004;overflow:hidden}.bar b{display:block;height:100%;background:var(--gold)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:20px 0}
+.step{flex:1;font-weight:800;overflow-wrap:anywhere}.step .face{font-size:2.6rem}
+.step .block{border-radius:14px 14px 0 0;background:linear-gradient(#6b59b8,#3a2d78);padding-top:10px;animation:up .9s ease-out both;transform-origin:bottom}
+.step.first .face{font-size:4rem}.step.first .block{background:linear-gradient(#ffd77e,#d98e2b);color:#3a2000}
+.crown{font-size:2.8rem;animation:drop 1s 1s both}
+@keyframes up{from{transform:scaleY(0)}}
+@keyframes drop{from{opacity:0;transform:translateY(-120px) rotate(-30deg)}}
+.fall{position:fixed;top:-12px;width:9px;height:15px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+#mute{position:fixed;left:10px;bottom:calc(90px + env(safe-area-inset-bottom));padding:8px 11px;border-radius:50%;z-index:6}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
+</style>
+<script>
+(()=>{
+const sky=document.createElement('div');sky.id='sky';
+const lamp=(x,h)=>`<svg viewBox="0 0 40 ${h+50}" style="${x}"><path d="M20 0V${h}" stroke="#ffc95c88"/><path d="M12 ${h+8}L20 ${h}l8 8z M10 ${h+36}h20l-6 8h-8z" fill="#c9862f"/><path d="M12 ${h+8}h16l6 14-4 14H10L6 ${h+22}z" fill="#ffc95c" opacity=".75"/></svg>`;
+sky.innerHTML=Array.from({length:45},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*80}%;width:2px;height:2px;animation-delay:-${Math.random()*3}s"></i>`).join('')+lamp('left:3%',30)+lamp('right:4%',60);
+document.body.prepend(sky);
+
+let ac,muted=false;
+const mute=document.createElement('button');mute.id='mute';mute.textContent='🔊';mute.setAttribute('aria-label','الصوت');
+mute.onclick=()=>{muted=!muted;mute.textContent=muted?'🔇':'🔊'};document.body.append(mute);
+addEventListener('pointerdown',()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()});
+const play=notes=>{if(!ac||muted)return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})};
+
+const progress=()=>{const n=V.players.filter(p=>p.answered).length,all=V.players.length;return `<p>جاوب ${n} من ${all}</p><div class="bar"><b style="width:${n/all*100}%"></b></div>`};
+for(const k of ['write','vote']){const old=views[k];views[k]=()=>old()+progress()}
+
+views.over=()=>{
+  const s=[...V.players].sort((a,b)=>b.score-a.score);
+  const step=(p,h,medal,first)=>p?`<div class="step ${first?'first':''}">${first?'<div class="crown">👑</div>':''}<div class="face">${p.character}</div>${esc(p.name)}<div class="block" style="height:${h}px">${medal}<br>${p.score}</div></div>`:'';
+  return `<h1>مبروك ${esc(s[0].name)}</h1><div class="podium">${step(s[1],90,'🥈')}${step(s[0],130,'🏆',true)}${step(s[2],65,'🥉')}</div>${s.slice(3).map(p=>`<div class="row">${who(p)}<span class="pts">★ ${p.score}</span></div>`).join('')}${btn('leave','لعبة جديدة','new')}`;
+};
+
+const confetti=()=>{for(let i=0;i<90;i++){const e=document.createElement('i');e.className='fall';e.style.cssText=`left:${Math.random()*100}%;background:${['#ffc95c','#e0607e','#3fb8af','#fff'][i%4]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.5}s`;document.body.append(e);setTimeout(()=>e.remove(),6500)}};
+
+const draw=render;
+render=function(){
+  const before=screen;draw();
+  if(screen===before)return;
+  app.querySelector('.page')?.classList.add('in');
+  if(screen==='over'){confetti();play([523,659,784,1047,784,1047])}
+  else if(screen==='reveal')play([440,660,880]);
+  else if(screen==='write'||screen==='vote')play([660,880]);
+};
+redraw();
+})();
+</script>
+</body></html>
