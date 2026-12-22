@@ -340,7 +340,7 @@ function lobby(s){
  <div class="card">
   <h2>🚀 الاستعداد وبدء اللعبة</h2>
   <div class="lobby-actions">
-   <button onclick="act('/api/ready')">
+   <button onclick="act('/api/ready')" type="button">
     ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز ✓'}
    </button>
    ${s.isHost?`
