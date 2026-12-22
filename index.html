@@ -52,11 +52,37 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
  background:#e8c78e;text-align:right
 }
 .option:disabled{opacity:.65}
+
+/* عرض الباقات جنب بعضها */
+.bundle-list{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin:10px 0 18px;
+}
 .bundle{
  background:#285f62;border:1px solid #668b83;
- border-radius:12px;padding:12px;margin:8px 0
+ border-radius:12px;padding:9px;margin:0;
+ min-width:0;
 }
-.bundle button{width:100%;margin-top:7px}
+.bundle button{
+ width:100%;margin-top:7px;
+ font-size:14px;padding:9px 5px;
+}
+.bundle img{
+ width:100%;height:105px;
+ object-fit:cover;border-radius:9px;
+ margin-top:8px;
+}
+.bundle b{
+ display:block;
+ overflow-wrap:anywhere;
+}
+@media(min-width:600px){
+ .bundle-list{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+ }
+}
 .hidden{display:none!important}
 #message{color:#ffd18d;min-height:25px;text-align:center}
 .score{text-align:center;font-size:25px;color:#f5d69b}
@@ -308,22 +334,27 @@ function setup(s){
   <h2>اختيار الباقات</h2>
   <p>اختر 7 باقات بالضبط.</p>
   <p class="score">${chosen.length}/7</p>
+
   ${s.cats.map(c=>`
    <h3>${esc(c.name)}</h3>
-   ${c.bundles.map(b=>`
-    <div class="bundle">
-     <b>${esc(b.name)}</b>
-     <div class="small">عدد الأسئلة: ${b.questions}</div>
-     ${b.image?`<img src="${esc(b.image)}" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-top:8px">`:''}
-     <button
-      onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
-      ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
-      class="${chosen.includes(b.id)?'selected':''}">
-      ${chosen.includes(b.id)?'إلغاء الاختيار':'اختيار الباقة'}
-     </button>
-    </div>
-   `).join('')}
+
+   <div class="bundle-list">
+    ${c.bundles.map(b=>`
+     <div class="bundle">
+      <b>${esc(b.name)}</b>
+      <div class="small">عدد الأسئلة: ${b.questions}</div>
+      ${b.image?`<img src="${esc(b.image)}" alt="${esc(b.name)}">`:''}
+      <button
+       onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
+       ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
+       class="${chosen.includes(b.id)?'selected':''}">
+       ${chosen.includes(b.id)?'إلغاء الاختيار':'اختيار الباقة'}
+      </button>
+     </div>
+    `).join('')}
+   </div>
   `).join('')}
+
   <button onclick="act('/api/confirmPackages')"
    ${chosen.length!==7?'disabled':''}>
    ${s.confirmed?'إلغاء التأكيد':'تأكيد الباقات'}
