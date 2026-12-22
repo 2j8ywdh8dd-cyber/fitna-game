@@ -70,7 +70,7 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
  margin:10px 0 0
 }
 
-/* الباقات */
+/* الباقات بدون صور */
 .bundle-list{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -79,20 +79,15 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
 .bundle{
  min-width:0;background:linear-gradient(150deg,#326d6d,#24575b);
  border:1px solid #72958a;border-radius:18px;
- padding:11px;text-align:center;
+ padding:16px 11px;text-align:center;
  box-shadow:0 5px 12px #071e2035;
  transition:transform .2s
 }
 .bundle:active{transform:scale(.98)}
 .bundle b{
- overflow-wrap:anywhere;font-size:15px;
- min-height:42px;
+ overflow-wrap:anywhere;font-size:16px;
+ min-height:55px;
  display:flex;align-items:center;justify-content:center
-}
-.bundle-photo{
- display:block;width:100%;aspect-ratio:1;
- object-fit:cover;border-radius:14px;
- margin:8px auto;background:#315f60
 }
 .bundle button{
  width:100%;margin-top:8px;
@@ -113,22 +108,19 @@ hr{border:0;border-top:1px solid #668b83;margin:20px 0}
 
 @media(min-width:600px){
  .bundle-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
- .bundle{padding:13px}
- .bundle b{font-size:16px}
- .bundle-photo{max-width:190px}
+ .bundle{padding:18px 13px}
+ .bundle b{font-size:17px}
 }
 @media(min-width:950px){
  .bundle-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
- .bundle{padding:14px}
- .bundle-photo{max-width:210px}
+ .bundle{padding:20px 14px}
  .question{font-size:30px}
 }
 @media(max-width:420px){
  body{padding:10px}
  .card{padding:14px}
  .bundle-list{gap:9px}
- .bundle{padding:8px}
- .bundle-photo{border-radius:11px}
+ .bundle{padding:13px 8px}
  .lobby-actions{gap:7px}
  .lobby-actions button{font-size:14px}
 }
@@ -144,70 +136,6 @@ hr{border:0;border-top:1px solid #668b83;margin:20px 0}
 <script>
 const $=id=>document.getElementById(id);
 let code='',token='',state=null,busy=false,lastQuestion='';
-const photoCache=new Map();
-
-/* جلب صور فوتوغرافية مناسبة لكل باقة */
-async function realPhoto(name,cat){
- const key=cat+' '+name;
-
- if(photoCache.has(key))return photoCache.get(key);
-
- const task=(async()=>{
-  try{
-   const query=encodeURIComponent(key+' photograph');
-   const url=
-    `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
-
-   const res=await fetch(url);
-   if(!res.ok)return '';
-
-   const data=await res.json();
-   const pages=Object.values(data.query?.pages||{});
-
-   const suitable=pages.filter(p=>
-    p.imageinfo?.[0]?.thumburl&&
-    !/logo|icon|symbol|flag|map|diagram|coat of arms/i.test(p.title)
-   );
-
-   if(!suitable.length)return '';
-
-   const preferred=suitable.find(p=>
-    /photo|photograph|image|file/i.test(p.title)
-   );
-
-   return (preferred||suitable[0]).imageinfo[0].thumburl;
-  }catch(e){
-   return '';
-  }
- })();
-
- photoCache.set(key,task);
- return task;
-}
-
-async function loadBundlePhotos(){
- const images=document.querySelectorAll('.bundle-photo');
-
- for(const img of images){
-  if(img.dataset.loaded==='yes')continue;
-
-  img.dataset.loaded='yes';
-
-  const photo=await realPhoto(
-   img.dataset.name,
-   img.dataset.cat
-  );
-
-  if(!img.isConnected)continue;
-
-  if(photo){
-   img.src=photo;
-   img.style.display='block';
-  }else{
-   img.style.display='none';
-  }
- }
-}
 
 async function post(url,data){
  const res=await fetch(url,{
@@ -346,8 +274,6 @@ function render(){
   e.scrollLeft=scroll[i]||0;
  });
 
- if(s.phase==='setup')loadBundlePhotos();
-
  const now=$('answer');
  const q=s.round+'|'+s.question;
 
@@ -358,7 +284,7 @@ function render(){
  lastQuestion=q;
 }
 
-/* شاشة الانتظار: الزران بجانب بعض وفوق اللاعبين */
+/* شاشة الانتظار */
 function lobby(s){
  return `
  <div class="card">
@@ -393,6 +319,7 @@ function lobby(s){
  </div>`;
 }
 
+/* اختيار الباقات بدون صور */
 function setup(s){
  const chosen=s.selectedBundles||[];
 
@@ -408,11 +335,6 @@ function setup(s){
     ${c.bundles.map(b=>`
      <div class="bundle">
       <b>${esc(b.name)}</b>
-      <img class="bundle-photo"
-       data-name="${esc(b.name)}"
-       data-cat="${esc(c.name)}"
-       alt="${esc(b.name)}"
-       loading="lazy">
       <button onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
        ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
        class="${chosen.includes(b.id)?'selected':''}">
