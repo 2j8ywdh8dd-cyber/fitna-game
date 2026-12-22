@@ -158,14 +158,15 @@ function reveal(r){
   }
   phase(r,'reveal');
 }
-
+  
 function tick(r){
   const n=r.players.length;
   const late=r.end&&Date.now()>r.end;
+
   if(r.phase==='pick'&&late)pick(r);
   else if(r.phase==='write'&&(late||Object.keys(r.lies).length===n))toVote(r);
   else if(r.phase==='vote'&&(late||Object.keys(r.votes).length===n))reveal(r);
-  else if(r.phase==='reveal'&&late)nextRound(r);
+}
 }
 
 function view(r,i){
