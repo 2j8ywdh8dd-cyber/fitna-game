@@ -53,7 +53,7 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
 }
 .option:disabled{opacity:.65}
 
-/* عرض الباقات جنب بعضها */
+/* عرض الباقات */
 .bundle-list{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -69,14 +69,32 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
  width:100%;margin-top:7px;
  font-size:14px;padding:9px 5px;
 }
-.bundle img{
- width:100%;height:105px;
- object-fit:cover;border-radius:9px;
+.bundle-photo{
+ display:block;
+ width:100%;
+ height:120px;
+ object-fit:cover;
+ border-radius:9px;
  margin-top:8px;
+ background:#1c5055;
+}
+.bundle-photo.photo-error{
+ display:none;
 }
 .bundle b{
  display:block;
  overflow-wrap:anywhere;
+}
+.photo-loading{
+ height:120px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin-top:8px;
+ border-radius:9px;
+ background:#1c5055;
+ color:#c5d9d3;
+ font-size:13px;
 }
 @media(min-width:600px){
  .bundle-list{
@@ -107,6 +125,12 @@ let token='';
 let state=null;
 let busy=false;
 let timer=null;
+
+/* ذاكرة الصور */
+const photoCache=new Map();
+const photoPending=new Set();
+const photoAttempted=new Set();
+let photoObserver=null;
 
 async function request(url,data={}){
  const res=await fetch(url,{
@@ -292,6 +316,100 @@ function render(){
  }
 
  $('app').innerHTML=html;
+
+ if(s.phase==='setup'){
+  loadBundlePhotos();
+ }
+}
+
+/* البحث عن الصور الفوتوغرافية */
+function loadBundlePhotos(){
+
+ if(!photoObserver){
+  photoObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+
+    const img=entry.target;
+    photoObserver.unobserve(img);
+
+    const id=img.dataset.bundleId;
+
+    if(photoCache.has(id)){
+     img.src=photoCache.get(id);
+     return;
+    }
+
+    if(photoPending.has(id)||photoAttempted.has(id)){
+     return;
+    }
+
+    photoPending.add(id);
+    photoAttempted.add(id);
+
+    const bundle=img.dataset.bundleName;
+    const category=img.dataset.catName;
+
+    const search=`${category} ${bundle} photograph`;
+
+    const params=new URLSearchParams({
+     action:'query',
+     generator:'search',
+     gsrsearch:search,
+     gsrnamespace:'6',
+     gsrlimit:'1',
+     prop:'imageinfo',
+     iiprop:'url',
+     iiurlwidth:'640',
+     format:'json',
+     origin:'*'
+    });
+
+    fetch('https://commons.wikimedia.org/w/api.php?'+params)
+     .then(response=>{
+      if(!response.ok)throw new Error('Image search failed');
+      return response.json();
+     })
+     .then(data=>{
+      const pages=Object.values(data.query?.pages||{});
+      const src=pages[0]?.imageinfo?.[0]?.thumburl;
+
+      if(src){
+       photoCache.set(id,src);
+
+       document.querySelectorAll('.bundle-photo').forEach(el=>{
+        if(el.dataset.bundleId===id){
+         el.src=src;
+        }
+       });
+      }
+     })
+     .catch(()=>{
+      document.querySelectorAll('.bundle-photo').forEach(el=>{
+       if(el.dataset.bundleId===id){
+        el.classList.add('photo-error');
+       }
+      });
+     })
+     .finally(()=>{
+      photoPending.delete(id);
+     });
+   });
+  },{rootMargin:'250px'});
+ }
+
+ document.querySelectorAll('.bundle-photo').forEach(img=>{
+  const id=img.dataset.bundleId;
+
+  if(photoCache.has(id)){
+   img.src=photoCache.get(id);
+   return;
+  }
+
+  if(!img.src&&!photoAttempted.has(id)){
+   photoObserver.observe(img);
+  }
+ });
 }
 
 function lobby(s){
@@ -342,7 +460,16 @@ function setup(s){
     ${c.bundles.map(b=>`
      <div class="bundle">
       <b>${esc(b.name)}</b>
-      ${b.image?`<img src="${esc(b.image)}" alt="${esc(b.name)}">`:''}
+
+      <img
+       class="bundle-photo"
+       data-bundle-id="${esc(b.id)}"
+       data-bundle-name="${esc(b.name)}"
+       data-cat-name="${esc(c.name)}"
+       ${b.image?`src="${esc(b.image)}"`:''}
+       alt="${esc(b.name)}"
+       loading="lazy">
+
       <button
        onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
        ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
