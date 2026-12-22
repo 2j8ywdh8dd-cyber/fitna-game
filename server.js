@@ -1,4 +1,5 @@
 
+
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -8,46 +9,12 @@ const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
-const MIN = 1, MAX = 6, ROUNDS = 10;
+const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 7;
 const T = { pick: 30, write: 60, vote: 30, reveal: 20 };
 
 const rooms = new Map();
-let cats = [];
-
 const uid = () => crypto.randomUUID();
-const makeCategory = (name, count) => ({
-  id: uid(),
-  name,
-  bundles: Array.from({ length: count }, (_, i) => ({
-    id: uid(),
-    name: `باقة ${i + 1}`,
-    questions: []
-  }))
-});
-
-try {
-  const data = JSON.parse(fs.readFileSync(DB, 'utf8'));
-
-  cats = data.map(c => ({
-    id: c.id || uid(),
-    name: c.name,
-    bundles: c.bundles || [{
-      id: uid(),
-      name: 'الباقة القديمة',
-      questions: c.questions || []
-    }]
-  }));
-} catch (e) {
-  if (e.code !== 'ENOENT') throw e;
-
-  cats = [
-    makeCategory('إسلاميات', 100),
-    makeCategory('ألغاز ومضحكات', 50),
-    makeCategory('رياضة', 100),
-    makeCategory('تاريخ', 100),
-    makeCategory('عربي', 100)
-  ];
-}
+const clean = (s, n) => String(s ?? '').trim().slice(0, n);
 
 const norm = s => String(s)
   .replace(/[\u064B-\u065F\u0640]/g, '')
@@ -58,22 +25,71 @@ const norm = s => String(s)
   .trim()
   .toLowerCase();
 
-const clean = (s, n) => String(s ?? '').trim().slice(0, n);
 const fail = (m, s = 400) => {
   throw Object.assign(new Error(m), { s });
 };
+
+const presets = [
+  ['إسلاميات', ['القرآن الكريم','السيرة النبوية','الأنبياء والرسل','الصحابة','العبادات','الفقه','الأحاديث','التاريخ الإسلامي','شخصيات إسلامية','معلومات دينية']],
+  ['ألغاز ومضحكات', ['ألغاز سهلة','ألغاز صعبة','ذكاء وتركيز','خمن الشيء','أمثال شعبية','مواقف مضحكة','أسئلة خداعية','كلمات ومعاني','من أنا؟','تحديات سريعة']],
+  ['رياضة', ['كرة القدم','كأس العالم','الدوريات','المنتخبات','لاعبون مشهورون','رياضات متنوعة','أولمبياد','قوانين الرياضة','أندية عربية','معلومات رياضية']],
+  ['تاريخ', ['تاريخ الأردن','التاريخ العربي','الحضارات القديمة','التاريخ الإسلامي','الحروب والمعارك','شخصيات تاريخية','الدولة العثمانية','التاريخ الأوروبي','تاريخ العالم','اختراعات واكتشافات']],
+  ['عربي', ['النحو','الصرف','البلاغة','الشعر','الأدب العربي','معاني الكلمات','الإملاء','الشعراء','الأمثال','اللغة العربية']],
+  ['جغرافيا', ['دول وعواصم','أنهار وبحار','جبال وبراكين','قارات ومحيطات','أعلام الدول','مدن عربية','مناخ وطقس','حدود ومساحات','معالم عالمية','خرائط ومواقع']],
+  ['علوم', ['جسم الإنسان','الفضاء والكواكب','الفيزياء','الكيمياء','الأحياء','الحيوانات','النباتات','الاختراعات','الطاقة','علوم عامة']]
+];
+
+function makeDefaults() {
+  return presets.map(([name, names]) => ({
+    id: uid(),
+    name,
+    bundles: names.map(bundleName => ({
+      id: uid(),
+      name: bundleName,
+      image: '',
+      questions: []
+    }))
+  }));
+}
+
+let cats = [];
+
+try {
+  const data = JSON.parse(fs.readFileSync(DB, 'utf8'));
+
+  cats = data.map(c => ({
+    id: c.id || uid(),
+    name: c.name,
+    bundles: (c.bundles || [{
+      id: uid(),
+      name: 'الباقة القديمة',
+      questions: c.questions || []
+    }]).map(b => ({
+      id: b.id || uid(),
+      name: b.name || 'باقة جديدة',
+      image: clean(b.image, 500),
+      questions: (b.questions || []).map(q => ({
+        q: clean(q.q, 200),
+        a: clean(q.a, 60)
+      }))
+    }))
+  }));
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+  cats = makeDefaults();
+}
 
 function phase(r, p) {
   r.phase = p;
   r.end = T[p] ? Date.now() + T[p] * 1000 : 0;
 }
 
-function getBundle(player) {
-  for (const c of cats) {
-    const b = c.bundles.find(x => x.id === player.bundleId);
-    if (b) return b;
-  }
-  return null;
+function selectedBundles(player) {
+  const ids = new Set(player.bundleIds || []);
+
+  return cats.flatMap(c =>
+    c.bundles.map(b => ({ ...b, catName: c.name }))
+  ).filter(b => ids.has(b.id));
 }
 
 function nextRound(r) {
@@ -85,28 +101,41 @@ function nextRound(r) {
   r.lies = {};
   r.votes = {};
   r.gain = {};
+  r.opts = [];
+
   phase(r, 'pick');
 }
 
 function pick(r) {
-  const player = r.players[r.chooser];
-  const bundle = getBundle(player);
+  const p = r.players[r.chooser];
 
-  if (!bundle || !bundle.questions.length) {
-    fail('الباقة المختارة لا تحتوي على أسئلة');
+  const pool = selectedBundles(p).filter(b => b.questions.length);
+
+  if (!pool.length) {
+    fail('لا توجد أسئلة في الباقات التي اختارها اللاعب');
   }
 
-  let available = bundle.questions.filter(q => !r.used.has(bundle.id + q.q));
+  let candidates = pool.flatMap(b =>
+    b.questions
+      .filter(q => !r.used.has(b.id + '|' + q.q))
+      .map(q => ({ q, b }))
+  );
 
-  if (!available.length) {
-    for (const q of bundle.questions) r.used.delete(bundle.id + q.q);
-    available = bundle.questions;
+  if (!candidates.length) {
+    r.used.clear();
+    candidates = pool.flatMap(b =>
+      b.questions.map(q => ({ q, b }))
+    );
   }
 
-  r.q = available[crypto.randomInt(available.length)];
-  r.used.add(bundle.id + r.q.q);
-  r.cat = cats.find(c => c.bundles.some(b => b.id === bundle.id))?.name || '';
-  r.bundleName = bundle.name;
+  const chosen = candidates[crypto.randomInt(candidates.length)];
+
+  r.q = chosen.q;
+  r.cat = chosen.b.catName;
+  r.bundleName = chosen.b.name;
+
+  r.used.add(chosen.b.id + '|' + chosen.q.q);
+
   phase(r, 'write');
 }
 
@@ -117,7 +146,9 @@ function toVote(r) {
 
   for (const [p, t] of Object.entries(r.lies)) {
     const k = norm(t);
+
     if (!m.has(k)) m.set(k, { text: t, by: [] });
+
     m.get(k).by.push(+p);
   }
 
@@ -135,10 +166,11 @@ function reveal(r) {
     r.gain[p] = (r.gain[p] || 0) + n;
   };
 
-  for (const [p, i] of Object.entries(r.votes)) {
-    const o = r.opts[i];
-    if (o.truth) add(+p, 4);
-    else o.by.forEach(a => add(a, 1));
+  for (const [p, k] of Object.entries(r.votes)) {
+    const o = r.opts[k];
+
+    if (o?.truth) add(+p, 4);
+    else o?.by.forEach(a => add(a, 1));
   }
 
   phase(r, 'reveal');
@@ -165,7 +197,8 @@ function view(r, i) {
     players: r.players.map(p => ({
       name: p.name,
       score: p.score,
-      selected: !!p.bundleId
+      selected: (p.bundleIds || []).length,
+      confirmed: !!p.confirmed
     })),
     time: r.end ? Math.max(0, Math.ceil((r.end - Date.now()) / 1000)) : 0
   };
@@ -177,10 +210,14 @@ function view(r, i) {
       bundles: c.bundles.map(b => ({
         id: b.id,
         name: b.name,
+        image: b.image || '',
         questions: b.questions.length
       }))
     }));
-    v.selectedBundle = r.players[i].bundleId || null;
+
+    v.selectedBundles = r.players[i].bundleIds || [];
+    v.confirmed = !!r.players[i].confirmed;
+    v.maxBundles = MAX_BUNDLES;
   }
 
   if (r.q) {
@@ -200,6 +237,7 @@ function view(r, i) {
       text: o.text,
       own: o.by.includes(i)
     }));
+
     v.mine = r.votes[i] ?? null;
     v.done = Object.keys(r.votes).length;
   }
@@ -213,6 +251,7 @@ function view(r, i) {
         .filter(p => r.votes[p] === k)
         .map(Number)
     }));
+
     v.gain = r.gain;
   }
 
@@ -222,6 +261,7 @@ function view(r, i) {
 function api(url, b) {
   if (url === '/api/create' || url === '/api/join') {
     const name = clean(b.name, 16);
+
     if (!name) fail('اكتب اسمك');
 
     let r;
@@ -234,31 +274,53 @@ function api(url, b) {
       if (rooms.size >= 200) fail('الخادم ممتلئ', 503);
 
       let code;
-      do code = String(crypto.randomInt(10000, 100000));
-      while (rooms.has(code));
+
+      do {
+        code = String(crypto.randomInt(10000, 100000));
+      } while (rooms.has(code));
 
       r = {
-        code, players: [], phase: 'lobby',
-        round: 0, end: 0, used: new Set(), seen: Date.now()
+        code,
+        players: [],
+        phase: 'lobby',
+        round: 0,
+        end: 0,
+        used: new Set(),
+        seen: Date.now()
       };
+
       rooms.set(code, r);
     } else {
       r = rooms.get(norm(b.code));
+
       if (!r) fail('الغرفة غير موجودة', 404);
       if (r.phase !== 'lobby') fail('بدأت اللعبة بالفعل');
       if (r.players.length >= MAX) fail('الغرفة ممتلئة');
-      if (r.players.some(p => norm(p.name) === norm(name))) fail('الاسم مستخدم');
+
+      if (r.players.some(p => norm(p.name) === norm(name))) {
+        fail('الاسم مستخدم');
+      }
     }
 
     const token = uid();
-    r.players.push({ name, token, score: 0, bundleId: null });
+
+    r.players.push({
+      name,
+      token,
+      score: 0,
+      bundleIds: [],
+      confirmed: false
+    });
+
     return { code: r.code, token };
   }
 
   const r = rooms.get(String(b.code));
+
   if (!r) fail('الغرفة غير موجودة', 404);
 
   const i = r.players.findIndex(p => p.token === b.token);
+
   if (i < 0) fail('غير مصرح', 403);
 
   r.seen = Date.now();
@@ -271,23 +333,49 @@ function api(url, b) {
   if (url === '/api/start') {
     if (i !== 0) fail('المضيف فقط يبدأ', 403);
     if (r.phase !== 'lobby') fail('اللعبة جارية');
-    if (r.players.length < MIN) fail('تحتاجون لاعبًا واحدًا على الأقل');
+    if (r.players.length < MIN) fail('لا يوجد لاعبون');
+
     phase(r, 'setup');
 
   } else if (url === '/api/selectPackage') {
     need('setup');
 
-    const bundle = cats
-      .flatMap(c => c.bundles)
-      .find(x => x.id === b.bundleId);
+    const p = r.players[i];
+
+    if (p.confirmed) fail('ألغِ التأكيد أولاً لتعديل اختياراتك');
+
+    const id = String(b.bundleId || '');
+
+    const bundle = cats.flatMap(c => c.bundles).find(x => x.id === id);
 
     if (!bundle) fail('الباقة غير موجودة');
     if (!bundle.questions.length) fail('هذه الباقة لا تحتوي على أسئلة بعد');
 
-    r.players[i].bundleId = bundle.id;
+    p.bundleIds = p.bundleIds || [];
 
-    if (r.players.every(p => p.bundleId)) {
-      r.players.forEach(p => p.score = 0);
+    if (p.bundleIds.includes(id)) {
+      p.bundleIds = p.bundleIds.filter(x => x !== id);
+    } else {
+      if (p.bundleIds.length >= MAX_BUNDLES) {
+        fail('تقدر تختار 7 باقات فقط');
+      }
+
+      p.bundleIds.push(id);
+    }
+
+  } else if (url === '/api/confirmPackages') {
+    need('setup');
+
+    const p = r.players[i];
+
+    if ((p.bundleIds || []).length !== MAX_BUNDLES) {
+      fail('اختَر 7 باقات بالضبط');
+    }
+
+    p.confirmed = !p.confirmed;
+
+    if (r.players.every(x => x.confirmed)) {
+      r.players.forEach(x => x.score = 0);
       r.used.clear();
       r.round = 0;
       nextRound(r);
@@ -295,21 +383,32 @@ function api(url, b) {
 
   } else if (url === '/api/pick') {
     need('pick');
+
     if (i !== r.chooser) fail('ليس دورك', 403);
+
     pick(r);
 
   } else if (url === '/api/lie') {
     need('write');
+
     const t = clean(b.text, 60);
+
     if (!t) fail('اكتب إجابة');
-    if (norm(t) === norm(r.q.a)) fail('هذه هي الإجابة الصحيحة! اكتب إجابة مضللة');
+
+    if (norm(t) === norm(r.q.a)) {
+      fail('هذه هي الإجابة الصحيحة! اكتب إجابة مضللة');
+    }
+
     r.lies[i] = t;
 
   } else if (url === '/api/vote') {
     need('vote');
+
     const o = r.opts[b.k];
+
     if (!o || o.by.includes(i)) fail('لا يمكنك اختيار هذا');
     if (r.votes[i] !== undefined) fail('صوّت بالفعل');
+
     r.votes[i] = b.k;
 
   } else if (url !== '/api/state') {
@@ -317,6 +416,7 @@ function api(url, b) {
   }
 
   tick(r);
+
   return view(r, i);
 }
 
@@ -324,7 +424,10 @@ function admin(b, key) {
   if (!PASS) fail('لم تُضبط ADMIN_PASSWORD على الخادم', 503);
 
   const h = s => crypto.createHash('sha256').update(String(s)).digest();
-  if (!crypto.timingSafeEqual(h(key), h(PASS))) fail('كلمة المرور خاطئة', 401);
+
+  if (!crypto.timingSafeEqual(h(key), h(PASS))) {
+    fail('كلمة المرور خاطئة', 401);
+  }
 
   if (b.cats) {
     if (!Array.isArray(b.cats)) fail('بيانات غير صالحة');
@@ -332,10 +435,13 @@ function admin(b, key) {
     const next = b.cats.map(c => ({
       id: clean(c.id, 40) || uid(),
       name: clean(c.name, 30) || fail('اسم القائمة مطلوب'),
-      bundles: (c.bundles || []).map(bundle => ({
-        id: clean(bundle.id, 40) || uid(),
-        name: clean(bundle.name, 50) || fail('اسم الباقة مطلوب'),
-        questions: (bundle.questions || []).map(q => ({
+
+      bundles: (c.bundles || []).map(x => ({
+        id: clean(x.id, 40) || uid(),
+        name: clean(x.name, 50) || fail('اسم الباقة مطلوب'),
+        image: clean(x.image, 500),
+
+        questions: (x.questions || []).map(q => ({
           q: clean(q.q, 200) || fail('السؤال فارغ'),
           a: clean(q.a, 60) || fail('الإجابة فارغة')
         }))
@@ -344,6 +450,7 @@ function admin(b, key) {
 
     fs.writeFileSync(DB + '.tmp', JSON.stringify(next, null, 1));
     fs.renameSync(DB + '.tmp', DB);
+
     cats = next;
   }
 
@@ -359,14 +466,20 @@ http.createServer((req, res) => {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
     });
+
     res.end(d);
   };
 
   if (req.method === 'GET') {
     const f = { '/': 'index.html', '/admin': 'admin.html' }[url];
-    return f
-      ? send(200, fs.readFileSync(path.join(__dirname, f)), 'text/html')
-      : send(404, '404', 'text/plain');
+
+    try {
+      return f
+        ? send(200, fs.readFileSync(path.join(__dirname, f)), 'text/html')
+        : send(404, '404', 'text/plain');
+    } catch (e) {
+      return send(500, 'تعذر تحميل الصفحة', 'text/plain');
+    }
   }
 
   const chunks = [];
@@ -374,22 +487,26 @@ http.createServer((req, res) => {
 
   req.on('data', c => {
     size += c.length;
-    if (size > 1e6) req.destroy();
+
+    if (size > 2e6) req.destroy();
     else chunks.push(c);
   });
 
   req.on('end', () => {
     try {
-      const b = JSON.parse(Buffer.concat(chunks) || '{}');
+      const b = JSON.parse(Buffer.concat(chunks).toString() || '{}');
+
       const out = url === '/api/admin'
         ? admin(b, decodeURIComponent(req.headers['x-key'] || ''))
         : api(url, b);
 
       send(200, JSON.stringify(out));
+
     } catch (e) {
       send(e.s || 400, JSON.stringify({
         error: e.s ? e.message : 'طلب غير صالح: ' + e.message
       }));
     }
   });
-}).listen(PORT, () => console.log('Fِطنة تعمل على المنفذ ' + PORT));
+
+}).listen(PORT, () => console.log('فِطنة تعمل على المنفذ ' + PORT));
