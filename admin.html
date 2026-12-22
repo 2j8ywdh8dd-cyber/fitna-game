@@ -1,18 +1,395 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فِطنة | لوحة التحكم</title>
-<style>body{font:17px system-ui;max-width:560px;margin:auto;padding:16px;background:#f3f7f6}input,button{font:inherit;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #9ab}input{width:100%;box-sizing:border-box}section{background:#fff;padding:12px;border-radius:14px;margin:12px 0}</style></head><body><h1>فِطنة: الفئات والأسئلة</h1>
-<input id="p" type="password" placeholder="كلمة مرور المشرف"><button onclick="load()">دخول</button><p id="m" role="status"></p><div id="a"></div>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فِطنة | لوحة الإدارة</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;
+  background:#123c43;color:#fff6e5;
+  font:17px system-ui;max-width:650px;margin:auto
+}
+h1{color:#ffb627;text-align:center}
+h2{font-size:21px}
+section{
+  background:#fff;color:#123c43;
+  padding:14px;border-radius:14px;margin:14px 0
+}
+input,button{
+  width:100%;padding:11px;margin:5px 0;
+  border-radius:10px;font:inherit
+}
+input{border:1px solid #aaa;background:#fff;color:#123c43}
+button{
+  border:0;background:#ffb627;color:#123c43;
+  font-weight:bold;cursor:pointer
+}
+button.alt{background:#e5eeee}
+button.danger{background:#ffd5d0;color:#8c2018}
+button:disabled{opacity:.5}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{flex:1;min-width:100px}
+small{color:#567}
+#msg{min-height:30px;text-align:center;color:#ffcf69}
+#lists button{text-align:right}
+.card{border:1px solid #ccd8d5;padding:10px;border-radius:10px;margin:10px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<h1>فِطنة</h1>
+<h2>لوحة إدارة القوائم والباقات</h2>
+
+<section id="login">
+  <input id="password" type="password" placeholder="كلمة مرور المشرف">
+  <button onclick="load()">دخول لوحة الإدارة</button>
+</section>
+
+<p id="msg" role="status"></p>
+
+<div id="panel" class="hidden">
+  <section>
+    <h2>القوائم</h2>
+    <div id="lists"></div>
+    <button onclick="addCategory()">+ إضافة قائمة</button>
+    <button class="alt" onclick="exportData()">تنزيل نسخة احتياطية</button>
+    <label>
+      استعادة نسخة احتياطية
+      <input type="file" accept=".json,application/json" onchange="importData(this.files[0]);this.value=''">
+    </label>
+  </section>
+
+  <section id="editor" class="hidden">
+    <h2 id="categoryTitle"></h2>
+    <div class="row">
+      <button onclick="renameCategory()">تعديل اسم القائمة</button>
+      <button class="danger" onclick="deleteCategory()">حذف القائمة</button>
+    </div>
+
+    <h2>الباقات</h2>
+    <div id="bundles"></div>
+    <button onclick="addBundle()">+ إضافة باقة</button>
+  </section>
+
+  <section id="questions" class="hidden">
+    <h2 id="bundleTitle"></h2>
+    <div id="questionList"></div>
+    <button onclick="addQuestion()">+ إضافة سؤال</button>
+    <button class="alt" onclick="closeBundle()">رجوع للباقات</button>
+  </section>
+</div>
+
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let C=[];
-async function req(body){const r=await fetch('/api/admin',{method:'POST',headers:{'x-key':encodeURIComponent($('#p').value)},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw new Error(j.error);return j}
-async function load(){try{C=(await req({})).cats;$('#m').textContent='';draw()}catch(e){$('#m').textContent=e.message}}
-async function save(f){const next=structuredClone(C);f(next);try{C=(await req({cats:next})).cats;$('#m').textContent='تم الحفظ';draw()}catch(e){$('#m').textContent=e.message}}
-const ask=(t,v='')=>(prompt(t,v)||'').trim();
-function addCat(){const n=ask('اسم الفئة');if(n)save(c=>c.push({name:n,questions:[]}))}
-function ren(i){const n=ask('الاسم الجديد',C[i].name);if(n)save(c=>c[i].name=n)}
-function del(i){if(confirm('حذف الفئة وكل أسئلتها؟'))save(c=>c.splice(i,1))}
-function addQ(i,j){const o=C[i].questions[j]||{},q=ask('السؤال',o.q),a=q&&ask('الإجابة الصحيحة',o.a);if(a)save(c=>c[i].questions[j??c[i].questions.length]={q,a})}
-function delQ(i,j){if(confirm('حذف السؤال؟'))save(c=>c[i].questions.splice(j,1))}
-function exp(){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(C)],{type:'application/json'}));l.download='data.json';l.click()}
-async function imp(f){try{const d=JSON.parse(await f.text());if(confirm('استبدال كل الفئات؟'))save(c=>c.splice(0,c.length,...d))}catch{$('#m').textContent='ملف غير صالح'}}
-function draw(){$('#a').innerHTML='<button onclick="addCat()">+ فئة جديدة</button> <button onclick="exp()">تنزيل نسخة احتياطية</button> <label>استعادة: <input type="file" accept=".json" onchange="imp(this.files[0])"></label>'+C.map((c,i)=>`<section><h2>${esc(c.name)} (${c.questions.length})</h2><button onclick="addQ(${i})">+ سؤال</button> <button onclick="ren(${i})">تعديل الاسم</button> <button onclick="del(${i})">حذف الفئة</button>${c.questions.map((q,j)=>`<p>${esc(q.q)}<br><b>${esc(q.a)}</b><br><button onclick="addQ(${i},${j})">تعديل</button> <button onclick="delQ(${i},${j})">حذف</button></p>`).join('')}</section>`).join('')}
-</script></body></html>
+const $ = s => document.querySelector(s);
+
+let C = [];
+let categoryIndex = -1;
+let bundleIndex = -1;
+
+function message(text){
+  $('#msg').textContent = text;
+}
+
+function esc(value){
+  return String(value).replace(/[&<>"']/g, c =>
+    '&#' + c.charCodeAt(0) + ';'
+  );
+}
+
+async function request(data){
+  const response = await fetch('/api/admin',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-key':encodeURIComponent($('#password').value)
+    },
+    body:JSON.stringify(data)
+  });
+
+  const result = await response.json();
+
+  if(!response.ok){
+    throw new Error(result.error || 'حدث خطأ');
+  }
+
+  return result;
+}
+
+async function load(){
+  try{
+    const result = await request({});
+    C = result.cats || [];
+
+    $('#panel').classList.remove('hidden');
+    $('#login').classList.add('hidden');
+
+    message('تم الدخول بنجاح');
+    drawLists();
+  }catch(error){
+    message(error.message);
+  }
+}
+
+async function save(){
+  try{
+    const result = await request({cats:C});
+    C = result.cats || [];
+    message('تم الحفظ بنجاح');
+    drawLists();
+
+    if(categoryIndex >= 0){
+      drawBundles();
+    }
+    if(bundleIndex >= 0){
+      drawQuestions();
+    }
+  }catch(error){
+    message(error.message);
+  }
+}
+
+function drawLists(){
+  $('#lists').innerHTML = C.map((c,i)=>`
+    <button class="alt" onclick="openCategory(${i})">
+      ${esc(c.name)}
+      (${c.bundles.length} باقة)
+    </button>
+  `).join('');
+}
+
+function openCategory(i){
+  categoryIndex = i;
+  bundleIndex = -1;
+
+  $('#editor').classList.remove('hidden');
+  $('#questions').classList.add('hidden');
+
+  drawBundles();
+}
+
+function drawBundles(){
+  if(categoryIndex < 0 || !C[categoryIndex]) return;
+
+  const c = C[categoryIndex];
+
+  $('#categoryTitle').textContent = c.name;
+  $('#bundles').innerHTML = c.bundles.map((b,i)=>`
+    <div class="card">
+      <b>${esc(b.name)}</b>
+      <p>عدد الأسئلة: ${b.questions.length}</p>
+      <div class="row">
+        <button onclick="openBundle(${i})">فتح الباقة</button>
+        <button class="alt" onclick="renameBundle(${i})">تعديل الاسم</button>
+        <button class="danger" onclick="deleteBundle(${i})">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addCategory(){
+  const name = prompt('اسم القائمة الجديدة');
+  if(!name || !name.trim()) return;
+
+  C.push({
+    id:crypto.randomUUID(),
+    name:name.trim(),
+    bundles:[]
+  });
+
+  await save();
+}
+
+async function renameCategory(){
+  if(categoryIndex < 0) return;
+
+  const name = prompt('الاسم الجديد',C[categoryIndex].name);
+  if(!name || !name.trim()) return;
+
+  C[categoryIndex].name = name.trim();
+  await save();
+}
+
+async function deleteCategory(){
+  if(categoryIndex < 0) return;
+
+  if(!confirm('هل تريد حذف القائمة وكل الباقات والأسئلة التابعة لها؟')) return;
+
+  C.splice(categoryIndex,1);
+  categoryIndex = -1;
+  bundleIndex = -1;
+
+  $('#editor').classList.add('hidden');
+  $('#questions').classList.add('hidden');
+
+  await save();
+}
+
+async function addBundle(){
+  if(categoryIndex < 0) return;
+
+  const name = prompt('اسم الباقة الجديدة');
+  if(!name || !name.trim()) return;
+
+  C[categoryIndex].bundles.push({
+    id:crypto.randomUUID(),
+    name:name.trim(),
+    questions:[]
+  });
+
+  await save();
+}
+
+async function renameBundle(i){
+  const b = C[categoryIndex].bundles[i];
+  const name = prompt('اسم الباقة الجديد',b.name);
+
+  if(!name || !name.trim()) return;
+
+  b.name = name.trim();
+  await save();
+}
+
+async function deleteBundle(i){
+  if(!confirm('حذف هذه الباقة وكل أسئلتها؟')) return;
+
+  C[categoryIndex].bundles.splice(i,1);
+  bundleIndex = -1;
+
+  $('#questions').classList.add('hidden');
+  await save();
+}
+
+function openBundle(i){
+  bundleIndex = i;
+  $('#questions').classList.remove('hidden');
+  drawQuestions();
+
+  $('#questions').scrollIntoView({behavior:'smooth'});
+}
+
+function closeBundle(){
+  bundleIndex = -1;
+  $('#questions').classList.add('hidden');
+}
+
+function drawQuestions(){
+  if(categoryIndex < 0 || bundleIndex < 0) return;
+
+  const b = C[categoryIndex].bundles[bundleIndex];
+
+  $('#bundleTitle').textContent =
+    b.name + ' - ' + b.questions.length + ' سؤال';
+
+  $('#questionList').innerHTML = b.questions.map((q,i)=>`
+    <div class="card">
+      <b>${i+1}. ${esc(q.q)}</b>
+      <p>الإجابة: ${esc(q.a)}</p>
+      <div class="row">
+        <button onclick="editQuestion(${i})">تعديل</button>
+        <button class="danger" onclick="deleteQuestion(${i})">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addQuestion(){
+  const q = prompt('اكتب السؤال');
+  if(!q || !q.trim()) return;
+
+  const a = prompt('اكتب الإجابة الصحيحة');
+  if(!a || !a.trim()) return;
+
+  C[categoryIndex].bundles[bundleIndex].questions.push({
+    q:q.trim(),
+    a:a.trim()
+  });
+
+  await save();
+}
+
+async function editQuestion(i){
+  const item = C[categoryIndex].bundles[bundleIndex].questions[i];
+
+  const q = prompt('تعديل السؤال',item.q);
+  if(!q || !q.trim()) return;
+
+  const a = prompt('تعديل الإجابة',item.a);
+  if(!a || !a.trim()) return;
+
+  item.q = q.trim();
+  item.a = a.trim();
+
+  await save();
+}
+
+async function deleteQuestion(i){
+  if(!confirm('هل تريد حذف السؤال؟')) return;
+
+  C[categoryIndex].bundles[bundleIndex].questions.splice(i,1);
+  await save();
+}
+
+function exportData(){
+  const file = new Blob(
+    [JSON.stringify(C,null,2)],
+    {type:'application/json'}
+  );
+
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'fitna-backup.json';
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+async function importData(file){
+  if(!file) return;
+
+  try{
+    const data = JSON.parse(await file.text());
+
+    if(!Array.isArray(data)) throw new Error();
+
+    for(const c of data){
+      if(!c || typeof c.name !== 'string' || !Array.isArray(c.bundles)){
+        throw new Error();
+      }
+
+      for(const b of c.bundles){
+        if(typeof b.name !== 'string' || !Array.isArray(b.questions)){
+          throw new Error();
+        }
+
+        for(const q of b.questions){
+          if(typeof q.q !== 'string' || typeof q.a !== 'string'){
+            throw new Error();
+          }
+        }
+      }
+    }
+
+    if(!confirm('استبدال جميع القوائم والباقات الحالية؟')) return;
+
+    C = data;
+    categoryIndex = -1;
+    bundleIndex = -1;
+
+    await save();
+
+    $('#editor').classList.add('hidden');
+    $('#questions').classList.add('hidden');
+
+  }catch(error){
+    message('الملف غير صالح أو تعذرت استعادته');
+  }
+}
+</script>
+</body>
+</html>
