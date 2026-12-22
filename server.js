@@ -302,12 +302,9 @@ function api(url,b){
     if(r.phase==='lobby')r.players.forEach(p=>p.ready=false);
 
   }else if(url==='/api/skip'){
-    if(i!==0)fail('المضيف فقط يستطيع تخطي المرحلة',403);
-    if(r.phase==='pick')pick(r);
-    else if(r.phase==='write')toVote(r);
-    else if(r.phase==='vote')reveal(r);
-    else if(r.phase==='reveal')nextRound(r);
-    else fail('لا يمكن تخطي هذه المرحلة');
+    if(i!==0)fail('المضيف فقط يستطيع تخطي الجولة',403);
+    if(r.phase!=='reveal')fail('لا يمكن تخطي الجولة قبل ظهور النتائج');
+    nextRound(r);
 
   }else if(url==='/api/ready'){
     need('lobby');
