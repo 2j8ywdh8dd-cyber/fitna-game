@@ -76,7 +76,7 @@ function api(url,b){
  if(url==='/api/start'){
   if(i!==0)fail('المضيف فقط يبدأ',403);
   if(!['lobby','over'].includes(r.phase))fail('اللعبة جارية');
-  if(r.players.length<MIN)fail('تحتاجون 4 لاعبين على الأقل');
+  if(r.players.length<MIN)fail('تحتاجون لاعب واحد على الأقل');
   if(!cats.some(c=>c.questions.length))fail('لا توجد أسئلة');
   r.players.forEach(p=>p.score=0);r.used.clear();r.round=0;nextRound(r);
  }else if(url==='/api/pick'){need('pick');if(i!==r.chooser)fail('ليس دورك',403);pick(r,b.id)}
