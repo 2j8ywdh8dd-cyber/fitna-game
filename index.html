@@ -26,7 +26,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .small{font-size:13px;color:#bdc9c0}
 .notice{color:#e7cb78;text-align:center;margin:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bundle{background:#263a30;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer}
+.bundle{background:#263a30;border:2px solid transparent;border-radius:12px;overflow:hidden}
 .bundle.selected{border-color:#e6c66b}
 .bundle img{width:100%;height:105px;object-fit:cover;display:block}
 .bundle .info{padding:10px}
@@ -90,7 +90,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2>اكتب إجابة مضللة</h2>
 <div class="question" id="writeQuestion"></div>
 <input id="lieInput" maxlength="60" placeholder="اكتب إجابة لا تكشف الحقيقة">
-<button onclick="sendLie()">إرسال الإجابة</button>
+<button id="lieBtn" onclick="sendLie()">إرسال الإجابة</button>
 <div id="writeMsg" class="notice"></div>
 </div>
 
@@ -116,230 +116,234 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <script>
-let token = sessionStorage.getItem('fitnaToken') || '';
-let code = sessionStorage.getItem('fitnaCode') || '';
-let state = null;
-let busy = false;
-let lastPhase = '';
+let token=sessionStorage.getItem('fitnaToken')||'';
+let code=sessionStorage.getItem('fitnaCode')||'';
+let state=null;
+let busy=false;
+let polling=false;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-async function request(url, data={}) {
-  const res = await fetch(url,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({...data,code,token})
-  });
-  const out = await res.json();
-  if(!res.ok) throw new Error(out.error || 'حدث خطأ');
-  return out;
+async function request(url,data={}){
+ const res=await fetch(url,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({...data,code,token})
+ });
+ const out=await res.json();
+ if(!res.ok)throw new Error(out.error||'حدث خطأ');
+ return out;
 }
 
 async function createRoom(){
-  try{
-    const out=await request('/api/create',{name:$('name').value});
-    enter(out);
-  }catch(e){$('homeMsg').textContent=e.message}
+ try{
+  const out=await request('/api/create',{name:$('name').value});
+  enter(out);
+ }catch(e){$('homeMsg').textContent=e.message}
 }
 
 async function joinRoom(){
-  try{
-    const out=await request('/api/join',{
-      name:$('name').value,
-      code:$('roomCode').value
-    });
-    enter(out);
-  }catch(e){$('homeMsg').textContent=e.message}
+ try{
+  const out=await request('/api/join',{
+   name:$('name').value,
+   code:$('roomCode').value
+  });
+  enter(out);
+ }catch(e){$('homeMsg').textContent=e.message}
 }
 
 function enter(out){
-  code=out.code;
-  token=out.token;
-  sessionStorage.setItem('fitnaToken',token);
-  sessionStorage.setItem('fitnaCode',code);
-  $('home').classList.add('hidden');
-  $('game').classList.remove('hidden');
-  poll();
+ code=out.code;
+ token=out.token;
+ sessionStorage.setItem('fitnaToken',token);
+ sessionStorage.setItem('fitnaCode',code);
+ $('home').classList.add('hidden');
+ $('game').classList.remove('hidden');
+ poll();
 }
 
 async function act(url,data={}){
-  if(busy)return;
-  busy=true;
-  try{
-    const out=await request(url,data);
-    render(out);
-  }catch(e){
-    alert(e.message);
-  }finally{
-    busy=false;
-  }
+ if(busy)return;
+ busy=true;
+ try{
+  const out=await request(url,data);
+  render(out);
+ }catch(e){
+  alert(e.message);
+ }finally{
+  busy=false;
+ }
 }
 
 async function startGame(){await act('/api/start')}
 async function pickQuestion(){await act('/api/pick')}
 async function confirmPackages(){await act('/api/confirmPackages')}
+async function toggleBundle(id){await act('/api/selectPackage',{bundleId:id})}
 
 async function sendLie(){
-  await act('/api/lie',{text:$('lieInput').value});
-  $('lieInput').value='';
+ const text=$('lieInput').value.trim();
+ if(!text)return alert('اكتب إجابة أولاً');
+ await act('/api/lie',{text});
 }
 
-async function sendVote(k){
-  await act('/api/vote',{k});
-}
+async function sendVote(k){await act('/api/vote',{k})}
 
 async function copyRoom(){
-  try{
-    await navigator.clipboard.writeText(code);
-    $('lobbyMsg').textContent='تم نسخ رمز الغرفة';
-  }catch(e){
-    $('lobbyMsg').textContent='رمز الغرفة: '+code;
-  }
+ try{
+  await navigator.clipboard.writeText(code);
+  $('lobbyMsg').textContent='تم نسخ رمز الغرفة';
+ }catch(e){
+  $('lobbyMsg').textContent='رمز الغرفة: '+code;
+ }
 }
 
 function show(id){
-  ['lobby','setup','pick','write','vote','reveal','over'].forEach(x=>{
-    $(x).classList.toggle('hidden',x!==id);
-  });
-}
-
-function renderPlayers(s){
-  $('players').innerHTML=s.players.map((p,i)=>`
-    <div class="player">
-      <b>${escapeHTML(p.name)}</b>
-      <div class="score">${p.score} نقطة</div>
-      <div class="small">${i===0?'المضيف':''}</div>
-    </div>
-  `).join('');
-}
-
-function renderSetup(s){
-  const selected=s.selectedBundles||[];
-  $('selectedCount').textContent=selected.length;
-  $('setupMsg').textContent=s.confirmed
-    ?'اختياراتك مؤكدة. انتظر بقية اللاعبين.'
-    :'اختر 7 باقات ثم اضغط تأكيد.';
-
-  $('confirmBtn').textContent=s.confirmed?'إلغاء التأكيد':'تأكيد اختياراتي';
-  $('confirmBtn').disabled=!s.confirmed && selected.length!==7;
-
-  $('categories').innerHTML=s.cats.map(c=>`
-    <div class="panel">
-      <h3>${escapeHTML(c.name)}</h3>
-      <div class="grid">
-        ${c.bundles.map(b=>{
-          const yes=selected.includes(b.id);
-          return `<div class="bundle ${yes?'selected':''}">
-            ${b.image?`<img src="${escapeHTML(b.image)}" alt="">`:''}
-            <div class="info">
-              <b>${escapeHTML(b.name)}</b>
-              <div class="small">${b.questions} سؤال</div>
-              <button ${s.confirmed||(!yes&&selected.length>=7)||b.questions===0?'disabled':''}
-                onclick="toggleBundle('${b.id}')">
-                ${yes?'إزالة':'اختيار'}
-              </button>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>
-  `).join('');
-}
-
-async function toggleBundle(id){
-  await act('/api/selectPackage',{bundleId:id});
-}
-
-function render(s){
-  state=s;
-  $('code').textContent=s.code;
-  $('round').textContent=s.round+'/'+s.rounds;
-  $('timer').textContent=s.time?'الوقت المتبقي: '+s.time+' ثانية':'';
-  renderPlayers(s);
-
-  if(s.phase==='lobby'){
-    show('lobby');
-    $('startBtn').disabled=s.me!==0;
-    $('lobbyMsg').textContent='عدد اللاعبين: '+s.players.length;
-  }
-
-  if(s.phase==='setup'){
-    show('setup');
-    renderSetup(s);
-  }
-
-  if(s.phase==='pick'){
-    show('pick');
-    $('pickMsg').textContent=s.me===s.chooser
-      ?'دورك! اسحب سؤالاً من باقاتك المختارة.'
-      :'بانتظار اللاعب الذي عليه الدور.';
-    $('pickBtn').disabled=s.me!==s.chooser;
-  }
-
-  if(s.phase==='write'){
-    show('write');
-    $('writeQuestion').textContent=s.question;
-    $('writeMsg').textContent=s.mine!==null
-      ?'تم إرسال إجابتك، بانتظار البقية.'
-      :'اكتب إجابة مضللة.';
-    $('lieInput').disabled=s.mine!==null;
-  }
-
-  if(s.phase==='vote'){
-    show('vote');
-    $('voteQuestion').textContent=s.question;
-    $('voteMsg').textContent=s.mine!==null
-      ?'تم التصويت، بانتظار البقية.'
-      :'اختر الإجابة الصحيحة.';
-    $('options').innerHTML=s.options.map(o=>`
-      <button class="option ${s.mine===o.k?'selected':''}"
-        ${s.mine!==null||o.own?'disabled':''}
-        onclick="sendVote(${o.k})">${escapeHTML(o.text)} ${o.own?'(إجابتك)':''}</button>
-    `).join('');
-  }
-
-  if(s.phase==='reveal'){
-    show('reveal');
-    $('revealQuestion').textContent=s.question;
-    $('results').innerHTML=s.options.map(o=>`
-      <div class="panel">
-        <b>${escapeHTML(o.text)}</b>
-        <div class="small">${o.truth?'الإجابة الصحيحة':''}</div>
-        <div class="small">المصوتون: ${o.voters.map(i=>escapeHTML(s.players[i]?.name||'')).join('، ')}</div>
-      </div>
-    `).join('');
-  }
-
-  if(s.phase==='over'){
-    show('over');
-    $('finalScores').innerHTML=[...s.players]
-      .sort((a,b)=>b.score-a.score)
-      .map((p,i)=>`<div class="panel">${i+1}. ${escapeHTML(p.name)} — <b>${p.score}</b> نقطة</div>`)
-      .join('');
-  }
+ ['lobby','setup','pick','write','vote','reveal','over'].forEach(x=>{
+  $(x).classList.toggle('hidden',x!==id);
+ });
 }
 
 function escapeHTML(value){
-  return String(value??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function renderPlayers(s){
+ $('players').innerHTML=s.players.map((p,i)=>`
+  <div class="player">
+   <b>${escapeHTML(p.name)}</b>
+   <div class="score">${p.score} نقطة</div>
+   <div class="small">${i===0?'المضيف':''}</div>
+  </div>
+ `).join('');
+}
+
+function renderSetup(s){
+ const selected=s.selectedBundles||[];
+ $('selectedCount').textContent=selected.length;
+
+ $('setupMsg').textContent=s.confirmed
+  ?'اختياراتك مؤكدة. انتظر بقية اللاعبين.'
+  :'اختر 7 باقات ثم اضغط تأكيد.';
+
+ $('confirmBtn').textContent=s.confirmed?'إلغاء التأكيد':'تأكيد اختياراتي';
+ $('confirmBtn').disabled=!s.confirmed&&selected.length!==7;
+
+ $('categories').innerHTML=s.cats.map(c=>`
+  <div class="panel">
+   <h3>${escapeHTML(c.name)}</h3>
+   <div class="grid">
+    ${c.bundles.map(b=>{
+     const yes=selected.includes(b.id);
+     return `<div class="bundle ${yes?'selected':''}">
+      ${b.image?`<img src="${escapeHTML(b.image)}" alt="" loading="lazy">`:''}
+      <div class="info">
+       <b>${escapeHTML(b.name)}</b>
+       <div class="small">${b.questions} سؤال</div>
+       <button ${s.confirmed||(!yes&&selected.length>=7)||b.questions===0?'disabled':''}
+        onclick="toggleBundle('${escapeHTML(b.id)}')">
+        ${yes?'إزالة':'اختيار'}
+       </button>
+      </div>
+     </div>`;
+    }).join('')}
+   </div>
+  </div>
+ `).join('');
+}
+
+function render(s){
+ state=s;
+ $('code').textContent=s.code;
+ $('round').textContent=s.round+'/'+s.rounds;
+ $('timer').textContent=s.time?'الوقت المتبقي: '+s.time+' ثانية':'';
+ renderPlayers(s);
+
+ if(s.phase==='lobby'){
+  show('lobby');
+  $('startBtn').disabled=s.me!==0;
+  $('lobbyMsg').textContent='عدد اللاعبين: '+s.players.length;
+ }
+
+ if(s.phase==='setup'){
+  show('setup');
+  renderSetup(s);
+ }
+
+ if(s.phase==='pick'){
+  show('pick');
+  $('pickMsg').textContent=s.me===s.chooser
+   ?'دورك! اسحب سؤالاً من باقاتك المختارة.'
+   :'بانتظار اللاعب الذي عليه الدور.';
+  $('pickBtn').disabled=s.me!==s.chooser;
+ }
+
+ if(s.phase==='write'){
+  show('write');
+  $('writeQuestion').textContent=s.question;
+  $('writeMsg').textContent=s.mine!==null
+   ?'تم إرسال إجابتك، بانتظار البقية.'
+   :'اكتب إجابة مضللة.';
+  $('lieInput').disabled=s.mine!==null;
+  $('lieBtn').disabled=s.mine!==null;
+ }
+
+ if(s.phase==='vote'){
+  show('vote');
+  $('voteQuestion').textContent=s.question;
+  $('voteMsg').textContent=s.mine!==null
+   ?'تم التصويت، بانتظار البقية.'
+   :'اختر الإجابة الصحيحة.';
+  $('options').innerHTML=s.options.map(o=>`
+   <button class="option ${s.mine===o.k?'selected':''}"
+    ${s.mine!==null||o.own?'disabled':''}
+    onclick="sendVote(${o.k})">
+    ${escapeHTML(o.text)} ${o.own?'(إجابتك)':''}
+   </button>
+  `).join('');
+ }
+
+ if(s.phase==='reveal'){
+  show('reveal');
+  $('revealQuestion').textContent=s.question;
+  $('results').innerHTML=s.options.map(o=>`
+   <div class="panel">
+    <b>${escapeHTML(o.text)}</b>
+    <div class="small">${o.truth?'الإجابة الصحيحة':''}</div>
+    <div class="small">المصوتون: ${o.voters.map(i=>escapeHTML(s.players[i]?.name||'')).join('، ')}</div>
+   </div>
+  `).join('');
+ }
+
+ if(s.phase==='over'){
+  show('over');
+  $('finalScores').innerHTML=[...s.players]
+   .sort((a,b)=>b.score-a.score)
+   .map((p,i)=>`<div class="panel">${i+1}. ${escapeHTML(p.name)} — <b>${p.score}</b> نقطة</div>`)
+   .join('');
+ }
 }
 
 async function poll(){
-  if(!token||!code)return;
-  try{
-    const s=await request('/api/state');
-    render(s);
-  }catch(e){
-    $('timer').textContent=e.message;
-  }
-  setTimeout(poll,1200);
+ if(polling||!token||!code)return;
+ polling=true;
+
+ try{
+  const s=await request('/api/state');
+  render(s);
+ }catch(e){
+  $('timer').textContent=e.message;
+ }finally{
+  polling=false;
+  if(token&&code)setTimeout(poll,1200);
+ }
 }
 
 if(token&&code){
-  $('home').classList.add('hidden');
-  $('game').classList.remove('hidden');
-  poll();
+ $('home').classList.add('hidden');
+ $('game').classList.remove('hidden');
+ poll();
 }
 </script>
 </body>
