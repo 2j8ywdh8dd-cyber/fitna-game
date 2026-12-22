@@ -1,7 +1,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const PORT=process.env.PORT||3000, PASS=process.env.ADMIN_PASSWORD||'';
 const DB=process.env.DATA_FILE||path.join(__dirname,'data.json');
-const MIN=4,MAX=6,ROUNDS=8,T={pick:30,write:60,vote:30,reveal:20};
+const const MIN=1,MAX=6,ROUNDS=8,T={pick:30,write:60,vote:30,reveal:20};
 const rooms=new Map();
 let cats=[];
 try{cats=JSON.parse(fs.readFileSync(DB,'utf8'))}catch(e){
