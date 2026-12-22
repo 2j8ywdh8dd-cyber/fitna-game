@@ -215,4 +215,93 @@ render=function(){
 redraw();
 })();
 </script>
+<!-- فِطنة: تحديث السلاسة. الصقه كله في آخر index.html قبل </body> مباشرة (بعد كود التصميم) -->
+<style>
+html{background:#0e2233}
+body{color:var(--ink)}
+#sky{background:linear-gradient(#0e2233,#153a4a 60%,#1d4a4f)}
+#sky em{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:.34;animation:drift 18s ease-in-out infinite alternate}
+#sky em:nth-of-type(1){background:radial-gradient(closest-side,#2fbf9f,transparent);left:-45vmax;top:-20vmax}
+#sky em:nth-of-type(2){background:radial-gradient(closest-side,#7d6ad6,transparent);right:-50vmax;top:25%;animation-delay:-7s}
+#sky em:nth-of-type(3){background:radial-gradient(closest-side,#e6a95c,transparent);left:-20vmax;bottom:-55vmax;animation-delay:-12s}
+@keyframes drift{to{transform:translate(14vmax,9vmax) scale(1.2)}}
+.q{background:linear-gradient(160deg,#1f5560,#263a66)}
+.dock{background:#153642f2}
+.row{backdrop-filter:blur(8px)}
+.bar b{border-radius:9px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+button,.row,.ans{transition:transform .25s,background .35s,border-color .35s,box-shadow .35s}
+.sel{box-shadow:0 0 18px #ffc95c66}
+.grid>*{animation:pop .4s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.typing{display:inline-flex;gap:5px;padding:0 6px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:hop 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes hop{30%{transform:translateY(-7px);opacity:1}0%,60%,100%{opacity:.4}}
+.yes{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#0e2233;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.timeup .typing{visibility:hidden}
+#time.hurry{display:inline-block;color:#ff8f7a;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.2)}}
+main{min-height:calc(100dvh - 64px)}
+#mute{position:static;display:block;margin:8px auto 14px}
+</style>
+<script>
+(()=>{
+// خلفية جديدة
+const sky=document.getElementById('sky');
+sky?.querySelectorAll('svg').forEach(e=>e.style.opacity='.55');
+sky?.insertAdjacentHTML('afterbegin','<em></em><em></em><em></em>');
+
+// تحديث الصفحة بدون إعادة رسمها كلها
+const native=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+const id=n=>n.nodeType!==1?'#'+n.nodeType:n.tagName+'|'+(n.dataset.a?n.dataset.a+n.dataset.v+n.hasAttribute('disabled'):n.id||n.classList[0]||'');
+function patch(o,n){
+  if(o.nodeType!==1){if(o.data!==n.data)o.data=n.data;return}
+  for(const a of [...o.attributes])if(!n.hasAttribute(a.name))o.removeAttribute(a.name);
+  for(const a of n.attributes)if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+  morph(o,n);
+}
+function morph(o,n){
+  const pool=[...o.childNodes];
+  const next=[...n.childNodes].map(c=>{
+    const j=pool.findIndex(x=>x&&id(x)===id(c));
+    if(j<0)return c;
+    const old=pool[j];pool[j]=null;patch(old,c);return old;
+  });
+  pool.forEach(x=>x&&x.remove());
+  next.forEach((c,i)=>{if(o.childNodes[i]!==c)o.insertBefore(c,o.childNodes[i]||null)});
+}
+Object.defineProperty(app,'innerHTML',{configurable:true,
+  get(){return native.get.call(this)},
+  set(html){
+    if((V?V.phase:'home')!==screen)return native.set.call(this,html);
+    const t=document.createElement('template');native.set.call(t,html);morph(this,t.content);
+  }});
+
+// نقاط متحركة للي لسا بيكتب، وصح للي خلّص
+const dots='<span class="typing" aria-label="لسا"><i></i><i></i><i></i></span>';
+const tick='<b class="yes" aria-label="خلّص">✓</b>';
+for(const k of ['write','vote']){
+  const old=views[k];
+  views[k]=()=>old().replaceAll('⏳ لم يجب بعد',dots).replaceAll('✅ جاوب',tick).replace('<p>جاوب ','<p>خلّص ');
+}
+const lobby=views.lobby;
+views.lobby=()=>lobby().replaceAll('<span>⏳','<span>'+dots);
+
+// اختيار الباقة يظهر فوراً
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a="selectPackage"]');
+  if(!b||b.disabled||busy)return;
+  if(b.classList.contains('sel')||V.selectedBundles.length<V.maxBundles)b.classList.toggle('sel');
+},true);
+
+const draw=render;
+render=function(){
+  if(V?.phase==='lobby')shown={};
+  draw();
+  app.classList.toggle('timeup',V?.time===0);
+  document.getElementById('time')?.classList.toggle('hurry',V?.time>0&&V.time<=10);
+};
+redraw();
+})();
+</script>
 </body></html>
