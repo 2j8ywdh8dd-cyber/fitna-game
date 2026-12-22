@@ -32,7 +32,7 @@ function toVote(r){
 }
 function reveal(r){
  const add=(p,n)=>{r.players[p].score+=n;r.gain[p]=(r.gain[p]||0)+n};
- for(const [p,i] of Object.entries(r.votes)){const o=r.opts[i];if(o.truth)add(+p,1000);else o.by.forEach(a=>add(a,500))}
+ for(const [p,i] of Object.entries(r.votes)){const o=r.opts[i];if(o.truth)add(+p,4);else o.by.forEach(a=>add(a,1))}
  phase(r,'reveal');
 }
 function tick(r){
