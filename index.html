@@ -9,46 +9,32 @@
 <style>
 *{box-sizing:border-box}
 :root{
- --bg:#102f35;
- --gold:#f5d69b;
- --gold2:#d9b778;
- --panel:#19464b;
- --panel2:#24575b;
- --text:#fff6e5;
- --muted:#b9d0c9;
- --border:#477477;
+ --bg:#102f35;--gold:#f5d69b;--gold2:#d9b778;
+ --panel:#19464b;--panel2:#24575b;--text:#fff6e5;
+ --muted:#b9d0c9;--border:#477477;
 }
 body{
  margin:0 auto;padding:18px;
- background:
- radial-gradient(ellipse at top,#24575b 0%,transparent 55%),
- linear-gradient(145deg,#102f35,#123c43 55%,#194b4d);
- color:var(--text);
- font:17px system-ui;
- max-width:1200px;min-height:100vh;
+ background:radial-gradient(ellipse at top,#24575b 0%,transparent 55%),linear-gradient(145deg,#102f35,#123c43 55%,#194b4d);
+ color:var(--text);font:17px system-ui;max-width:1200px;min-height:100vh;
 }
 button,input{font:inherit;border-radius:14px;padding:13px;border:1px solid var(--border)}
 button{
  background:linear-gradient(145deg,#ffe8bd,#d9b778);
  color:#173c3e;font-weight:800;cursor:pointer;
- box-shadow:0 3px 0 #9c8050;
- transition:.18s;
+ box-shadow:0 3px 0 #9c8050;transition:.18s;
 }
 button:active{transform:translateY(2px);box-shadow:none}
 button:disabled{opacity:.4;cursor:not-allowed}
 input{width:100%;background:#fff;color:#222;margin:6px 0;outline:none}
 input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #f5d69b40}
 button:focus-visible{outline:3px solid white;outline-offset:3px}
-
 header{text-align:center;padding:18px 0 22px}
 .logo{
- width:76px;height:76px;margin:0 auto 10px;
- display:grid;place-items:center;
- border:2px solid var(--gold);
- border-radius:25px;
+ width:76px;height:76px;margin:0 auto 10px;display:grid;place-items:center;
+ border:2px solid var(--gold);border-radius:25px;
  background:linear-gradient(145deg,#326d6d,#163e43);
- color:var(--gold);font-size:43px;font-weight:900;
- box-shadow:0 8px 25px #0004;
+ color:var(--gold);font-size:43px;font-weight:900;box-shadow:0 8px 25px #0004;
 }
 h1{font-size:clamp(36px,8vw,52px);margin:0;color:var(--gold);letter-spacing:1px}
 header p{color:var(--muted);margin:8px 0}
@@ -56,9 +42,8 @@ h2{color:var(--gold);margin:0 0 16px;font-size:23px}
 h3{color:var(--gold);margin:22px 0 10px}
 .card{
  background:linear-gradient(145deg,#205359,#19464b);
- border:1px solid var(--border);
- border-radius:22px;padding:22px;margin:15px 0;
- box-shadow:0 9px 28px #071e2045;
+ border:1px solid var(--border);border-radius:22px;
+ padding:22px;margin:15px 0;box-shadow:0 9px 28px #071e2045;
 }
 .home-card{text-align:center;padding:25px}
 .home-card h2{text-align:right}
@@ -69,74 +54,31 @@ h3{color:var(--gold);margin:22px 0 10px}
 .row button{flex:1}
 .small{font-size:14px;color:var(--muted)}
 .muted{color:var(--muted)}
-#message{
- color:#ffd18d;min-height:25px;text-align:center;
- font-weight:600;padding:5px
-}
-.room-bar{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;align-items:center;
-}
-.room-info{
- background:#143b40;padding:13px;border-radius:14px;
- text-align:center;border:1px solid #477477;
-}
+#message{color:#ffd18d;min-height:25px;text-align:center;font-weight:600;padding:5px}
+.room-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.room-info{background:#143b40;padding:13px;border-radius:14px;text-align:center;border:1px solid #477477}
 .room-info b{color:var(--gold)}
 .room-info button{margin-top:8px;width:100%;padding:9px}
-.player{
- display:flex;align-items:center;justify-content:space-between;
- gap:8px;padding:13px 4px;border-bottom:1px solid #477477;
-}
+.player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 4px;border-bottom:1px solid #477477}
 .player:last-child{border:0}
 .avatar{font-size:27px;margin-left:5px}
-.tag{
- background:#285f62;padding:5px 10px;border-radius:20px;
- font-size:12px;display:inline-block;margin:2px;
-}
+.tag{background:#285f62;padding:5px 10px;border-radius:20px;font-size:12px;display:inline-block;margin:2px}
 .selected{outline:3px solid var(--gold);background:#f5d69b!important}
 .good{color:#9ee6ae;font-weight:bold}
-.lobby-actions{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;margin:16px 0;
-}
+.lobby-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
 .lobby-actions button{width:100%;min-height:55px}
 .lobby-status{text-align:center;margin:13px 0 0}
-.bundle-list{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;padding:4px;margin:12px 0 24px;
-}
-.bundle{
- min-width:0;background:linear-gradient(150deg,#326d6d,#24575b);
- border:1px solid #72958a;border-radius:18px;
- padding:16px 10px;text-align:center;
- box-shadow:0 5px 12px #071e2035;
- transition:transform .2s;
-}
+.bundle-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px;margin:12px 0 24px}
+.bundle{min-width:0;background:linear-gradient(150deg,#326d6d,#24575b);border:1px solid #72958a;border-radius:18px;padding:16px 10px;text-align:center;box-shadow:0 5px 12px #071e2035;transition:transform .2s}
 .bundle:active{transform:scale(.98)}
-.bundle b{
- overflow-wrap:anywhere;font-size:16px;min-height:55px;
- display:flex;align-items:center;justify-content:center;
-}
+.bundle b{overflow-wrap:anywhere;font-size:16px;min-height:55px;display:flex;align-items:center;justify-content:center}
 .bundle button{width:100%;margin-top:8px;font-size:14px;padding:11px 4px}
-.question{
- font-size:clamp(23px,4vw,34px);
- line-height:1.8;text-align:center;padding:22px 12px;
- color:#fff3d8;font-weight:800;
-}
-.option{
- display:block;width:100%;margin:12px 0;
- text-align:right;padding:17px;font-size:18px;
- background:linear-gradient(145deg,#326d6d,#24575b);
- color:white;border:1px solid #72958a;
- box-shadow:0 3px 0 #143b40;
-}
+.question{font-size:clamp(23px,4vw,34px);line-height:1.8;text-align:center;padding:22px 12px;color:#fff3d8;font-weight:800}
+.option{display:block;width:100%;margin:12px 0;text-align:right;padding:17px;font-size:18px;background:linear-gradient(145deg,#326d6d,#24575b);color:white;border:1px solid #72958a;box-shadow:0 3px 0 #143b40}
 .option:disabled{opacity:.65}
 .reveal{margin:12px 0;flex:none}
 .score{text-align:center;font-size:28px;color:var(--gold);font-weight:900}
-.progress{
- height:9px;background:#12383d;border-radius:20px;
- overflow:hidden;margin:12px 0;
-}
+.progress{height:9px;background:#12383d;border-radius:20px;overflow:hidden;margin:12px 0}
 .progress>span{display:block;height:100%;background:var(--gold2);border-radius:20px}
 hr{border:0;border-top:1px solid #668b83;margin:20px 0}
 footer{text-align:center;margin:30px 0 15px;color:#9bbab4;font-size:13px}
@@ -145,8 +87,7 @@ footer{text-align:center;margin:30px 0 15px;color:#9bbab4;font-size:13px}
 #app>.card .question{max-width:1000px;margin:auto}
 @media(min-width:600px){
  .bundle-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
- .bundle{padding:18px 13px}
- .bundle b{font-size:17px}
+ .bundle{padding:18px 13px}.bundle b{font-size:17px}
  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 }
 @media(min-width:950px){
@@ -154,12 +95,9 @@ footer{text-align:center;margin:30px 0 15px;color:#9bbab4;font-size:13px}
  .bundle{padding:20px 14px}
 }
 @media(max-width:420px){
- body{padding:10px}
- .card{padding:15px}
- .bundle-list{gap:9px}
- .bundle{padding:13px 8px}
- .lobby-actions{gap:7px}
- .lobby-actions button{font-size:14px}
+ body{padding:10px}.card{padding:15px}
+ .bundle-list{gap:9px}.bundle{padding:13px 8px}
+ .lobby-actions{gap:7px}.lobby-actions button{font-size:14px}
  .room-info{font-size:14px}
 }
 </style>
@@ -170,7 +108,6 @@ footer{text-align:center;margin:30px 0 15px;color:#9bbab4;font-size:13px}
  <h1>فِطنة</h1>
  <p>اختبر ذكاءك… وخلك أذكى من الباقين</p>
 </header>
-
 <div id="message"></div>
 <div id="app"></div>
 <footer>فِطنة © لعبة التحدي والذكاء</footer>
@@ -185,7 +122,8 @@ async function post(url,data){
   headers:{'Content-Type':'application/json'},
   body:JSON.stringify(data)
  });
- const x=await res.json();
+ let x;
+ try{x=await res.json()}catch(e){throw new Error('استجابة غير صالحة من الخادم')}
  if(!res.ok||x.error)throw new Error(x.error||'حدث خطأ');
  return x;
 }
@@ -199,11 +137,8 @@ async function act(url,data={}){
   state=await request(url,data);
   render();
   msg('');
- }catch(e){
-  msg(e.message);
- }finally{
-  busy=false;
- }
+ }catch(e){msg(e.message)}
+ finally{busy=false}
 }
 
 function createRoom(){
@@ -220,24 +155,17 @@ function joinRoom(){
 async function createOrJoin(url,data){
  try{
   const x=await post(url,data);
-  code=x.code;
-  token=x.token;
-  try{
-   sessionStorage.setItem('fitna',JSON.stringify({code,token}));
-  }catch(e){}
+  code=x.code;token=x.token;
+  try{sessionStorage.setItem('fitna',JSON.stringify({code,token}))}catch(e){}
   await refresh();
- }catch(e){
-  msg(e.message);
- }
+ }catch(e){msg(e.message)}
 }
 async function refresh(){
  if(!code||!token||busy)return;
  try{
   state=await request('/api/state');
   render();
- }catch(e){
-  msg(e.message);
- }
+ }catch(e){msg(e.message)}
 }
 function logout(){
  try{sessionStorage.removeItem('fitna')}catch(e){}
@@ -251,15 +179,13 @@ function render(){
   $('app').innerHTML=`
   <div class="home-grid">
    <div class="card home-card">
-    <div class="home-icon">🏠</div>
-    <h2>إنشاء غرفة جديدة</h2>
+    <div class="home-icon">🏠</div><h2>إنشاء غرفة جديدة</h2>
     <input id="name" maxlength="16" placeholder="اكتب اسم اللاعب">
     <button onclick="createRoom()">إنشاء غرفة</button>
     <p class="home-note">ابدأ تحدياً جديداً واجمع أصحابك.</p>
    </div>
    <div class="card home-card">
-    <div class="home-icon">🎮</div>
-    <h2>الانضمام إلى غرفة</h2>
+    <div class="home-icon">🎮</div><h2>الانضمام إلى غرفة</h2>
     <input id="room" inputmode="numeric" placeholder="رقم الغرفة">
     <button onclick="joinRoom()">دخول الغرفة</button>
     <p class="home-note">أدخل رقم الغرفة وانضم للتحدي.</p>
@@ -272,15 +198,14 @@ function render(){
   return;
  }
 
- const scroll=[...document.querySelectorAll('.bundle-list')].map(e=>e.scrollLeft);
+ const screens={
+  lobby,setup,begin:beginScreen,pick:pickScreen,
+  write:writeScreen,vote:voteScreen,reveal:revealScreen,over:endScreen
+ };
+
  const old=$('answer');
  const typed=old?old.value:'';
  const focused=old&&document.activeElement===old;
-
- const screens={
-  lobby,setup,pick:pickScreen,write:writeScreen,
-  vote:voteScreen,reveal:revealScreen,over:endScreen
- };
 
  $('app').innerHTML=`
  <div class="card">
@@ -298,9 +223,7 @@ function render(){
    </div>
   </div>
  </div>
-
- ${screens[s.phase]?screens[s.phase](s):''}
-
+ ${screens[s.phase]?screens[s.phase](s):'<div class="card">حدث خطأ في حالة اللعبة. حدّث الصفحة.</div>'}
  <div class="card">
   <h2>👥 اللاعبون (${s.players.length})</h2>
   ${s.players.map((p,i)=>`
@@ -312,19 +235,12 @@ function render(){
     <span class="tag">${p.score} نقطة</span>
    </span>
    <span>
-    ${s.phase==='lobby'?
-     (p.ready?'<span class="good">جاهز ✓</span>':'<span class="muted">ينتظر</span>'):''}
-    ${s.phase==='setup'?
-     (p.confirmed?'<span class="good">أكد ✓</span>':'<span class="muted">يختار</span>'):''}
-    ${s.isHost&&i>0&&s.phase!=='over'?
-     `<button onclick="kick(${i})">طرد</button>`:''}
+    ${s.phase==='lobby'?(p.ready?'<span class="good">جاهز ✓</span>':'<span class="muted">ينتظر</span>'):''}
+    ${s.phase==='setup'?(p.confirmed?'<span class="good">أكد ✓</span>':'<span class="muted">يختار</span>'):''}
+    ${s.isHost&&i>0&&s.phase!=='over'?`<button onclick="kick(${i})">طرد</button>`:''}
    </span>
   </div>`).join('')}
  </div>`;
-
- document.querySelectorAll('.bundle-list').forEach((e,i)=>{
-  e.scrollLeft=scroll[i]||0;
- });
 
  const now=$('answer');
  const q=s.round+'|'+s.question;
@@ -344,21 +260,14 @@ function lobby(s){
     ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز ✓'}
    </button>
    ${s.isHost?`
-    <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>
-     ابدأ اللعبة
-    </button>`:''}
+    <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>ابدأ اختيار الباقات</button>`:''}
   </div>
-  <p class="small lobby-status">
-   ${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}
-  </p>
-  <hr>
-  <h2>🎭 اختيار الشخصية</h2>
+  <p class="small lobby-status">${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}</p>
+  <hr><h2>🎭 اختيار الشخصية</h2>
   <div class="row">
    ${(s.characters||[]).map(ch=>`
-   <button onclick="chooseCharacter('${ch}')"
-    class="${s.players[s.me].character===ch?'selected':''}">
-    ${ch}
-   </button>`).join('')}
+   <button onclick="chooseCharacter('${esc(ch)}')" class="${s.players[s.me].character===ch?'selected':''}">${esc(ch)}</button>
+   `).join('')}
   </div>
   <p class="small">اختر شخصيتك قبل بدء اللعبة.</p>
  </div>`;
@@ -378,19 +287,29 @@ function setup(s){
     ${c.bundles.map(b=>`
      <div class="bundle">
       <b>${esc(b.name)}</b>
-      <button onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
+      <button onclick="act('/api/selectPackage',{bundleId:'${esc(b.id)}'})"
        ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
        class="${chosen.includes(b.id)?'selected':''}">
        ${chosen.includes(b.id)?'✓ مختارة':'اختيار الباقة'}
       </button>
-     </div>
-    `).join('')}
-   </div>
-  `).join('')}
+     </div>`).join('')}
+   </div>`).join('')}
   <button onclick="act('/api/confirmPackages')" ${chosen.length!==7?'disabled':''}>
    ${s.confirmed?'إلغاء التأكيد':'تأكيد الباقات'}
   </button>
   <p class="small">تبدأ اللعبة بعد تأكيد جميع اللاعبين.</p>
+ </div>`;
+}
+
+function beginScreen(s){
+ return `
+ <div class="card" style="text-align:center">
+  <div style="font-size:55px">🎉</div>
+  <h2>تم تأكيد الباقات!</h2>
+  <p class="muted">الجميع اختار الباقات. استعدوا للتحدي!</p>
+  ${s.isHost?
+   '<button onclick="act(\'/api/begin\')" style="width:100%;min-height:55px">ابدأ الجولة الأولى</button>':
+   '<p class="good">بانتظار المضيف ليبدأ اللعبة.</p>'}
  </div>`;
 }
 
@@ -399,10 +318,7 @@ function pickScreen(s){
  <div class="card">
   <h2>🎯 اختيار السؤال</h2>
   <p>الدور على: <b>${esc(s.players[s.chooser]?.name||'')}</b></p>
-  ${s.me===s.chooser?
-   `<button onclick="act('/api/pick')">اسحب سؤالاً</button>`:
-   'بانتظار اختيار السؤال من اللاعب.'}
-  ${hostSkip(s)}
+  ${s.me===s.chooser?'<button onclick="act(\'/api/pick\')">اسحب سؤالاً</button>':'بانتظار اختيار السؤال من اللاعب.'}
  </div>`;
 }
 
@@ -411,18 +327,13 @@ function writeScreen(s){
  <div class="card">
   <h2>🧠 السؤال</h2>
   <div class="question">${esc(s.question||'')}</div>
-  <p class="small" style="text-align:center">
-   ${esc(s.cat||'')} — ${esc(s.bundleName||'')}
-  </p>
-  <hr>
-  <h3>✍️ اكتب إجابة مضللة</h3>
+  <p class="small" style="text-align:center">${esc(s.cat||'')} — ${esc(s.bundleName||'')}</p>
+  <hr><h3>✍️ اكتب إجابة مضللة</h3>
   <input id="answer" maxlength="60" placeholder="اكتب إجابتك هنا">
   <button onclick="sendLie()" style="width:100%">إرسال الإجابة</button>
   <p class="small">الإجابات وصلت: ${s.done||0}/${s.players.length}</p>
-  ${hostSkip(s)}
  </div>`;
 }
-
 async function sendLie(){
  const text=$('answer')?.value.trim();
  if(!text)return msg('اكتب إجابة أولاً');
@@ -435,20 +346,16 @@ function voteScreen(s){
   <h2>🗳️ اختر الإجابة الصحيحة</h2>
   <div class="question">${esc(s.question||'')}</div>
   ${(s.options||[]).map(o=>`
-   <button class="option"
-    onclick="act('/api/vote',{k:${o.k}})"
+   <button class="option" onclick="act('/api/vote',{k:${Number(o.k)}})"
     ${s.mine!==null&&s.mine!==undefined||o.own?'disabled':''}>
     ${esc(o.text)}${o.own?' — إجابتك':''}
-   </button>
-  `).join('')}
+   </button>`).join('')}
   <p class="small">التصويت: ${s.done||0}/${s.players.length}</p>
-  ${hostSkip(s)}
  </div>`;
 }
 
 function revealScreen(s){
- const names=a=>
-  a.map(i=>esc(s.players[i]?.name||'')).join('، ')||'لا أحد';
+ const names=a=>a.map(i=>esc(s.players[i]?.name||'')).join('، ')||'لا أحد';
  return `
  <div class="card">
   <h2>🏆 كشف الإجابات</h2>
@@ -457,18 +364,16 @@ function revealScreen(s){
    <div class="bundle reveal">
     <b>${esc(o.text)}</b>
     ${o.truth?'<span class="good"> ✓ الإجابة الصحيحة</span>':''}
-    <p class="small">أصحاب الإجابة: ${names(o.by)}</p>
-    <p class="small">المصوتون: ${names(o.voters)}</p>
-   </div>
-  `).join('')}
+    <p class="small">أصحاب الإجابة: ${names(o.by||[])}</p>
+    <p class="small">المصوتون: ${names(o.voters||[])}</p>
+   </div>`).join('')}
   <h3>النقاط المكتسبة</h3>
   ${s.players.map((p,i)=>`
-   <div class="player">
-    <span>${esc(p.name)}</span>
-    <b class="good">+${s.gain?.[i]||0}</b>
-   </div>
-  `).join('')}
-  ${hostSkip(s)}
+   <div class="player"><span>${esc(p.name)}</span><b class="good">+${s.gain?.[i]||0}</b></div>`).join('')}
+  ${s.isHost?`
+   <button onclick="skipStage()" style="width:100%;margin-top:18px;min-height:55px">تخطي الجولة ← الجولة التالية</button>
+   <p class="small" style="text-align:center">ينتقل الجميع للجولة التالية عند ضغط المضيف.</p>
+  `:'<p class="small" style="text-align:center">بانتظار المضيف للانتقال للجولة التالية.</p>'}
  </div>`;
 }
 
@@ -481,41 +386,27 @@ function endScreen(s){
    <div class="player">
     <b>${i+1}. ${esc(p.character)} ${esc(p.name)}</b>
     <b>${p.score} نقطة</b>
-   </div>
-  `).join('')}
+   </div>`).join('')}
   <button onclick="logout()" style="width:100%;margin-top:15px">العودة للرئيسية</button>
  </div>`;
 }
 
-function hostSkip(s){
- return s.isHost?
-  `<div style="margin-top:16px">
-   <button onclick="skipStage()">تخطي المرحلة</button>
-  </div>`:'';
-}
 async function skipStage(){
- if(confirm('متأكد أنك تريد تخطي المرحلة؟'))
-  await act('/api/skip');
+ if(confirm('هل تريد الانتقال إلى الجولة التالية؟'))await act('/api/skip');
 }
 async function kick(i){
- if(confirm('هل تريد طرد هذا اللاعب؟'))
-  await act('/api/kick',{target:i});
+ if(confirm('هل تريد طرد هذا اللاعب؟'))await act('/api/kick',{target:i});
 }
 async function chooseCharacter(character){
  await act('/api/character',{character});
 }
 function copyRoom(){
  if(navigator.clipboard){
-  navigator.clipboard.writeText(code);
-  msg('تم نسخ رقم الغرفة');
- }else{
-  msg('رقم الغرفة: '+code);
- }
+  navigator.clipboard.writeText(code).then(()=>msg('تم نسخ رقم الغرفة')).catch(()=>msg('رقم الغرفة: '+code));
+ }else msg('رقم الغرفة: '+code);
 }
 function esc(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 try{
