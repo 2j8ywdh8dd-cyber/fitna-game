@@ -314,7 +314,7 @@ function api(url,b){
     need('lobby');
     r.players[i].ready=!r.players[i].ready;
 
-  }else if(url==='/api/character'){
+}else if(url==='/api/skip'){
     need('lobby');
     const ch=String(b.character||'');
     if(!CHARACTERS.includes(ch))fail('الشخصية غير متاحة');
