@@ -302,7 +302,7 @@ function api(url,b){
     if(r.phase==='setup'&&r.players.every(p=>p.confirmed))r.players.forEach(p=>p.confirmed=false);
     if(r.phase==='lobby')r.players.forEach(p=>p.ready=false);
 
-  }else if(url==='/api/skip'){
+  }else if(url==='/api/character'){
     if(i!==0)fail('المضيف فقط يستطيع تخطي الجولة',403);
     if(r.phase!=='reveal')fail('لا يمكن تخطي الجولة قبل ظهور النتائج');
     nextRound(r);
