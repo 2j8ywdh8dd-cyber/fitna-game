@@ -306,7 +306,10 @@ function api(url,b){
     if(r.phase!=='reveal')fail('لا يمكن تخطي الجولة قبل ظهور النتائج');
     nextRound(r);
 
-  }else if(url==='/api/ready'){
+  }else if(url==='/api/begin'){
+    if(i!==0)fail('المضيف فقط يبدأ اللعبة',403);
+    need('begin');
+    nextRound(r);
     need('lobby');
     r.players[i].ready=!r.players[i].ready;
 
