@@ -324,56 +324,275 @@ h3{
 
 .setup-actions button{width:100%}
 
-.question{
- font-size:clamp(22px,4vw,32px);
- line-height:1.7;
- text-align:center;
- padding:19px 12px;
- color:#f4f7fc;
- font-weight:850;
- background:linear-gradient(145deg,#263a55,#1a293f);
- border:1px solid #50647e;
- border-radius:16px;
- margin:12px 0;
+/* واجهة السؤال */
+.game-panel{
+ position:relative;
+ overflow:hidden;
+ padding:20px;
+ border:1px solid #586d89;
+ border-radius:20px;
+ background:
+ radial-gradient(ellipse at 50% 0%,#40577755,transparent 65%),
+ linear-gradient(145deg,#253952,#18273b);
+ box-shadow:0 12px 30px #0004;
+}
+
+.game-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
+.game-pill{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ padding:7px 12px;
+ border-radius:30px;
+ background:#101d30;
+ border:1px solid #536781;
+ color:var(--silver);
+ font-size:12px;
+ font-weight:800;
+}
+
+.game-number{
+ display:grid;
+ place-items:center;
+ width:44px;
+ height:44px;
+ border-radius:14px;
+ background:linear-gradient(145deg,#dce5f0,#899db6);
+ color:#15243a;
+ font-size:20px;
+ font-weight:950;
+ box-shadow:0 4px 12px #0004;
 }
 
 .question-label{
- color:var(--silver2);
  text-align:center;
- font-size:12px;
+ color:var(--silver2);
+ font-size:13px;
  font-weight:800;
- letter-spacing:1px;
+ margin:20px 0 9px;
 }
 
-.option{
- display:block;
+.question{
+ font-size:clamp(23px,4vw,34px);
+ line-height:1.7;
+ text-align:center;
+ padding:24px 15px;
+ color:#fff;
+ font-weight:900;
+ background:linear-gradient(145deg,#17263a,#243a55);
+ border:1px solid #71839b;
+ border-radius:17px;
+ margin:0;
+ box-shadow:inset 0 0 25px #0002;
+}
+
+.game-subtitle{
+ color:var(--muted);
+ text-align:center;
+ font-size:13px;
+ margin:12px 0 0;
+}
+
+/* كتابة الإجابة */
+.answer-area{
+ margin-top:18px;
+ padding:15px;
+ border-radius:16px;
+ border:1px solid #405a76;
+ background:#111e30;
+}
+
+.answer-title{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ color:var(--silver);
+ font-weight:900;
+ margin-bottom:8px;
+}
+
+.answer-area input{
+ margin:7px 0 12px;
+ min-height:54px;
+ font-size:17px;
+ text-align:center;
+}
+
+.send-answer{
  width:100%;
- margin:9px 0;
- text-align:right;
- padding:14px;
+ min-height:54px;
  font-size:16px;
- line-height:1.5;
- background:linear-gradient(145deg,#2a3d57,#1e2e45);
- color:var(--white);
- border:1px solid #526782;
- box-shadow:0 3px 0 #111c2c;
 }
 
-.option:disabled{opacity:.7}
+.waiting-box{
+ padding:17px;
+ text-align:center;
+ border:1px solid #50647e;
+ background:#111e30;
+ border-radius:15px;
+ margin-top:15px;
+}
 
-.answer-banner{
+.waiting-icon{
+ font-size:30px;
+ margin-bottom:5px;
+}
+
+.progress-info{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ color:var(--silver2);
+ font-size:12px;
+ margin-top:16px;
+}
+
+/* التصويت */
+.vote-heading{
+ text-align:center;
+ margin:15px 0 8px;
+ color:var(--silver);
+ font-weight:900;
+}
+
+.vote-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:11px;
+ margin-top:17px;
+}
+
+.vote-option{
+ position:relative;
  display:flex;
  align-items:center;
  justify-content:center;
  gap:9px;
- padding:13px;
- margin:12px 0;
- border:1px solid #6b9f91;
+ min-height:100px;
+ width:100%;
+ margin:0;
+ padding:14px 10px;
+ text-align:center;
+ color:#f7f9fc;
+ background:linear-gradient(145deg,#304661,#1d3049);
+ border:1px solid #627994;
+ border-radius:15px;
+ box-shadow:0 4px 0 #101c2c,0 8px 15px #0003;
+ font-size:15px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+
+.vote-option:disabled{
+ opacity:1;
+ cursor:default;
+}
+
+.vote-option.own-option{
+ border:1px dashed #8d9fb7;
+ background:linear-gradient(145deg,#26364b,#1a283b);
+ color:#aebdd0;
+ box-shadow:none;
+}
+
+.vote-option .option-letter{
+ position:absolute;
+ top:7px;
+ right:9px;
+ width:23px;
+ height:23px;
+ display:grid;
+ place-items:center;
+ border-radius:7px;
+ background:#101d30;
+ color:var(--silver);
+ font-size:11px;
+}
+
+.vote-option .own-label{
+ display:block;
+ color:var(--silver2);
+ font-size:11px;
+ margin-top:5px;
+}
+
+.vote-option.voted{
+ outline:2px solid var(--silver);
+ background:linear-gradient(145deg,#435b79,#293f5c);
+}
+
+.vote-wait{
+ margin-top:15px;
+ padding:12px;
  border-radius:13px;
+ text-align:center;
+ background:#111e30;
+ border:1px solid #40516a;
+ color:var(--silver2);
+ font-size:13px;
+}
+
+/* كشف الإجابات */
+.answer-banner{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:7px;
+ padding:19px 12px;
+ margin:17px 0;
+ border:1px solid #6b9f91;
+ border-radius:16px;
  background:linear-gradient(145deg,#183d3a,#1c343e);
  color:#a5f0ca;
  font-weight:900;
  text-align:center;
+}
+
+.answer-banner .banner-icon{font-size:28px}
+.answer-banner .banner-label{font-size:12px;color:#a8cfc2}
+.answer-banner .truth-text{font-size:20px;line-height:1.5}
+
+.reveal-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:11px;
+ margin-top:13px;
+}
+
+.reveal{
+ min-width:0;
+ min-height:150px;
+ margin:0;
+ padding:13px 10px;
+ border-radius:15px;
+ background:linear-gradient(145deg,#2b405b,#1b2c42);
+ border:1px solid #526782;
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ gap:8px;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+
+.reveal b{
+ font-size:14px;
+ line-height:1.6;
+ color:#f7f9fc;
+}
+
+.reveal p{
+ margin:0;
+ font-size:12px;
+ line-height:1.6;
+ color:var(--silver2);
 }
 
 .correct-option{
@@ -381,19 +600,27 @@ h3{
  background:linear-gradient(145deg,#214b48,#1a373b)!important;
 }
 
-.reveal-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
+.reveal-mark{
+ font-size:12px;
+ color:var(--green);
+ font-weight:900;
 }
 
-.reveal{
- margin:0;
- min-height:125px;
+.reveal-count{
+ display:flex;
+ justify-content:center;
+ gap:5px;
+ flex-wrap:wrap;
+ margin-top:auto;
 }
 
-.reveal b{font-size:15px}
-.reveal p{margin:5px 0}
+.reveal-count span{
+ padding:5px 8px;
+ border-radius:20px;
+ background:#101d30;
+ color:var(--silver2);
+ font-size:10px;
+}
 
 .score{
  text-align:center;
@@ -447,15 +674,17 @@ footer{
  .bundle{min-height:105px;padding:8px 5px}
  .bundle b{font-size:12px;min-height:38px}
  .bundle button{font-size:10px;padding:6px 2px}
- .question{padding:16px 9px;font-size:22px}
- .option{font-size:15px;padding:13px}
+ .question{padding:19px 10px;font-size:23px}
+ .game-panel{padding:13px}
+ .vote-grid{gap:8px}
+ .vote-option{min-height:105px;padding:13px 7px;font-size:13px}
+ .reveal-grid{grid-template-columns:1fr 1fr;gap:7px}
+ .reveal{padding:10px 7px;min-height:140px}
+ .reveal b{font-size:12px}
+ .reveal p{font-size:11px}
  .room-info{padding:9px 6px;font-size:13px}
  .lobby-actions{gap:7px}
  .lobby-actions button{font-size:13px;padding:10px 5px}
- .reveal-grid{grid-template-columns:1fr 1fr;gap:7px}
- .reveal{padding:9px 6px;min-height:115px}
- .reveal b{font-size:12px}
- .reveal p{font-size:11px}
  .player{font-size:14px}
  .setup-actions{bottom:5px}
 }
@@ -466,6 +695,7 @@ footer{
  .bundle{padding:7px 3px}
  .bundle b{font-size:11px}
  .bundle button{font-size:9px}
+ .vote-option{font-size:12px;min-height:95px}
 }
 </style>
 </head>
@@ -533,13 +763,13 @@ async function act(url,data={}){
 }
 
 function createRoom(){
- const name=$('name').value.trim();
+ const name=$('createName').value.trim();
  if(!name)return msg('اكتب اسمك أولاً');
  createOrJoin('/api/create',{name});
 }
 
 function joinRoom(){
- const name=$('name').value.trim();
+ const name=$('joinName').value.trim();
  const room=$('room').value.trim();
 
  if(!name||!room)
@@ -616,7 +846,7 @@ function render(){
    <div class="card home-card">
     <div class="home-icon">🏆</div>
     <h2>إنشاء مسابقة</h2>
-    <input id="name" maxlength="16" placeholder="اسم اللاعب">
+    <input id="createName" maxlength="16" placeholder="اسم اللاعب">
     <button onclick="createRoom()">إنشاء غرفة جديدة</button>
     <p class="home-note">كن المضيف وابدأ التحدي مع أصحابك.</p>
    </div>
@@ -625,7 +855,7 @@ function render(){
     <div class="home-icon">🎮</div>
     <h2>الانضمام للمسابقة</h2>
     <input id="room" inputmode="numeric" placeholder="رقم الغرفة">
-    <input id="name" maxlength="16" placeholder="اسم اللاعب">
+    <input id="joinName" maxlength="16" placeholder="اسم اللاعب">
     <button onclick="joinRoom()">دخول الغرفة</button>
     <p class="home-note">أدخل رقم الغرفة وانضم إلى أصحابك.</p>
    </div>
@@ -837,31 +1067,63 @@ function pickScreen(s){
 }
 
 function writeScreen(s){
+ const alreadySent=(s.done||0)>0&&s.mine!==null&&s.mine!==undefined;
+
  return `
  <div class="card">
 
-  <div class="phase-title">
-   <div class="phase-icon">🧠</div>
-   <h2 style="margin:0">السؤال</h2>
+  <div class="game-panel">
+
+   <div class="game-top">
+    <span class="game-pill">🧠 تحدّي فِطنة</span>
+    <span class="game-number">${s.round||1}</span>
+   </div>
+
+   <div class="question-label">
+    ${esc(s.cat||'')} — ${esc(s.bundleName||'')}
+   </div>
+
+   <div class="question">${esc(s.question||'')}</div>
+
+   <p class="game-subtitle">
+    اقرأ السؤال جيداً… وفكّر بإجابة تخدع أصحابك!
+   </p>
+
   </div>
 
-  <div class="question-label">${esc(s.cat||'')} — ${esc(s.bundleName||'')}</div>
-  <div class="question">${esc(s.question||'')}</div>
+  ${alreadySent?`
+   <div class="waiting-box">
+    <div class="waiting-icon">✓</div>
+    <h3 style="margin:5px 0">تم إرسال إجابتك</h3>
+    <p class="small">انتظر بقية اللاعبين حتى يرسلوا إجاباتهم.</p>
+   </div>
+  `:`
+   <div class="answer-area">
+    <div class="answer-title">
+     <span>✍️</span>
+     <span>اكتب إجابتك المضللة</span>
+    </div>
 
-  <h3>✍️ اكتب إجابة مضللة</h3>
+    <input id="answer" maxlength="60"
+     placeholder="اكتب إجابتك هنا">
 
-  <input id="answer" maxlength="60" placeholder="اكتب إجابتك هنا">
+    <button class="send-answer" onclick="sendLie()">
+     إرسال الإجابة ←
+    </button>
+   </div>
+  `}
 
-  <button onclick="sendLie()" style="width:100%">
-   إرسال الإجابة
-  </button>
+  <div class="progress-info">
+   <span>الإجابات المستلمة</span>
+   <b>${s.done||0} من ${s.players.length}</b>
+  </div>
 
   <div class="progress">
    <span style="width:${Math.min(100,(s.done||0)/Math.max(1,s.players.length)*100)}%"></span>
   </div>
 
   <p class="small" style="text-align:center">
-   الإجابات وصلت: ${s.done||0}/${s.players.length}
+   كل ما اكتملت الإجابات، تبدأ مرحلة التصويت.
   </p>
 
  </div>`;
@@ -876,30 +1138,58 @@ async function sendLie(){
 }
 
 function voteScreen(s){
+ const letters=['أ','ب','ج','د','هـ','و','ز','ح'];
+
  return `
  <div class="card">
 
-  <div class="phase-title">
-   <div class="phase-icon">🗳️</div>
-   <h2 style="margin:0">اختر الإجابة الصحيحة</h2>
+  <div class="game-panel">
+
+   <div class="game-top">
+    <span class="game-pill">🗳️ مرحلة التصويت</span>
+    <span class="game-pill">الجولة ${s.round||1}</span>
+   </div>
+
+   <div class="vote-heading">من برأيك صاحب الإجابة الصحيحة؟</div>
+
+   <div class="question">${esc(s.question||'')}</div>
+
+   <p class="game-subtitle">
+    اختر الإجابة التي تعتقد أنها صحيحة.
+   </p>
+
   </div>
 
-  <div class="question">${esc(s.question||'')}</div>
+  <div class="vote-grid">
 
-  ${(s.options||[]).map(o=>`
-   <button class="option"
-    onclick="act('/api/vote',{k:${Number(o.k)}})"
-    ${s.mine!==null&&s.mine!==undefined||o.own?'disabled':''}>
-    ${esc(o.text)}${o.own?' — إجابتك':''}
-   </button>`).join('')}
+   ${(s.options||[]).map((o,i)=>`
+    <button class="vote-option ${o.own?'own-option':''} ${s.mine===Number(o.k)?'voted':''}"
+     onclick="act('/api/vote',{k:${Number(o.k)}})"
+     ${s.mine!==null&&s.mine!==undefined||o.own?'disabled':''}>
+
+     <span class="option-letter">${letters[i]||i+1}</span>
+
+     <span>
+      ${esc(o.text)}
+      ${o.own?'<span class="own-label">هذه إجابتك</span>':''}
+     </span>
+
+    </button>`).join('')}
+
+  </div>
+
+  <div class="progress-info">
+   <span>أصوات اللاعبين</span>
+   <b>${s.done||0} من ${s.players.length}</b>
+  </div>
 
   <div class="progress">
    <span style="width:${Math.min(100,(s.done||0)/Math.max(1,s.players.length)*100)}%"></span>
   </div>
 
-  <p class="small" style="text-align:center">
-   التصويت: ${s.done||0}/${s.players.length}
-  </p>
+  ${s.mine!==null&&s.mine!==undefined?
+   '<div class="vote-wait">✓ تم تسجيل تصويتك. بانتظار بقية اللاعبين.</div>':
+   '<div class="vote-wait">اختر إجابة واحدة فقط. لا يمكنك تغيير تصويتك بعد الإرسال.</div>'}
 
  </div>`;
 }
@@ -913,37 +1203,53 @@ function revealScreen(s){
  return `
  <div class="card">
 
-  <div class="phase-title">
-   <div class="phase-icon">🏆</div>
-   <h2 style="margin:0">كشف الإجابات</h2>
-  </div>
+  <div class="game-panel">
 
-  <div class="question">${esc(s.question||'')}</div>
+   <div class="game-top">
+    <span class="game-pill">🏆 نتائج الجولة</span>
+    <span class="game-pill">الجولة ${s.round||1}</span>
+   </div>
+
+   <div class="question-label">السؤال الذي تنافس عليه اللاعبون</div>
+
+   <div class="question">${esc(s.question||'')}</div>
+
+  </div>
 
   <div class="answer-banner">
-   <span>✓</span>
-   <span>الإجابة الصحيحة: ${esc(truth?.text||'')}</span>
+   <div class="banner-icon">🏆</div>
+   <div class="banner-label">الإجابة الصحيحة هي</div>
+   <div class="truth-text">${esc(truth?.text||'')}</div>
   </div>
 
-  <h3>الإجابات والتصويت</h3>
+  <h3>📋 كشف إجابات اللاعبين</h3>
 
   <div class="reveal-grid">
    ${(s.options||[]).map(o=>`
-    <div class="bundle reveal ${o.truth?'correct-option':''}">
+    <div class="reveal ${o.truth?'correct-option':''}">
+
      <b>${esc(o.text)}</b>
 
-     ${o.truth?'<span class="good">✓ الإجابة الصحيحة</span>':''}
+     ${o.truth?'<span class="reveal-mark">✓ الإجابة الصحيحة</span>':''}
 
-     <p class="small">أصحاب الإجابة: ${names(o.by||[])}</p>
-     <p class="small">المصوتون: ${names(o.voters||[])}</p>
+     <p>أصحاب الإجابة:</p>
+     <p>${names(o.by||[])}</p>
+
+     <div class="reveal-count">
+      <span>🗳️ ${o.voters?.length||0} صوت</span>
+     </div>
+
+     <p>المصوتون:</p>
+     <p>${names(o.voters||[])}</p>
+
     </div>`).join('')}
   </div>
 
-  <h3>النقاط المكتسبة</h3>
+  <h3>⭐ نقاط الجولة</h3>
 
   ${s.players.map((p,i)=>`
    <div class="player">
-    <span>${esc(p.name)}</span>
+    <span>${esc(p.character||'🙂')} ${esc(p.name)}</span>
     <b class="good">+${s.gain?.[i]||0}</b>
    </div>`).join('')}
 
@@ -955,7 +1261,7 @@ function revealScreen(s){
     ينتقل الجميع للجولة التالية عند ضغط المضيف.
    </p>
   `:
-   '<p class="small" style="text-align:center">بانتظار المضيف للانتقال للجولة التالية.</p>'}
+   '<p class="small" style="text-align:center;margin-top:15px">بانتظار المضيف للانتقال للجولة التالية.</p>'}
 
  </div>`;
 }
@@ -1033,3 +1339,4 @@ setInterval(refresh,1200);
 
 </body>
 </html>
+
