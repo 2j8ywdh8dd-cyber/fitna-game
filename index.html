@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="google-site-verification" content="XWTb9EywwEJl2Xkc5FrnLAj4sFLGuWplDuYBO9v_MRc" />
+<meta name="google-site-verification" content="XWTb9EywwEJl2Xkc5FrnLAj4sFLGuWplDuYBO9v_MRc">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102f35">
@@ -115,7 +115,11 @@ footer{text-align:center;margin:30px 0 15px;color:#9bbab4;font-size:13px}
 
 <script>
 const $=id=>document.getElementById(id);
-let code='',token='',state=null,busy=false,lastQuestion='';
+
+let code='',token='',state=null;
+let busy=false;
+let polling=false;
+let lastQuestion='';
 
 async function post(url,data){
  const res=await fetch(url,{
@@ -123,85 +127,162 @@ async function post(url,data){
   headers:{'Content-Type':'application/json'},
   body:JSON.stringify(data)
  });
+
  let x;
- try{x=await res.json()}catch(e){throw new Error('استجابة غير صالحة من الخادم')}
- if(!res.ok||x.error)throw new Error(x.error||'حدث خطأ');
+ try{x=await res.json()}
+ catch(e){throw new Error('استجابة غير صالحة من الخادم')}
+
+ if(!res.ok||x.error)
+  throw new Error(x.error||'حدث خطأ');
+
  return x;
 }
-const request=(url,data={})=>post(url,{...data,code,token});
-function msg(t){$('message').textContent=t||''}
 
+const request=(url,data={})=>
+ post(url,{...data,code,token});
+
+function msg(t){
+ $('message').textContent=t||'';
+}
+
+/* منع تداخل طلبات الأزرار */
 async function act(url,data={}){
  if(busy)return;
+
  busy=true;
+
  try{
-  state=await request(url,data);
+  const result=await request(url,data);
+
+  state=result;
   render();
   msg('');
- }catch(e){msg(e.message)}
- finally{busy=false}
+
+ }catch(e){
+  msg(e.message);
+
+ }finally{
+  busy=false;
+ }
 }
 
 function createRoom(){
  const name=$('name').value.trim();
+
  if(!name)return msg('اكتب اسمك أولاً');
+
  createOrJoin('/api/create',{name});
 }
+
 function joinRoom(){
  const name=$('name').value.trim();
  const room=$('room').value.trim();
- if(!name||!room)return msg('اكتب اسمك ورقم الغرفة');
+
+ if(!name||!room)
+  return msg('اكتب اسمك ورقم الغرفة');
+
  createOrJoin('/api/join',{name,code:room});
 }
+
 async function createOrJoin(url,data){
+ if(busy)return;
+
+ busy=true;
+
  try{
   const x=await post(url,data);
-  code=x.code;token=x.token;
-  try{sessionStorage.setItem('fitna',JSON.stringify({code,token}))}catch(e){}
-  await refresh();
- }catch(e){msg(e.message)}
-}
-async function refresh(){
- if(!code||!token||busy)return;
- try{
-  state=await request('/api/state');
+
+  code=x.code;
+  token=x.token;
+
+  try{
+   sessionStorage.setItem('fitna',JSON.stringify({code,token}));
+  }catch(e){}
+
+  const result=await request('/api/state');
+  state=result;
   render();
- }catch(e){msg(e.message)}
+  msg('');
+
+ }catch(e){
+  msg(e.message);
+
+ }finally{
+  busy=false;
+ }
 }
+
+/* تحديث واحد فقط في كل مرة */
+async function refresh(){
+ if(!code||!token||busy||polling)return;
+
+ polling=true;
+
+ try{
+  const result=await request('/api/state');
+
+  /* تجاهل نتيجة التحديث إذا بدأ اللاعب إجراءً جديداً */
+  if(!busy){
+   state=result;
+   render();
+  }
+
+ }catch(e){
+  if(!busy)msg(e.message);
+
+ }finally{
+  polling=false;
+ }
+}
+
 function logout(){
- try{sessionStorage.removeItem('fitna')}catch(e){}
- code='';token='';state=null;lastQuestion='';
+ try{
+  sessionStorage.removeItem('fitna');
+ }catch(e){}
+
+ code='';
+ token='';
+ state=null;
+ lastQuestion='';
  render();
+ msg('');
 }
 
 function render(){
  const s=state;
+
  if(!s){
   $('app').innerHTML=`
   <div class="home-grid">
    <div class="card home-card">
-    <div class="home-icon">🏠</div><h2>إنشاء غرفة جديدة</h2>
+    <div class="home-icon">🏠</div>
+    <h2>إنشاء غرفة جديدة</h2>
     <input id="name" maxlength="16" placeholder="اكتب اسم اللاعب">
     <button onclick="createRoom()">إنشاء غرفة</button>
     <p class="home-note">ابدأ تحدياً جديداً واجمع أصحابك.</p>
    </div>
+
    <div class="card home-card">
-    <div class="home-icon">🎮</div><h2>الانضمام إلى غرفة</h2>
+    <div class="home-icon">🎮</div>
+    <h2>الانضمام إلى غرفة</h2>
     <input id="room" inputmode="numeric" placeholder="رقم الغرفة">
     <button onclick="joinRoom()">دخول الغرفة</button>
     <p class="home-note">أدخل رقم الغرفة وانضم للتحدي.</p>
    </div>
   </div>
+
   <div class="card" style="text-align:center">
    <h2>كيف تلعب؟</h2>
    <p class="muted">اجمع أصحابك، اختروا الباقات، جاوبوا وصوّتوا، وشوفوا مين الأذكى!</p>
   </div>`;
+
   return;
  }
 
  const screens={
   lobby,setup,begin:beginScreen,pick:pickScreen,
-  write:writeScreen,vote:voteScreen,reveal:revealScreen,over:endScreen
+  write:writeScreen,vote:voteScreen,
+  reveal:revealScreen,over:endScreen
  };
 
  const old=$('answer');
@@ -216,17 +297,24 @@ function render(){
     <b>${esc(s.code)}</b>
     <button onclick="copyRoom()">نسخ الرقم</button>
    </div>
+
    <div class="room-info">
     <span class="small">الجولة</span><br>
     <b>${s.round||0} / ${s.rounds||10}</b>
-    <div class="progress"><span style="width:${Math.min(100,((s.round||0)/(s.rounds||10))*100)}%"></span></div>
+    <div class="progress">
+     <span style="width:${Math.min(100,((s.round||0)/(s.rounds||10))*100)}%"></span>
+    </div>
     <span class="small">الوقت: ${s.time||0} ثانية</span>
    </div>
   </div>
  </div>
- ${screens[s.phase]?screens[s.phase](s):'<div class="card">حدث خطأ في حالة اللعبة. حدّث الصفحة.</div>'}
+
+ ${screens[s.phase]?screens[s.phase](s):
+ '<div class="card">حدث خطأ في حالة اللعبة. حدّث الصفحة.</div>'}
+
  <div class="card">
   <h2>👥 اللاعبون (${s.players.length})</h2>
+
   ${s.players.map((p,i)=>`
   <div class="player">
    <span>
@@ -235,20 +323,28 @@ function render(){
     ${i===0?'<span class="tag">المضيف</span>':''}
     <span class="tag">${p.score} نقطة</span>
    </span>
+
    <span>
-    ${s.phase==='lobby'?(p.ready?'<span class="good">جاهز ✓</span>':'<span class="muted">ينتظر</span>'):''}
-    ${s.phase==='setup'?(p.confirmed?'<span class="good">أكد ✓</span>':'<span class="muted">يختار</span>'):''}
-    ${s.isHost&&i>0&&s.phase!=='over'?`<button onclick="kick(${i})">طرد</button>`:''}
+    ${s.phase==='lobby'?
+     (p.ready?'<span class="good">جاهز ✓</span>':'<span class="muted">ينتظر</span>'):''}
+
+    ${s.phase==='setup'?
+     (p.confirmed?'<span class="good">أكد ✓</span>':'<span class="muted">يختار</span>'):''}
+
+    ${s.isHost&&i>0&&s.phase!=='over'?
+     `<button onclick="kick(${i})">طرد</button>`:''}
    </span>
   </div>`).join('')}
  </div>`;
 
  const now=$('answer');
  const q=s.round+'|'+s.question;
+
  if(now&&q===lastQuestion){
   now.value=typed;
   if(focused)now.focus();
  }
+
  lastQuestion=q;
 }
 
@@ -256,38 +352,59 @@ function lobby(s){
  return `
  <div class="card">
   <h2>🚀 الاستعداد وبدء اللعبة</h2>
+
   <div class="lobby-actions">
    <button onclick="act('/api/ready')" type="button">
     ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز ✓'}
    </button>
+
    ${s.isHost?`
-    <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>ابدأ اختيار الباقات</button>`:''}
+    <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>
+     ابدأ اختيار الباقات
+    </button>`:''}
   </div>
-  <p class="small lobby-status">${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}</p>
-  <hr><h2>🎭 اختيار الشخصية</h2>
+
+  <p class="small lobby-status">
+   ${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}
+  </p>
+
+  <hr>
+  <h2>🎭 اختيار الشخصية</h2>
+
   <div class="row">
    ${(s.characters||[]).map(ch=>`
-   <button onclick="chooseCharacter('${esc(ch)}')" class="${s.players[s.me].character===ch?'selected':''}">${esc(ch)}</button>
-   `).join('')}
+   <button onclick="chooseCharacter('${esc(ch)}')"
+    class="${s.players[s.me].character===ch?'selected':''}">
+    ${esc(ch)}
+   </button>`).join('')}
   </div>
+
   <p class="small">اختر شخصيتك قبل بدء اللعبة.</p>
  </div>`;
 }
 
 function setup(s){
  const chosen=s.selectedBundles||[];
+
  return `
  <div class="card">
   <h2>📚 اختيار الباقات</h2>
   <p class="muted">اختر 7 باقات بالضبط.</p>
+
   <p class="score">${chosen.length}/7</p>
-  <div class="progress"><span style="width:${chosen.length/7*100}%"></span></div>
+
+  <div class="progress">
+   <span style="width:${chosen.length/7*100}%"></span>
+  </div>
+
   ${s.cats.map(c=>`
    <h3>${esc(c.name)}</h3>
+
    <div class="bundle-list">
     ${c.bundles.map(b=>`
      <div class="bundle">
       <b>${esc(b.name)}</b>
+
       <button onclick="act('/api/selectPackage',{bundleId:'${esc(b.id)}'})"
        ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
        class="${chosen.includes(b.id)?'selected':''}">
@@ -295,9 +412,12 @@ function setup(s){
       </button>
      </div>`).join('')}
    </div>`).join('')}
-  <button onclick="act('/api/confirmPackages')" ${chosen.length!==7?'disabled':''}>
+
+  <button onclick="act('/api/confirmPackages')"
+   ${chosen.length!==7?'disabled':''}>
    ${s.confirmed?'إلغاء التأكيد':'تأكيد الباقات'}
   </button>
+
   <p class="small">تبدأ اللعبة بعد تأكيد جميع اللاعبين.</p>
  </div>`;
 }
@@ -308,6 +428,7 @@ function beginScreen(s){
   <div style="font-size:55px">🎉</div>
   <h2>تم تأكيد الباقات!</h2>
   <p class="muted">الجميع اختار الباقات. استعدوا للتحدي!</p>
+
   ${s.isHost?
    '<button onclick="act(\'/api/begin\')" style="width:100%;min-height:55px">ابدأ الجولة الأولى</button>':
    '<p class="good">بانتظار المضيف ليبدأ اللعبة.</p>'}
@@ -318,8 +439,14 @@ function pickScreen(s){
  return `
  <div class="card">
   <h2>🎯 اختيار السؤال</h2>
-  <p>الدور على: <b>${esc(s.players[s.chooser]?.name||'')}</b></p>
-  ${s.me===s.chooser?'<button onclick="act(\'/api/pick\')">اسحب سؤالاً</button>':'بانتظار اختيار السؤال من اللاعب.'}
+
+  <p>الدور على:
+   <b>${esc(s.players[s.chooser]?.name||'')}</b>
+  </p>
+
+  ${s.me===s.chooser?
+   '<button onclick="act(\'/api/pick\')">اسحب سؤالاً</button>':
+   'بانتظار اختيار السؤال من اللاعب.'}
  </div>`;
 }
 
@@ -327,17 +454,34 @@ function writeScreen(s){
  return `
  <div class="card">
   <h2>🧠 السؤال</h2>
+
   <div class="question">${esc(s.question||'')}</div>
-  <p class="small" style="text-align:center">${esc(s.cat||'')} — ${esc(s.bundleName||'')}</p>
-  <hr><h3>✍️ اكتب إجابة مضللة</h3>
+
+  <p class="small" style="text-align:center">
+   ${esc(s.cat||'')} — ${esc(s.bundleName||'')}
+  </p>
+
+  <hr>
+  <h3>✍️ اكتب إجابة مضللة</h3>
+
   <input id="answer" maxlength="60" placeholder="اكتب إجابتك هنا">
-  <button onclick="sendLie()" style="width:100%">إرسال الإجابة</button>
-  <p class="small">الإجابات وصلت: ${s.done||0}/${s.players.length}</p>
+
+  <button onclick="sendLie()" style="width:100%">
+   إرسال الإجابة
+  </button>
+
+  <p class="small">
+   الإجابات وصلت: ${s.done||0}/${s.players.length}
+  </p>
  </div>`;
 }
+
 async function sendLie(){
- const text=$('answer')?.value.trim();
+ const input=$('answer');
+ const text=input?.value.trim();
+
  if(!text)return msg('اكتب إجابة أولاً');
+
  await act('/api/lie',{text});
 }
 
@@ -345,36 +489,59 @@ function voteScreen(s){
  return `
  <div class="card">
   <h2>🗳️ اختر الإجابة الصحيحة</h2>
+
   <div class="question">${esc(s.question||'')}</div>
+
   ${(s.options||[]).map(o=>`
-   <button class="option" onclick="act('/api/vote',{k:${Number(o.k)}})"
+   <button class="option"
+    onclick="act('/api/vote',{k:${Number(o.k)}})"
     ${s.mine!==null&&s.mine!==undefined||o.own?'disabled':''}>
     ${esc(o.text)}${o.own?' — إجابتك':''}
    </button>`).join('')}
-  <p class="small">التصويت: ${s.done||0}/${s.players.length}</p>
+
+  <p class="small">
+   التصويت: ${s.done||0}/${s.players.length}
+  </p>
  </div>`;
 }
 
 function revealScreen(s){
- const names=a=>a.map(i=>esc(s.players[i]?.name||'')).join('، ')||'لا أحد';
+ const names=a=>
+  a.map(i=>esc(s.players[i]?.name||'')).join('، ')||'لا أحد';
+
  return `
  <div class="card">
   <h2>🏆 كشف الإجابات</h2>
+
   <div class="question">${esc(s.question||'')}</div>
+
   ${(s.options||[]).map(o=>`
    <div class="bundle reveal">
     <b>${esc(o.text)}</b>
+
     ${o.truth?'<span class="good"> ✓ الإجابة الصحيحة</span>':''}
+
     <p class="small">أصحاب الإجابة: ${names(o.by||[])}</p>
     <p class="small">المصوتون: ${names(o.voters||[])}</p>
    </div>`).join('')}
+
   <h3>النقاط المكتسبة</h3>
+
   ${s.players.map((p,i)=>`
-   <div class="player"><span>${esc(p.name)}</span><b class="good">+${s.gain?.[i]||0}</b></div>`).join('')}
+   <div class="player">
+    <span>${esc(p.name)}</span>
+    <b class="good">+${s.gain?.[i]||0}</b>
+   </div>`).join('')}
+
   ${s.isHost?`
-   <button onclick="skipStage()" style="width:100%;margin-top:18px;min-height:55px">تخطي الجولة ← الجولة التالية</button>
-   <p class="small" style="text-align:center">ينتقل الجميع للجولة التالية عند ضغط المضيف.</p>
-  `:'<p class="small" style="text-align:center">بانتظار المضيف للانتقال للجولة التالية.</p>'}
+   <button onclick="skipStage()" style="width:100%;margin-top:18px;min-height:55px">
+    تخطي الجولة ← الجولة التالية
+   </button>
+   <p class="small" style="text-align:center">
+    ينتقل الجميع للجولة التالية عند ضغط المضيف.
+   </p>
+  `:
+   '<p class="small" style="text-align:center">بانتظار المضيف للانتقال للجولة التالية.</p>'}
  </div>`;
 }
 
@@ -382,43 +549,70 @@ function endScreen(s){
  return `
  <div class="card">
   <h2 style="text-align:center">🏆 انتهت اللعبة!</h2>
+
   <p class="score">النتائج النهائية</p>
+
   ${[...s.players].sort((a,b)=>b.score-a.score).map((p,i)=>`
    <div class="player">
     <b>${i+1}. ${esc(p.character)} ${esc(p.name)}</b>
     <b>${p.score} نقطة</b>
    </div>`).join('')}
-  <button onclick="logout()" style="width:100%;margin-top:15px">العودة للرئيسية</button>
+
+  <button onclick="logout()" style="width:100%;margin-top:15px">
+   العودة للرئيسية
+  </button>
  </div>`;
 }
 
 async function skipStage(){
- if(confirm('هل تريد الانتقال إلى الجولة التالية؟'))await act('/api/skip');
+ if(confirm('هل تريد الانتقال إلى الجولة التالية؟'))
+  await act('/api/skip');
 }
+
 async function kick(i){
- if(confirm('هل تريد طرد هذا اللاعب؟'))await act('/api/kick',{target:i});
+ if(confirm('هل تريد طرد هذا اللاعب؟'))
+  await act('/api/kick',{target:i});
 }
+
 async function chooseCharacter(character){
  await act('/api/character',{character});
 }
+
 function copyRoom(){
  if(navigator.clipboard){
-  navigator.clipboard.writeText(code).then(()=>msg('تم نسخ رقم الغرفة')).catch(()=>msg('رقم الغرفة: '+code));
- }else msg('رقم الغرفة: '+code);
+  navigator.clipboard.writeText(code)
+   .then(()=>msg('تم نسخ رقم الغرفة'))
+   .catch(()=>msg('رقم الغرفة: '+code));
+ }else{
+  msg('رقم الغرفة: '+code);
+ }
 }
+
 function esc(value){
- return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 }
 
 try{
  const x=JSON.parse(sessionStorage.getItem('fitna')||'null');
- if(x){code=x.code;token=x.token}
+
+ if(x){
+  code=x.code;
+  token=x.token;
+ }
 }catch(e){}
 
 if(code&&token)refresh();
 else render();
 
+/* تحديث دوري بدون تداخل الطلبات */
 setInterval(refresh,1200);
+
 </script>
 </body>
 </html>
