@@ -3,19 +3,28 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
-const MIN_PLAYERS = 1;
-const MAX_PLAYERS = 6;
-const ROUNDS = 10;
-const MAX_BUNDLES = 7;
-const MAX_USED_KEYS = 3000;
-const INFINITE_ROUNDS = false; // اجعلها true لاستمرار الجولات بلا نهاية
-
-const TIMERS = { pick: 30, write: 60, vote: 30, reveal: 0 };
+const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 7, MAX_USED = 2000;
+const INFINITE_ROUNDS = false;
+const T = { pick: 30, write: 60, vote: 30, reveal: 0 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
+
+const rooms = new Map();
+const uid = () => crypto.randomUUID();
+const clean = (s, n) => String(s ?? '').trim().slice(0, n);
+const fail = (m, s = 400) => { throw Object.assign(new Error(m), { s }); };
+
+const norm = s => String(s ?? '')
+  .replace(/[\u064B-\u065F\u0640]/g, '')
+  .replace(/[أإآ]/g, 'ا')
+  .replace(/ة/g, 'ه')
+  .replace(/ى/g, 'ي')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLowerCase();
 
 const PRESETS = [
   ['إسلاميات', ['القرآن الكريم','السيرة النبوية','الأنبياء والرسل','الصحابة','العبادات','الفقه','الأحاديث','التاريخ الإسلامي','شخصيات إسلامية','معلومات دينية']],
@@ -27,7 +36,7 @@ const PRESETS = [
   ['علوم', ['جسم الإنسان','الفضاء والكواكب','الفيزياء','الكيمياء','الأحياء','الحيوانات','النباتات','الاختراعات','الطاقة','علوم عامة']]
 ];
 
-const STARTER_QUESTIONS = {
+const STARTER_BANK = {
   'القرآن الكريم': [
     { q: 'ما أطول سورة في القرآن الكريم؟', a: 'البقرة' },
     { q: 'ما السورة التي تُعرف بقلب القرآن؟', a: 'يس' },
@@ -37,11 +46,11 @@ const STARTER_QUESTIONS = {
   'السيرة النبوية': [
     { q: 'ما اسم ناقة النبي ﷺ يوم الهجرة؟', a: 'القصواء' },
     { q: 'في أي عام هجري وقعت غزوة بدر؟', a: '2' },
-    { q: 'ما اسم الغار الذي اختبأ فيه النبي ﷺ وصاحبه؟', a: 'ثور' }
+    { q: 'ما اسم غار ثور الذي اختبأ فيه النبي ﷺ؟', a: 'ثور' }
   ],
   'تاريخ الأردن': [
     { q: 'ما المدينة الأردنية الملقبة بالمدينة الوردية؟', a: 'البتراء' },
-    { q: 'ما الاسم التاريخي الآخر لقلعة عجلون؟', a: 'قلعة الربض' },
+    { q: 'ما اسم قلعة عجلون التاريخية الأخرى؟', a: 'قلعة الربض' },
     { q: 'ما أقدم مدينة مأهولة في الأردن؟', a: 'عمان' }
   ],
   'دول وعواصم': [
@@ -52,7 +61,7 @@ const STARTER_QUESTIONS = {
   'كرة القدم': [
     { q: 'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', a: '11' },
     { q: 'أي منتخب فاز بكأس العالم 2022؟', a: 'الأرجنتين' },
-    { q: 'كم دقيقة مدة شوط المباراة الأصلي؟', a: '45' }
+    { q: 'كم مدة شوط المباراة الأصلي بالدقائق؟', a: '45' }
   ],
   'الفضاء والكواكب': [
     { q: 'ما أكبر كوكب في المجموعة الشمسية؟', a: 'المشتري' },
@@ -60,481 +69,409 @@ const STARTER_QUESTIONS = {
   ],
   'جسم الإنسان': [
     { q: 'ما أكبر عضو في جسم الإنسان؟', a: 'الجلد' },
-    { q: 'كم عدد العظام في جسم الإنسان البالغ تقريباً؟', a: '206' }
+    { q: 'كم عدد العظام التقريبي في جسم الإنسان البالغ؟', a: '206' }
   ]
 };
 
-const TOPIC_TEMPLATES = {
-  'إسلاميات': [
-    { q: 'كم عدد أركان الإسلام؟', a: '5' },
-    { q: 'كم عدد أركان الإيمان؟', a: '6' },
-    { q: 'ما الشهر الهجري الذي يُفرض فيه الصيام؟', a: 'رمضان' },
-    { q: 'ما أول مسجد بُني في الإسلام؟', a: 'قباء' }
-  ],
-  'ألغاز ومضحكات': [
-    { q: 'شيء يكتب ولا يقرأ، ما هو؟', a: 'القلم' },
-    { q: 'ما الشيء الذي كلما زاد نقص؟', a: 'العمر' },
-    { q: 'ما الشيء الذي له أسنان ولا يعض؟', a: 'المشط' },
-    { q: 'ما الشيء الذي يمشي بلا رجلين ويدخل الأذنين؟', a: 'الصوت' }
-  ],
-  'رياضة': [
-    { q: 'كم عدد أشواط مباراة كرة السلة الأساسية؟', a: '4' },
-    { q: 'في أي رياضة يُستخدم المضرب والريشة؟', a: 'الريشة الطائرة' },
-    { q: 'كم عدد لاعبي فريق كرة الطائرة داخل الملعب؟', a: '6' }
-  ],
-  'تاريخ': [
-    { q: 'ما الحضارة التي بنت الأهرامات الكبرى؟', a: 'المصرية' },
-    { q: 'من اخترع المطبعة الحديثة بالحروف المتحركة؟', a: 'غوتنبرغ' },
-    { q: 'في أي قارة نشأت الحضارة البابلية؟', a: 'آسيا' }
-  ],
-  'عربي': [
-    { q: 'ما جمع كلمة "كتاب"؟', a: 'كتب' },
-    { q: 'ما ضد كلمة "الوفاء"؟', a: 'الغدر' },
-    { q: 'ما إعراب الفاعل في الأصل؟', a: 'مرفوع' }
-  ],
-  'جغرافيا': [
-    { q: 'ما أكبر قارة في العالم من حيث المساحة؟', a: 'آسيا' },
-    { q: 'ما أطول نهر في العالم؟', a: 'النيل' },
-    { q: 'ما أصغر قارة في العالم؟', a: 'أستراليا' }
-  ],
-  'علوم': [
-    { q: 'ما الرمز الكيميائي للماء؟', a: 'H2O' },
-    { q: 'ما الغاز الأكثر وفرة في الغلاف الجوي للأرض؟', a: 'النيتروجين' },
-    { q: 'ما وحدة قياس القوة؟', a: 'نيوتن' }
-  ]
-};
-
-const rooms = new Map();
-const uid = () => crypto.randomUUID();
-const clean = (v, max) => String(v ?? '').trim().slice(0, max);
-const fail = (message, status = 400) => Object.assign(new Error(message), { status });
-
-const norm = (s) => String(s ?? '')
-  .replace(/[\u064B-\u065F\u0640]/g, '')
-  .replace(/[أإآ]/g, 'ا')
-  .replace(/ة/g, 'ه')
-  .replace(/ى/g, 'ي')
-  .replace(/\s+/g, ' ')
-  .trim()
-  .toLowerCase();
+const RIDDLES = [
+  ['شيء يكتب ولا يقرأ، ما هو؟', 'القلم'],
+  ['ما الشيء الذي كلما زاد نقص؟', 'العمر'],
+  ['ما الشيء الذي له أسنان ولا يعض؟', 'المشط'],
+  ['ما الشيء الذي يمشي بلا رجلين ويدخل الأذنين؟', 'الصوت'],
+  ['ما الشيء الذي له أوراق وليس بنبات؟', 'الكتاب']
+];
 
 const randInt = (min, max) => crypto.randomInt(min, max + 1);
-const pickOne = (arr) => arr[crypto.randomInt(arr.length)];
+const pickRand = arr => arr[crypto.randomInt(arr.length)];
 
-function shuffle(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = crypto.randomInt(i + 1);
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+const normalizeCats = list => list.map(c => ({
+  id: clean(c.id, 40) || uid(),
+  name: clean(c.name, 30) || fail('اسم القائمة مطلوب'),
+  bundles: (c.bundles || []).map(b => {
+    const name = clean(b.name, 50) || fail('اسم الباقة مطلوب');
+    const qs = (b.questions || [])
+      .map(q => ({ q: clean(q.q, 200), a: clean(q.a, 60) }))
+      .filter(q => q.q && q.a);
+    return {
+      id: clean(b.id, 40) || uid(),
+      name,
+      image: clean(b.image, 500),
+      questions: qs.length ? qs : [...(STARTER_BANK[name] || [])]
+    };
+  })
+}));
 
-function normalizeCategories(rawList) {
-  if (!Array.isArray(rawList)) throw fail('بيانات غير صالحة');
-  return rawList.map((c) => {
-    const name = clean(c.name, 30) || fail('اسم القائمة مطلوب');
-    const rawBundles = Array.isArray(c.bundles) && c.bundles.length
-      ? c.bundles
-      : [{ id: uid(), name: 'الباقة القديمة', questions: c.questions || [] }];
-
-    const bundles = rawBundles.map((b) => {
-      const bName = clean(b.name, 50) || fail('اسم الباقة مطلوب');
-      const questions = (Array.isArray(b.questions) ? b.questions : [])
-        .map((q) => ({ q: clean(q?.q, 200), a: clean(q?.a, 60) }))
-        .filter((q) => q.q && q.a);
-
-      return {
-        id: clean(b.id, 40) || uid(),
-        name: bName,
-        image: clean(b.image, 500),
-        questions: questions.length ? questions : [...(STARTER_QUESTIONS[bName] || [])]
-      };
-    });
-
-    return { id: clean(c.id, 40) || uid(), name, bundles };
-  });
-}
-
-function loadCategories() {
+function loadCats() {
   try {
-    const raw = fs.readFileSync(DB, 'utf8');
-    return normalizeCategories(JSON.parse(raw));
-  } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-    return PRESETS.map(([name, bundleNames]) => ({
+    const data = JSON.parse(fs.readFileSync(DB, 'utf8'));
+    if (!Array.isArray(data)) throw new Error('ملف البيانات غير صالح');
+    return normalizeCats(data.map(c => ({
+      ...c,
+      bundles: c.bundles || [{ id: uid(), name: 'الباقة القديمة', questions: c.questions || [] }]
+    })));
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+    return PRESETS.map(([name, names]) => ({
       id: uid(),
       name,
-      bundles: bundleNames.map((bName) => ({
+      bundles: names.map(bundleName => ({
         id: uid(),
-        name: bName,
+        name: bundleName,
         image: '',
-        questions: [...(STARTER_QUESTIONS[bName] || [])]
+        questions: [...(STARTER_BANK[bundleName] || [])]
       }))
     }));
   }
 }
 
-let categories = loadCategories();
+let cats = loadCats();
 
-function flattenBundles() {
-  return categories.flatMap((c) => c.bundles.map((b) => ({ ...b, catName: c.name })));
-}
+const allBundles = () => cats.flatMap(c => c.bundles.map(b => ({ ...b, catName: c.name })));
 
-function generateInfiniteQuestion(bundle, usedSet) {
-  const pool = [
-    ...(TOPIC_TEMPLATES[bundle.catName] || []),
+function generateInfiniteQuestion(bundle, used) {
+  const gens = [
     () => {
-      const start = randInt(2, 20);
-      const step = randInt(2, 8);
+      const start = randInt(2, 25), step = randInt(2, 9);
       const seq = [start, start + step, start + step * 2, start + step * 3];
-      return { q: `أكمل المتتابعة: ${seq.join('، ')}، ؟`, a: String(start + step * 4) };
+      return { q: `أكمل المتتابعة العددية: ${seq.join('، ')}، ؟`, a: String(start + step * 4) };
     },
     () => {
-      const hours = randInt(2, 10);
+      const a = randInt(12, 90), b = randInt(5, 40), mul = randInt(2, 9);
+      return { q: `ما ناتج (${a} + ${b}) × ${mul} - ${b}؟`, a: String((a + b) * mul - b) };
+    },
+    () => {
+      const hours = randInt(2, 12);
       return { q: `كم دقيقة في ${hours} ساعات؟`, a: String(hours * 60) };
     },
     () => {
-      const a = randInt(10, 60);
-      const b = randInt(5, 30);
-      return { q: `ما ناتج (${a} + ${b}) × 2؟`, a: String((a + b) * 2) };
+      const [q, a] = pickRand(RIDDLES);
+      return { q, a };
+    },
+    () => {
+      const n = randInt(10, 200);
+      return { q: `ما ضعف العدد ${n}؟`, a: String(n * 2) };
     }
   ];
 
-  for (let i = 0; i < 40; i++) {
-    const entry = pickOne(pool);
-    const item = typeof entry === 'function' ? entry() : entry;
-    const key = `inf|${bundle.id}|${norm(item.q)}`;
-    if (!usedSet.has(key)) {
-      usedSet.add(key);
+  for (let i = 0; i < 30; i++) {
+    const item = pickRand(gens)();
+    const key = `g|${bundle.id}|${norm(item.q)}|${norm(item.a)}`;
+    if (!used.has(key)) {
+      used.add(key);
       return { q: clean(item.q, 200), a: clean(item.a, 60) };
     }
   }
-
-  const salt = randInt(100, 9999);
-  return {
-    q: `سؤال (${bundle.name}) #${salt}: ما ضعف ${salt}؟`,
-    a: String(salt * 2)
-  };
+  const n = randInt(100, 9999);
+  return { q: `تحدي (${bundle.name}): ما ناتج ${n} + ${n}؟`, a: String(n * 2) };
 }
 
-function setPhase(room, nextPhase) {
-  room.phase = nextPhase;
-  room.end = TIMERS[nextPhase] ? Date.now() + TIMERS[nextPhase] * 1000 : 0;
+function phase(r, p) {
+  r.phase = p;
+  r.end = T[p] ? Date.now() + T[p] * 1000 : 0;
 }
 
-function resetRoundState(room) {
-  room.q = null;
-  room.cat = '';
-  room.bundleName = '';
-  room.lies = {};
-  room.votes = {};
-  room.gain = {};
-  room.opts = [];
+function nextRound(r) {
+  if (!INFINITE_ROUNDS && r.round >= ROUNDS) return phase(r, 'over');
+  r.round++;
+  r.chooser = (r.round - 1) % r.players.length;
+  r.q = null;
+  r.lies = {};
+  r.votes = {};
+  r.gain = {};
+  r.opts = [];
+  phase(r, 'pick');
 }
 
-function nextRound(room) {
-  if (!INFINITE_ROUNDS && room.round >= ROUNDS) {
-    setPhase(room, 'over');
-    return;
-  }
-  room.round += 1;
-  room.chooser = (room.round - 1) % room.players.length;
-  resetRoundState(room);
-  setPhase(room, 'pick');
-}
+function pick(r) {
+  const p = r.players[r.chooser];
+  const ids = new Set(p.bundleIds || []);
+  const pool = allBundles().filter(b => ids.has(b.id));
+  if (!pool.length) fail('اختر باقة واحدة على الأقل');
 
-function pickQuestion(room) {
-  const player = room.players[room.chooser];
-  if (!player) throw fail('لا يوجد لاعب مختار');
+  r.used = r.used || new Set();
+  if (r.used.size > MAX_USED) r.used.clear();
 
-  const selectedIds = new Set(player.bundleIds || []);
-  const pool = flattenBundles().filter((b) => selectedIds.has(b.id));
-  if (!pool.length) throw fail('اختر باقة واحدة على الأقل');
+  const candidates = pool
+    .filter(b => b.questions.length)
+    .flatMap(b => b.questions.filter(q => !r.used.has(`${b.id}|${norm(q.q)}`)).map(q => ({ q, b })));
 
-  room.used = room.used || new Set();
-  if (room.used.size > MAX_USED_KEYS) room.used.clear();
-
-  const unusedStored = pool
-    .filter((b) => b.questions.length)
-    .flatMap((b) => b.questions
-      .filter((q) => !room.used.has(`db|${b.id}|${norm(q.q)}`))
-      .map((q) => ({ q, b }))
-    );
-
-  if (unusedStored.length) {
-    const chosen = pickOne(unusedStored);
-    room.q = chosen.q;
-    room.cat = chosen.b.catName;
-    room.bundleName = chosen.b.name;
-    room.used.add(`db|${chosen.b.id}|${norm(chosen.q.q)}`);
+  if (!candidates.length) {
+    const b = pickRand(pool);
+    r.q = generateInfiniteQuestion(b, r.used);
+    r.cat = b.catName;
+    r.bundleName = b.name;
   } else {
-    const chosenBundle = pickOne(pool);
-    room.q = generateInfiniteQuestion(chosenBundle, room.used);
-    room.cat = chosenBundle.catName;
-    room.bundleName = chosenBundle.name;
+    const chosen = pickRand(candidates);
+    r.q = chosen.q;
+    r.cat = chosen.b.catName;
+    r.bundleName = chosen.b.name;
+    r.used.add(`${chosen.b.id}|${norm(chosen.q.q)}`);
   }
-
-  setPhase(room, 'write');
+  phase(r, 'write');
 }
 
-function buildVoteOptions(room) {
-  if (!room.q?.a) throw fail('لا يوجد سؤال نشط');
-
-  const map = new Map([
-    [norm(room.q.a), { text: room.q.a, by: [], truth: true }]
-  ]);
-
-  for (const [playerIdx, text] of Object.entries(room.lies)) {
-    const key = norm(text);
-    if (!key) continue;
-    if (!map.has(key)) map.set(key, { text, by: [] });
-    map.get(key).by.push(Number(playerIdx));
+function toVote(r) {
+  if (!r.q?.a) fail('لا يوجد سؤال نشط');
+  const m = new Map([[norm(r.q.a), { text: r.q.a, by: [], truth: true }]]);
+  for (const [p, t] of Object.entries(r.lies)) {
+    const k = norm(t);
+    if (!k) continue;
+    if (!m.has(k)) m.set(k, { text: t, by: [] });
+    m.get(k).by.push(+p);
   }
-
-  room.opts = shuffle([...map.values()]);
-  setPhase(room, 'vote');
+  r.opts = [...m.values()].sort(() => Math.random() - 0.5);
+  phase(r, 'vote');
 }
 
-function computeReveal(room) {
-  const addScore = (idx, points) => {
-    if (!room.players[idx]) return;
-    room.players[idx].score += points;
-    room.gain[idx] = (room.gain[idx] || 0) + points;
+function reveal(r) {
+  const add = (p, n) => {
+    if (!r.players[p]) return;
+    r.players[p].score += n;
+    r.gain[p] = (r.gain[p] || 0) + n;
   };
-
-  for (const [voterIdx, optIdx] of Object.entries(room.votes)) {
-    const option = room.opts[optIdx];
-    if (!option) continue;
-    if (option.truth) addScore(Number(voterIdx), 4);
-    else option.by.forEach((liarIdx) => addScore(liarIdx, 1));
+  for (const [p, k] of Object.entries(r.votes)) {
+    const o = r.opts[k];
+    if (o?.truth) add(+p, 4);
+    else if (o) o.by.forEach(a => add(a, 1));
   }
-
-  setPhase(room, 'reveal');
+  phase(r, 'reveal');
 }
 
-function tickRoom(room) {
-  const count = room.players.length;
-  if (!count) return;
-  const expired = room.end && Date.now() > room.end;
-
-  if (room.phase === 'pick' && expired) {
-    pickQuestion(room);
-  } else if (room.phase === 'write' && (expired || Object.keys(room.lies).length === count)) {
-    buildVoteOptions(room);
-  } else if (room.phase === 'vote' && (expired || Object.keys(room.votes).length === count)) {
-    computeReveal(room);
-  }
+function tick(r) {
+  const n = r.players.length;
+  if (!n) return;
+  const late = r.end && Date.now() > r.end;
+  if (r.phase === 'pick' && late) pick(r);
+  else if (r.phase === 'write' && (late || Object.keys(r.lies).length === n)) toVote(r);
+  else if (r.phase === 'vote' && (late || Object.keys(r.votes).length === n)) reveal(r);
 }
 
-function buildView(room, playerIdx) {
-  const view = {
-    code: room.code,
-    phase: room.phase,
-    me: playerIdx,
-    round: room.round,
-    rounds: ROUNDS,
-    infiniteRounds: INFINITE_ROUNDS,
-    chooser: room.chooser,
-    players: room.players.map((p) => ({
-      name: p.name,
-      score: p.score,
-      selected: (p.bundleIds || []).length,
-      confirmed: Boolean(p.confirmed),
-      ready: Boolean(p.ready),
-      character: p.character || '🙂'
+function view(r, i) {
+  const v = {
+    code: r.code, phase: r.phase, me: i, round: r.round, rounds: ROUNDS,
+    infiniteRounds: INFINITE_ROUNDS, chooser: r.chooser,
+    players: r.players.map(p => ({
+      name: p.name, score: p.score, selected: (p.bundleIds || []).length,
+      confirmed: !!p.confirmed, ready: !!p.ready, character: p.character || '🙂'
     })),
-    isHost: playerIdx === 0,
-    allReady: room.players.every((p) => p.ready),
-    characters: CHARACTERS,
-    time: room.end ? Math.max(0, Math.ceil((room.end - Date.now()) / 1000)) : 0
+    isHost: i === 0, allReady: r.players.every(p => p.ready), characters: CHARACTERS,
+    time: r.end ? Math.max(0, Math.ceil((r.end - Date.now()) / 1000)) : 0
   };
-
-  if (room.phase === 'setup') {
-    view.cats = categories.map((c) => ({
-      id: c.id,
-      name: c.name,
-      bundles: c.bundles.map((b) => ({
-        id: b.id,
-        name: b.name,
-        image: b.image || '',
-        questions: b.questions.length
-      }))
+  if (r.phase === 'setup') {
+    v.cats = cats.map(c => ({
+      id: c.id, name: c.name,
+      bundles: c.bundles.map(b => ({ id: b.id, name: b.name, image: b.image || '', questions: b.questions.length }))
     }));
-    view.selectedBundles = room.players[playerIdx].bundleIds || [];
-    view.confirmed = Boolean(room.players[playerIdx].confirmed);
-    view.maxBundles = MAX_BUNDLES;
+    v.selectedBundles = r.players[i].bundleIds || [];
+    v.confirmed = !!r.players[i].confirmed;
+    v.maxBundles = MAX_BUNDLES;
   }
-
-  if (room.q) {
-    view.question = room.q.q;
-    view.cat = room.cat;
-    view.bundleName = room.bundleName;
+  if (r.q) { v.question = r.q.q; v.cat = r.cat; v.bundleName = r.bundleName; }
+  if (r.phase === 'write') { v.mine = r.lies[i] ?? null; v.done = Object.keys(r.lies).length; }
+  if (r.phase === 'vote') {
+    v.options = r.opts.map((o, k) => ({ k, text: o.text, own: o.by.includes(i) }));
+    v.mine = r.votes[i] ?? null;
+    v.done = Object.keys(r.votes).length;
   }
-
-  if (room.phase === 'write') {
-    view.mine = room.lies[playerIdx] ?? null;
-    view.done = Object.keys(room.lies).length;
-  }
-
-  if (room.phase === 'vote') {
-    view.options = room.opts.map((o, k) => ({ k, text: o.text, own: o.by.includes(playerIdx) }));
-    view.mine = room.votes[playerIdx] ?? null;
-    view.done = Object.keys(room.votes).length;
-  }
-
-  if (room.phase === 'reveal') {
-    view.options = room.opts.map((o, k) => ({
-      text: o.text,
-      truth: Boolean(o.truth),
-      by: o.by,
-      voters: Object.keys(room.votes).filter((p) => room.votes[p] === k).map(Number)
+  if (r.phase === 'reveal') {
+    v.options = r.opts.map((o, k) => ({
+      text: o.text, truth: !!o.truth, by: o.by,
+      voters: Object.keys(r.votes).filter(p => r.votes[p] === k).map(Number)
     }));
-    view.gain = room.gain;
+    v.gain = r.gain;
   }
-
-  return view;
+  return v;
 }
 
-function handleKick(room, target) {
-  if (!Number.isInteger(target) || target < 1 || target >= room.players.length) {
-    throw fail('لا يمكن طرد هذا اللاعب');
-  }
-  room.players.splice(target, 1);
-
-  const remap = (n) => (n === target ? -1 : n > target ? n - 1 : n);
-  const remapDict = (dict) => Object.fromEntries(
-    Object.entries(dict || {}).flatMap(([k, v]) => {
-      const nextIdx = remap(Number(k));
-      return nextIdx < 0 ? [] : [[nextIdx, v]];
-    })
-  );
-
-  room.lies = remapDict(room.lies);
-  room.votes = remapDict(room.votes);
-  room.gain = remapDict(room.gain);
-  room.opts = (room.opts || []).map((o) => ({
-    ...o,
-    by: (o.by || []).map(remap).filter((n) => n >= 0)
-  }));
-
-  if (typeof room.chooser === 'number') {
-    room.chooser = remap(room.chooser);
-    if (room.chooser < 0) room.chooser = 0;
-  }
-
-  if (room.phase === 'vote') {
-    const kept = room.opts
-      .map((o, oldIdx) => ({ o, oldIdx }))
-      .filter((x) => x.o.truth || x.o.by.length);
-    const idxMap = new Map(kept.map((x, newIdx) => [x.oldIdx, newIdx]));
-    room.opts = kept.map((x) => x.o);
-    room.votes = Object.fromEntries(
-      Object.entries(room.votes).flatMap(([pIdx, oldIdx]) =>
-        idxMap.has(oldIdx) ? [[pIdx, idxMap.get(oldIdx)]] : []
-      )
-    );
-  }
-}
-
-function handleApi(url, body) {
-  const code = clean(body.code, 10);
+function api(url, b) {
+  const code = clean(b.code, 10);
 
   if (url === '/api/create' || url === '/api/join') {
-    const name = clean(body.name, 16);
-    if (!name) throw fail('اكتب اسمك');
+    const name = clean(b.name, 16);
+    if (!name) fail('اكتب اسمك');
+    let r;
 
-    let room;
     if (url === '/api/create') {
-      for (const [k, r] of rooms) {
-        if (Date.now() - r.seen > 6 * 36e5) rooms.delete(k);
-      }
-      if (rooms.size >= 200) throw fail('الخادم ممتلئ', 503);
-
+      for (const [k, x] of rooms) if (Date.now() - x.seen > 6 * 36e5) rooms.delete(k);
+      if (rooms.size >= 200) fail('الخادم ممتلئ', 503);
       let newCode;
       do { newCode = String(crypto.randomInt(10000, 100000)); } while (rooms.has(newCode));
-
-      room = {
-        code: newCode,
-        players: [],
-        phase: 'lobby',
-        round: 0,
-        end: 0,
-        used: new Set(),
-        seen: Date.now()
-      };
-      resetRoundState(room);
-      rooms.set(newCode, room);
+      r = { code: newCode, players: [], phase: 'lobby', round: 0, end: 0, used: new Set(), seen: Date.now() };
+      rooms.set(newCode, r);
     } else {
-      room = rooms.get(code);
-      if (!room) throw fail('الغرفة غير موجودة', 404);
-      if (room.phase !== 'lobby') throw fail('بدأت اللعبة بالفعل');
-      if (room.players.length >= MAX_PLAYERS) throw fail('الغرفة ممتلئة');
-      if (room.players.some((p) => norm(p.name) === norm(name))) throw fail('الاسم مستخدم');
+      r = rooms.get(code);
+      if (!r) fail('الغرفة غير موجودة', 404);
+      if (r.phase !== 'lobby') fail('بدأت اللعبة بالفعل');
+      if (r.players.length >= MAX) fail('الغرفة ممتلئة');
+      if (r.players.some(p => norm(p.name) === norm(name))) fail('الاسم مستخدم');
     }
 
     const token = uid();
-    room.players.push({
-      name,
-      token,
-      score: 0,
-      bundleIds: [],
-      confirmed: false,
-      ready: false,
-      character: CHARACTERS[room.players.length % CHARACTERS.length]
+    r.players.push({
+      name, token, score: 0, bundleIds: [], confirmed: false, ready: false,
+      character: CHARACTERS[r.players.length % CHARACTERS.length]
     });
-    if (room.players.length > 1) room.players.forEach((p) => { p.ready = false; });
-    return { code: room.code, token };
+    if (r.players.length > 1) r.players.forEach(p => { p.ready = false; });
+    return { code: r.code, token };
   }
 
-  const room = rooms.get(code);
-  if (!room) throw fail('الغرفة غير موجودة', 404);
+  const r = rooms.get(code);
+  if (!r) fail('الغرفة غير موجودة', 404);
+  const i = r.players.findIndex(p => p.token === b.token);
+  if (i < 0) fail('غير مصرح', 403);
+  r.seen = Date.now();
+  tick(r);
 
-  const me = room.players.findIndex((p) => p.token === body.token);
-  if (me < 0) throw fail('غير مصرح', 403);
+  const need = p => { if (r.phase !== p) fail('انتهت هذه المرحلة'); };
+  const hostOnly = msg => { if (i !== 0) fail(msg, 403); };
 
-  room.seen = Date.now();
-  tickRoom(room);
+  if (url === '/api/kick') {
+    hostOnly('المضيف فقط يستطيع طرد اللاعبين');
+    const target = Number(b.target);
+    if (!Number.isInteger(target) || target < 1 || target >= r.players.length) fail('لا يمكن طرد هذا اللاعب');
+    r.players.splice(target, 1);
 
-  const requirePhase = (p) => { if (room.phase !== p) throw fail('انتهت هذه المرحلة'); };
-  const requireHost = (msg) => { if (me !== 0) throw fail(msg, 403); };
+    const remap = n => n === target ? -1 : (n > target ? n - 1 : n);
+    const remapObj = obj => Object.fromEntries(
+      Object.entries(obj || {}).flatMap(([k, v]) => (remap(Number(k)) < 0 ? [] : [[remap(Number(k)), v]]))
+    );
+    r.lies = remapObj(r.lies);
+    r.votes = remapObj(r.votes);
+    r.gain = remapObj(r.gain);
+    r.opts = (r.opts || []).map(o => ({ ...o, by: (o.by || []).map(remap).filter(n => n >= 0) }));
+    if (r.chooser !== undefined) r.chooser = remap(r.chooser);
+    if (r.chooser < 0 && r.phase === 'pick') r.chooser = 0;
 
-  switch (url) {
-    case '/api/state':
-      break;
-    case '/api/kick':
-      requireHost('المضيف فقط يستطيع طرد اللاعبين');
-      handleKick(room, Number(body.target));
-      break;
-    case '/api/skip':
-      requireHost('المضيف فقط يستطيع تخطي الجولة');
-      requirePhase('reveal');
-      nextRound(room);
-      break;
-    case '/api/begin':
-      requireHost('المضيف فقط يبدأ اللعبة');
-      requirePhase('begin');
-      nextRound(room);
-      break;
-    case '/api/ready':
-      requirePhase('lobby');
-      room.players[me].ready = !room.players[me].ready;
-      break;
-    case '/api/character': {
-      const ch = String(body.character || '');
-      if (!CHARACTERS.includes(ch)) throw fail('الشخصية غير متاحة');
-      if (room.players.some((p, j) => j !== me && p.character === ch)) throw fail('هذه الشخصية اختارها لاعب آخر');
-      room.players[me].character = ch;
-      break;
+    if (r.phase === 'vote') {
+      const keep = r.opts.map((o, k) => ({ o, k })).filter(x => x.o.truth || x.o.by.length);
+      const keyMap = new Map(keep.map((x, n) => [x.k, n]));
+      r.opts = keep.map(x => x.o);
+      r.votes = Object.fromEntries(Object.entries(r.votes).flatMap(([pl, k]) => keyMap.has(k) ? [[pl, keyMap.get(k)]] : []));
     }
-    case '/api/start':
-      requireHost('المضيف فقط يبدأ');
-      if (room.phase !== 'lobby') throw fail('اللعبة جارية');
-      if (room.players.length < MIN_PLAYERS) throw fail('لا يوجد لاعبون');
-      if (!room.players.every((p) => p.ready)) throw fail('لازم كل اللاعبين يعلنوا استعدادهم أولاً');
-      setPhase(room, 'setup');
-      break;
-    case '/api/selectPackage': {
-      requirePhase('setup');
-      const player = room.players[me];
-      if (player.confirmed) throw fail('ألغِ التأكيد
+  } else if (url === '/api/skip') {
+    hostOnly('المضيف فقط يستطيع تخطي الجولة');
+    need('reveal');
+    nextRound(r);
+  } else if (url === '/api/begin') {
+    hostOnly('المضيف فقط يبدأ اللعبة');
+    need('begin');
+    nextRound(r);
+  } else if (url === '/api/ready') {
+    need('lobby');
+    r.players[i].ready = !r.players[i].ready;
+  } else if (url === '/api/character') {
+    const ch = String(b.character || '');
+    if (!CHARACTERS.includes(ch)) fail('الشخصية غير متاحة');
+    if (r.players.some((p, j) => j !== i && p.character === ch)) fail('هذه الشخصية اختارها لاعب آخر');
+    r.players[i].character = ch;
+  } else if (url === '/api/start') {
+    hostOnly('المضيف فقط يبدأ');
+    if (r.phase !== 'lobby') fail('اللعبة جارية');
+    if (r.players.length < MIN) fail('لا يوجد لاعبون');
+    if (!r.players.every(p => p.ready)) fail('لازم كل اللاعبين يعلنوا استعدادهم أولاً');
+    phase(r, 'setup');
+  } else if (url === '/api/selectPackage') {
+    need('setup');
+    const p = r.players[i];
+    if (p.confirmed) fail('ألغِ التأكيد أولاً لتعديل اختياراتك');
+    const id = String(b.bundleId || '');
+    if (!allBundles().some(x => x.id === id)) fail('الباقة غير موجودة');
+    p.bundleIds = p.bundleIds || [];
+    if (p.bundleIds.includes(id)) p.bundleIds = p.bundleIds.filter(x => x !== id);
+    else {
+      if (p.bundleIds.length >= MAX_BUNDLES) fail('تقدر تختار 7 باقات فقط');
+      p.bundleIds.push(id);
+    }
+  } else if (url === '/api/confirmPackages') {
+    need('setup');
+    const p = r.players[i];
+    if ((p.bundleIds || []).length !== MAX_BUNDLES) fail('اختَر 7 باقات بالضبط');
+    p.confirmed = !p.confirmed;
+    if (r.players.every(x => x.confirmed)) {
+      r.players.forEach(x => { x.score = 0; });
+      r.used?.clear();
+      r.round = 0; r.q = null; r.lies = {}; r.votes = {}; r.gain = {}; r.opts = [];
+      phase(r, 'begin');
+    }
+  } else if (url === '/api/pick') {
+    need('pick');
+    if (i !== r.chooser) fail('ليس دورك', 403);
+    pick(r);
+  } else if (url === '/api/lie') {
+    need('write');
+    const t = clean(b.text, 60);
+    if (!t) fail('اكتب إجابة');
+    if (norm(t) === norm(r.q.a)) fail('هذه هي الإجابة الصحيحة! اكتب إجابة مضللة');
+    r.lies[i] = t;
+  } else if (url === '/api/vote') {
+    need('vote');
+    const k = Number(b.k);
+    if (!Number.isInteger(k) || k < 0 || k >= r.opts.length) fail('خيار غير صالح');
+    const o = r.opts[k];
+    if (!o || o.by.includes(i)) fail('لا يمكنك اختيار هذا');
+    if (r.votes[i] !== undefined) fail('صوّت بالفعل');
+    r.votes[i] = k;
+  } else if (url !== '/api/state') {
+    fail('غير موجود', 404);
+  }
+
+  tick(r);
+  return view(r, i);
+}
+
+function admin(b, key) {
+  if (!PASS) fail('لم تُضبط ADMIN_PASSWORD على الخادم', 503);
+  const h = s => crypto.createHash('sha256').update(String(s)).digest();
+  if (!crypto.timingSafeEqual(h(key), h(PASS))) fail('كلمة المرور خاطئة', 401);
+
+  if (b.cats) {
+    if (!Array.isArray(b.cats)) fail('بيانات غير صالحة');
+    const next = normalizeCats(b.cats);
+    fs.mkdirSync(path.dirname(DB), { recursive: true });
+    fs.writeFileSync(`${DB}.tmp`, JSON.stringify(next, null, 1));
+    fs.renameSync(`${DB}.tmp`, DB);
+    cats = next;
+  }
+  return { cats };
+}
+
+http.createServer((req, res) => {
+  const url = req.url.split('?')[0];
+  const send = (s, d, t = 'application/json') => {
+    res.writeHead(s, {
+      'Content-Type': `${t}; charset=utf-8`,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(d);
+  };
+
+  if (req.method === 'GET') {
+    const file = { '/': 'index.html', '/admin': 'admin.html' }[url];
+    if (!file) return send(404, '404', 'text/plain');
+    try { return send(200, fs.readFileSync(path.join(__dirname, file)), 'text/html'); }
+    catch { return send(500, 'تعذر تحميل الصفحة', 'text/plain'); }
+  }
+
+  if (req.method !== 'POST') return send(405, JSON.stringify({ error: 'طريقة الطلب غير مدعومة' }));
+
+  const chunks = [];
+  let size = 0;
+  req.on('data', c => {
+    size += c.length;
+    if (size > 2e6) return req.destroy();
+    chunks.push(c);
+  });
+  req.on('end', () => {
+    if (req.destroyed) return;
+    try {
+      const b = JSON.parse(Buffer.concat(chunks).toString() || '{}');
+      const out = url === '/api/admin'
+        ? admin(b, decodeURIComponent(req.headers['x-key'] || ''))
+        : api(url, b);
+      send(200, JSON.stringify(out));
+    } catch (e) {
+      send(e.s || 400, JSON.stringify({ error: e.s ? e.message : `طلب غير صالح: ${e.message}` }));
+    }
+  });
+}).listen(PORT, () => console.log(`فِطنة تعمل على المنفذ ${PORT}`));
