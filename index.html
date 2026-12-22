@@ -4,131 +4,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>فِطنة</title>
+<meta name="theme-color" content="#102f35">
+<title>فِطنة | لعبة التحدي والذكاء</title>
 <style>
 *{box-sizing:border-box}
+:root{
+ --bg:#102f35;
+ --gold:#f5d69b;
+ --gold2:#d9b778;
+ --panel:#19464b;
+ --panel2:#24575b;
+ --text:#fff6e5;
+ --muted:#b9d0c9;
+ --border:#477477;
+}
 body{
- margin:auto;padding:18px;
- background:linear-gradient(145deg,#102f35,#123c43 55%,#194b4d);
- color:#fff6e5;font:17px system-ui;
- max-width:1200px;min-height:100vh
+ margin:0 auto;padding:18px;
+ background:
+ radial-gradient(ellipse at top,#24575b 0%,transparent 55%),
+ linear-gradient(145deg,#102f35,#123c43 55%,#194b4d);
+ color:var(--text);
+ font:17px system-ui;
+ max-width:1200px;min-height:100vh;
 }
-h1{text-align:center;font-size:42px;margin:12px 0;color:#f5d69b}
-h2{color:#f5d69b}
-h3{color:#f5d69b;margin:22px 0 10px}
-.card{
- background:#1c5055;border:1px solid #477477;
- border-radius:20px;padding:20px;margin:14px 0;
- box-shadow:0 8px 24px #071e2040
-}
-button,input{font:inherit;border-radius:12px;padding:13px;border:1px solid #8baca5}
+button,input{font:inherit;border-radius:14px;padding:13px;border:1px solid var(--border)}
 button{
- background:linear-gradient(145deg,#ffe1a8,#d9b778);
- color:#173c3e;font-weight:bold;cursor:pointer;
- box-shadow:0 3px 0 #9c8050
+ background:linear-gradient(145deg,#ffe8bd,#d9b778);
+ color:#173c3e;font-weight:800;cursor:pointer;
+ box-shadow:0 3px 0 #9c8050;
+ transition:.18s;
 }
 button:active{transform:translateY(2px);box-shadow:none}
-button:disabled{opacity:.45;cursor:not-allowed}
-input{width:100%;background:#fff;color:#222;margin:6px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}
+button:disabled{opacity:.4;cursor:not-allowed}
+input{width:100%;background:#fff;color:#222;margin:6px 0;outline:none}
+input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #f5d69b40}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+
+header{text-align:center;padding:18px 0 22px}
+.logo{
+ width:76px;height:76px;margin:0 auto 10px;
+ display:grid;place-items:center;
+ border:2px solid var(--gold);
+ border-radius:25px;
+ background:linear-gradient(145deg,#326d6d,#163e43);
+ color:var(--gold);font-size:43px;font-weight:900;
+ box-shadow:0 8px 25px #0004;
+}
+h1{font-size:clamp(36px,8vw,52px);margin:0;color:var(--gold);letter-spacing:1px}
+header p{color:var(--muted);margin:8px 0}
+h2{color:var(--gold);margin:0 0 16px;font-size:23px}
+h3{color:var(--gold);margin:22px 0 10px}
+.card{
+ background:linear-gradient(145deg,#205359,#19464b);
+ border:1px solid var(--border);
+ border-radius:22px;padding:22px;margin:15px 0;
+ box-shadow:0 9px 28px #071e2045;
+}
+.home-card{text-align:center;padding:25px}
+.home-card h2{text-align:right}
+.home-icon{font-size:35px;margin-bottom:8px}
+.home-card button{width:100%;min-height:54px;margin-top:8px}
+.home-note{color:var(--muted);font-size:13px;margin-top:14px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .row button{flex:1}
-.small{font-size:14px;color:#c5d9d3}
-.muted{color:#c5d9d3}
+.small{font-size:14px;color:var(--muted)}
+.muted{color:var(--muted)}
+#message{
+ color:#ffd18d;min-height:25px;text-align:center;
+ font-weight:600;padding:5px
+}
+.room-bar{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;align-items:center;
+}
+.room-info{
+ background:#143b40;padding:13px;border-radius:14px;
+ text-align:center;border:1px solid #477477;
+}
+.room-info b{color:var(--gold)}
+.room-info button{margin-top:8px;width:100%;padding:9px}
 .player{
  display:flex;align-items:center;justify-content:space-between;
- gap:8px;padding:12px;border-bottom:1px solid #477477
+ gap:8px;padding:13px 4px;border-bottom:1px solid #477477;
 }
 .player:last-child{border:0}
-.avatar{font-size:27px}
-.tag{background:#285f62;padding:4px 9px;border-radius:20px;font-size:13px}
-.selected{outline:3px solid #f5d69b}
-.good{color:#9ee6ae}
-.question{
- font-size:clamp(23px,4vw,32px);
- line-height:1.8;text-align:center;padding:15px
+.avatar{font-size:27px;margin-left:5px}
+.tag{
+ background:#285f62;padding:5px 10px;border-radius:20px;
+ font-size:12px;display:inline-block;margin:2px;
 }
-.option{
- display:block;width:100%;margin:12px 0;
- text-align:right;padding:16px;font-size:18px
-}
-
-/* أزرار الاستعداد والبدء */
+.selected{outline:3px solid var(--gold);background:#f5d69b!important}
+.good{color:#9ee6ae;font-weight:bold}
 .lobby-actions{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin:14px 0
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin:16px 0;
 }
-.lobby-actions button{
- width:100%;
- min-height:52px;
- padding:10px 6px;
- font-size:16px
-}
-.lobby-status{
- text-align:center;
- margin:10px 0 0
-}
-
-/* الباقات بدون صور */
+.lobby-actions button{width:100%;min-height:55px}
+.lobby-status{text-align:center;margin:13px 0 0}
 .bundle-list{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:13px;padding:5px;margin:12px 0 24px
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;padding:4px;margin:12px 0 24px;
 }
 .bundle{
  min-width:0;background:linear-gradient(150deg,#326d6d,#24575b);
  border:1px solid #72958a;border-radius:18px;
- padding:16px 11px;text-align:center;
+ padding:16px 10px;text-align:center;
  box-shadow:0 5px 12px #071e2035;
- transition:transform .2s
+ transition:transform .2s;
 }
 .bundle:active{transform:scale(.98)}
 .bundle b{
- overflow-wrap:anywhere;font-size:16px;
- min-height:55px;
- display:flex;align-items:center;justify-content:center
+ overflow-wrap:anywhere;font-size:16px;min-height:55px;
+ display:flex;align-items:center;justify-content:center;
 }
-.bundle button{
- width:100%;margin-top:8px;
- font-size:14px;padding:11px 4px
+.bundle button{width:100%;margin-top:8px;font-size:14px;padding:11px 4px}
+.question{
+ font-size:clamp(23px,4vw,34px);
+ line-height:1.8;text-align:center;padding:22px 12px;
+ color:#fff3d8;font-weight:800;
 }
+.option{
+ display:block;width:100%;margin:12px 0;
+ text-align:right;padding:17px;font-size:18px;
+ background:linear-gradient(145deg,#326d6d,#24575b);
+ color:white;border:1px solid #72958a;
+ box-shadow:0 3px 0 #143b40;
+}
+.option:disabled{opacity:.65}
 .reveal{margin:12px 0;flex:none}
-#message{color:#ffd18d;min-height:25px;text-align:center}
-.score{text-align:center;font-size:27px;color:#f5d69b}
-footer{text-align:center;margin:28px;color:#9bbab4;font-size:13px}
-
-/* شاشة اللعب */
+.score{text-align:center;font-size:28px;color:var(--gold);font-weight:900}
+.progress{
+ height:9px;background:#12383d;border-radius:20px;
+ overflow:hidden;margin:12px 0;
+}
+.progress>span{display:block;height:100%;background:var(--gold2);border-radius:20px}
+hr{border:0;border-top:1px solid #668b83;margin:20px 0}
+footer{text-align:center;margin:30px 0 15px;color:#9bbab4;font-size:13px}
 #app{width:100%}
 #app>.card{width:100%}
 #app>.card .question{max-width:1000px;margin:auto}
-#app>.card:has(.option),
-#app>.card:has(#answer){padding:clamp(18px,4vw,38px)}
-hr{border:0;border-top:1px solid #668b83;margin:20px 0}
-
 @media(min-width:600px){
  .bundle-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
  .bundle{padding:18px 13px}
  .bundle b{font-size:17px}
+ .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 }
 @media(min-width:950px){
  .bundle-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
  .bundle{padding:20px 14px}
- .question{font-size:30px}
 }
 @media(max-width:420px){
  body{padding:10px}
- .card{padding:14px}
+ .card{padding:15px}
  .bundle-list{gap:9px}
  .bundle{padding:13px 8px}
  .lobby-actions{gap:7px}
  .lobby-actions button{font-size:14px}
+ .room-info{font-size:14px}
 }
 </style>
 </head>
 <body>
-<h1>فِطنة</h1>
-<p class="muted" style="text-align:center">اختبر ذكاءك… وخلك أذكى من الباقين</p>
+<header>
+ <div class="logo">ف</div>
+ <h1>فِطنة</h1>
+ <p>اختبر ذكاءك… وخلك أذكى من الباقين</p>
+</header>
+
 <div id="message"></div>
 <div id="app"></div>
 <footer>فِطنة © لعبة التحدي والذكاء</footer>
@@ -189,7 +231,7 @@ async function createOrJoin(url,data){
  }
 }
 async function refresh(){
- if(!code||!token)return;
+ if(!code||!token||busy)return;
  try{
   state=await request('/api/state');
   render();
@@ -199,28 +241,33 @@ async function refresh(){
 }
 function logout(){
  try{sessionStorage.removeItem('fitna')}catch(e){}
- code='';
- token='';
- state=null;
+ code='';token='';state=null;lastQuestion='';
  render();
 }
 
 function render(){
  const s=state;
-
  if(!s){
   $('app').innerHTML=`
-  <div class="card">
-   <h2>إنشاء غرفة جديدة</h2>
-   <input id="name" maxlength="16" placeholder="اسم اللاعب">
-   <div class="row">
+  <div class="home-grid">
+   <div class="card home-card">
+    <div class="home-icon">🏠</div>
+    <h2>إنشاء غرفة جديدة</h2>
+    <input id="name" maxlength="16" placeholder="اكتب اسم اللاعب">
     <button onclick="createRoom()">إنشاء غرفة</button>
+    <p class="home-note">ابدأ تحدياً جديداً واجمع أصحابك.</p>
+   </div>
+   <div class="card home-card">
+    <div class="home-icon">🎮</div>
+    <h2>الانضمام إلى غرفة</h2>
+    <input id="room" inputmode="numeric" placeholder="رقم الغرفة">
+    <button onclick="joinRoom()">دخول الغرفة</button>
+    <p class="home-note">أدخل رقم الغرفة وانضم للتحدي.</p>
    </div>
   </div>
-  <div class="card">
-   <h2>الانضمام إلى غرفة</h2>
-   <input id="room" inputmode="numeric" placeholder="رقم الغرفة">
-   <button onclick="joinRoom()">دخول الغرفة</button>
+  <div class="card" style="text-align:center">
+   <h2>كيف تلعب؟</h2>
+   <p class="muted">اجمع أصحابك، اختروا الباقات، جاوبوا وصوّتوا، وشوفوا مين الأذكى!</p>
   </div>`;
   return;
  }
@@ -237,20 +284,25 @@ function render(){
 
  $('app').innerHTML=`
  <div class="card">
-  <div class="row" style="justify-content:space-between">
-   <span>الغرفة: <b>${esc(s.code)}</b></span>
-   <span>الجولة: ${s.round||0}/${s.rounds||10}</span>
-  </div>
-  <div class="row" style="justify-content:space-between;margin-top:8px">
-   <span>الوقت: ${s.time||0} ثانية</span>
-   <button onclick="copyRoom()">نسخ الرقم</button>
+  <div class="room-bar">
+   <div class="room-info">
+    <span class="small">رقم الغرفة</span><br>
+    <b>${esc(s.code)}</b>
+    <button onclick="copyRoom()">نسخ الرقم</button>
+   </div>
+   <div class="room-info">
+    <span class="small">الجولة</span><br>
+    <b>${s.round||0} / ${s.rounds||10}</b>
+    <div class="progress"><span style="width:${Math.min(100,((s.round||0)/(s.rounds||10))*100)}%"></span></div>
+    <span class="small">الوقت: ${s.time||0} ثانية</span>
+   </div>
   </div>
  </div>
 
  ${screens[s.phase]?screens[s.phase](s):''}
 
  <div class="card">
-  <h2>اللاعبون</h2>
+  <h2>👥 اللاعبون (${s.players.length})</h2>
   ${s.players.map((p,i)=>`
   <div class="player">
    <span>
@@ -263,7 +315,7 @@ function render(){
     ${s.phase==='lobby'?
      (p.ready?'<span class="good">جاهز ✓</span>':'<span class="muted">ينتظر</span>'):''}
     ${s.phase==='setup'?
-     (p.confirmed?'<span class="good">اختار ✓</span>':'<span class="muted">يختار</span>'):''}
+     (p.confirmed?'<span class="good">أكد ✓</span>':'<span class="muted">يختار</span>'):''}
     ${s.isHost&&i>0&&s.phase!=='over'?
      `<button onclick="kick(${i})">طرد</button>`:''}
    </span>
@@ -276,7 +328,6 @@ function render(){
 
  const now=$('answer');
  const q=s.round+'|'+s.question;
-
  if(now&&q===lastQuestion){
   now.value=typed;
   if(focused)now.focus();
@@ -284,30 +335,24 @@ function render(){
  lastQuestion=q;
 }
 
-/* شاشة الانتظار */
 function lobby(s){
  return `
  <div class="card">
-  <h2>الاستعداد وبدء اللعبة</h2>
-
+  <h2>🚀 الاستعداد وبدء اللعبة</h2>
   <div class="lobby-actions">
    <button onclick="act('/api/ready')">
-    ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز'}
+    ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز ✓'}
    </button>
-
    ${s.isHost?`
     <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>
      ابدأ اللعبة
     </button>`:''}
   </div>
-
   <p class="small lobby-status">
    ${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}
   </p>
-
   <hr>
-
-  <h2>اختيار الشخصية</h2>
+  <h2>🎭 اختيار الشخصية</h2>
   <div class="row">
    ${(s.characters||[]).map(ch=>`
    <button onclick="chooseCharacter('${ch}')"
@@ -319,16 +364,14 @@ function lobby(s){
  </div>`;
 }
 
-/* اختيار الباقات بدون صور */
 function setup(s){
  const chosen=s.selectedBundles||[];
-
  return `
  <div class="card">
-  <h2>اختيار الباقات</h2>
-  <p>اختر 7 باقات بالضبط.</p>
+  <h2>📚 اختيار الباقات</h2>
+  <p class="muted">اختر 7 باقات بالضبط.</p>
   <p class="score">${chosen.length}/7</p>
-
+  <div class="progress"><span style="width:${chosen.length/7*100}%"></span></div>
   ${s.cats.map(c=>`
    <h3>${esc(c.name)}</h3>
    <div class="bundle-list">
@@ -338,13 +381,12 @@ function setup(s){
       <button onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
        ${s.confirmed||(!chosen.includes(b.id)&&chosen.length>=7)||!b.questions?'disabled':''}
        class="${chosen.includes(b.id)?'selected':''}">
-       ${chosen.includes(b.id)?'إلغاء الاختيار':'اختيار الباقة'}
+       ${chosen.includes(b.id)?'✓ مختارة':'اختيار الباقة'}
       </button>
      </div>
     `).join('')}
    </div>
   `).join('')}
-
   <button onclick="act('/api/confirmPackages')" ${chosen.length!==7?'disabled':''}>
    ${s.confirmed?'إلغاء التأكيد':'تأكيد الباقات'}
   </button>
@@ -355,7 +397,7 @@ function setup(s){
 function pickScreen(s){
  return `
  <div class="card">
-  <h2>اختيار السؤال</h2>
+  <h2>🎯 اختيار السؤال</h2>
   <p>الدور على: <b>${esc(s.players[s.chooser]?.name||'')}</b></p>
   ${s.me===s.chooser?
    `<button onclick="act('/api/pick')">اسحب سؤالاً</button>`:
@@ -367,15 +409,15 @@ function pickScreen(s){
 function writeScreen(s){
  return `
  <div class="card">
-  <h2>السؤال</h2>
+  <h2>🧠 السؤال</h2>
   <div class="question">${esc(s.question||'')}</div>
-  <p class="small">
-   القائمة: ${esc(s.cat||'')} — الباقة: ${esc(s.bundleName||'')}
+  <p class="small" style="text-align:center">
+   ${esc(s.cat||'')} — ${esc(s.bundleName||'')}
   </p>
   <hr>
-  <h3>اكتب إجابة مضللة</h3>
-  <input id="answer" maxlength="60" placeholder="اكتب إجابتك">
-  <button onclick="sendLie()">إرسال الإجابة</button>
+  <h3>✍️ اكتب إجابة مضللة</h3>
+  <input id="answer" maxlength="60" placeholder="اكتب إجابتك هنا">
+  <button onclick="sendLie()" style="width:100%">إرسال الإجابة</button>
   <p class="small">الإجابات وصلت: ${s.done||0}/${s.players.length}</p>
   ${hostSkip(s)}
  </div>`;
@@ -390,7 +432,7 @@ async function sendLie(){
 function voteScreen(s){
  return `
  <div class="card">
-  <h2>اختر الإجابة الصحيحة</h2>
+  <h2>🗳️ اختر الإجابة الصحيحة</h2>
   <div class="question">${esc(s.question||'')}</div>
   ${(s.options||[]).map(o=>`
    <button class="option"
@@ -407,10 +449,9 @@ function voteScreen(s){
 function revealScreen(s){
  const names=a=>
   a.map(i=>esc(s.players[i]?.name||'')).join('، ')||'لا أحد';
-
  return `
  <div class="card">
-  <h2>كشف الإجابات</h2>
+  <h2>🏆 كشف الإجابات</h2>
   <div class="question">${esc(s.question||'')}</div>
   ${(s.options||[]).map(o=>`
    <div class="bundle reveal">
@@ -420,7 +461,6 @@ function revealScreen(s){
     <p class="small">المصوتون: ${names(o.voters)}</p>
    </div>
   `).join('')}
-
   <h3>النقاط المكتسبة</h3>
   ${s.players.map((p,i)=>`
    <div class="player">
@@ -435,7 +475,7 @@ function revealScreen(s){
 function endScreen(s){
  return `
  <div class="card">
-  <h2 style="text-align:center">انتهت اللعبة!</h2>
+  <h2 style="text-align:center">🏆 انتهت اللعبة!</h2>
   <p class="score">النتائج النهائية</p>
   ${[...s.players].sort((a,b)=>b.score-a.score).map((p,i)=>`
    <div class="player">
@@ -443,7 +483,7 @@ function endScreen(s){
     <b>${p.score} نقطة</b>
    </div>
   `).join('')}
-  <button onclick="logout()">العودة للرئيسية</button>
+  <button onclick="logout()" style="width:100%;margin-top:15px">العودة للرئيسية</button>
  </div>`;
 }
 
@@ -453,7 +493,6 @@ function hostSkip(s){
    <button onclick="skipStage()">تخطي المرحلة</button>
   </div>`:'';
 }
-
 async function skipStage(){
  if(confirm('متأكد أنك تريد تخطي المرحلة؟'))
   await act('/api/skip');
