@@ -53,54 +53,69 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
 }
 .option:disabled{opacity:.65}
 
-/* عرض الباقات */
+/* الباقات */
 .bundle-list{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
- margin:10px 0 18px;
+ gap:13px;
+ margin:14px 0 22px;
 }
+
 .bundle{
- background:#285f62;border:1px solid #668b83;
- border-radius:12px;padding:9px;margin:0;
+ background:#285f62;
+ border:1px solid #668b83;
+ border-radius:15px;
+ padding:11px;
+ margin:0;
  min-width:0;
 }
+
 .bundle button{
- width:100%;margin-top:7px;
- font-size:14px;padding:9px 5px;
+ width:100%;
+ margin-top:10px;
+ font-size:15px;
+ padding:12px 6px;
+ min-height:46px;
 }
+
 .bundle-photo{
  display:block;
  width:100%;
- height:120px;
+ height:150px;
  object-fit:cover;
- border-radius:9px;
- margin-top:8px;
+ border-radius:11px;
+ margin-top:10px;
  background:#1c5055;
 }
+
 .bundle-photo.photo-error{
  display:none;
 }
+
 .bundle b{
  display:block;
  overflow-wrap:anywhere;
+ font-size:16px;
+ min-height:25px;
 }
-.photo-loading{
- height:120px;
- display:flex;
- align-items:center;
- justify-content:center;
- margin-top:8px;
- border-radius:9px;
- background:#1c5055;
- color:#c5d9d3;
- font-size:13px;
-}
+
 @media(min-width:600px){
  .bundle-list{
   grid-template-columns:repeat(3,minmax(0,1fr));
  }
+ .bundle-photo{
+  height:165px;
+ }
 }
+
+@media(max-width:380px){
+ body{padding:12px}
+ .bundle-list{gap:9px}
+ .bundle{padding:8px}
+ .bundle-photo{height:125px}
+ .bundle button{font-size:13px;padding:10px 4px}
+}
+
 .hidden{display:none!important}
 #message{color:#ffd18d;min-height:25px;text-align:center}
 .score{text-align:center;font-size:25px;color:#f5d69b}
@@ -322,7 +337,7 @@ function render(){
  }
 }
 
-/* البحث عن الصور الفوتوغرافية */
+/* البحث عن رسومات كرتونية */
 function loadBundlePhotos(){
 
  if(!photoObserver){
@@ -340,9 +355,7 @@ function loadBundlePhotos(){
      return;
     }
 
-    if(photoPending.has(id)||photoAttempted.has(id)){
-     return;
-    }
+    if(photoPending.has(id)||photoAttempted.has(id))return;
 
     photoPending.add(id);
     photoAttempted.add(id);
@@ -350,14 +363,14 @@ function loadBundlePhotos(){
     const bundle=img.dataset.bundleName;
     const category=img.dataset.catName;
 
-    const search=`${category} ${bundle} photograph`;
+    const search=`${bundle} ${category} cartoon illustration drawing`;
 
     const params=new URLSearchParams({
      action:'query',
      generator:'search',
      gsrsearch:search,
      gsrnamespace:'6',
-     gsrlimit:'1',
+     gsrlimit:'10',
      prop:'imageinfo',
      iiprop:'url',
      iiurlwidth:'640',
@@ -372,7 +385,19 @@ function loadBundlePhotos(){
      })
      .then(data=>{
       const pages=Object.values(data.query?.pages||{});
-      const src=pages[0]?.imageinfo?.[0]?.thumburl;
+
+      const preferred=pages.find(p=>{
+       const title=(p.title||'').toLowerCase();
+       return (
+        title.includes('cartoon')||
+        title.includes('illustration')||
+        title.includes('drawing')||
+        title.includes('vector')
+       )&&p.imageinfo?.[0]?.thumburl;
+      });
+
+      const first=pages.find(p=>p.imageinfo?.[0]?.thumburl);
+      const src=(preferred||first)?.imageinfo?.[0]?.thumburl;
 
       if(src){
        photoCache.set(id,src);
@@ -380,22 +405,21 @@ function loadBundlePhotos(){
        document.querySelectorAll('.bundle-photo').forEach(el=>{
         if(el.dataset.bundleId===id){
          el.src=src;
+         el.classList.remove('photo-error');
         }
        });
+      }else{
+       hideFailedPhoto(id);
       }
      })
      .catch(()=>{
-      document.querySelectorAll('.bundle-photo').forEach(el=>{
-       if(el.dataset.bundleId===id){
-        el.classList.add('photo-error');
-       }
-      });
+      hideFailedPhoto(id);
      })
      .finally(()=>{
       photoPending.delete(id);
      });
    });
-  },{rootMargin:'250px'});
+  },{rootMargin:'300px'});
  }
 
  document.querySelectorAll('.bundle-photo').forEach(img=>{
@@ -406,8 +430,16 @@ function loadBundlePhotos(){
    return;
   }
 
-  if(!img.src&&!photoAttempted.has(id)){
+  if(!img.getAttribute('src')&&!photoAttempted.has(id)){
    photoObserver.observe(img);
+  }
+ });
+}
+
+function hideFailedPhoto(id){
+ document.querySelectorAll('.bundle-photo').forEach(img=>{
+  if(img.dataset.bundleId===id){
+   img.classList.add('photo-error');
   }
  });
 }
