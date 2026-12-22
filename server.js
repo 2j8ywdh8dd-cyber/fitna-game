@@ -295,29 +295,22 @@ function api(url,b){
       const keyMap=new Map(keep.map((x,n)=>[x.k,n]));
       r.opts=keep.map(x=>x.o);
       r.votes=Object.fromEntries(
-        Object.entries(r.votes).flatMap(([pl,k])=>keyMap.has(k)?[[pl,keyMap.get(k)]]:[])
-      );
-    }
+        Object.entries(r.votes).flatMap(([pl,k])=>keyMap.has(k)?[[pl,keyMap.get(      }else if(url==='/api/skip'){
+        if(i!==0)fail('المضيف فقط يستطيع تخطي الجولة',403);
+        need('reveal');
+        nextRound(r);
 
-      }else if(url==='/api/skip'){
-    if(i!==0)fail('المضيف فقط يستطيع تخطي الجولة',403);
-    need('reveal');
-    nextRound(r);
+      }else if(url==='/api/begin'){
+        if(i!==0)fail('المضيف فقط يبدأ اللعبة',403);
+        need('begin');
+        nextRound(r);
 
-  }else if(url==='/api/begin'){
-    if(i!==0)fail('المضيف فقط يبدأ اللعبة',403);
-    need('begin');
-    nextRound(r);
+      }else if(url==='/api/ready'){
+        need('lobby');
+        r.players[i].ready=!r.players[i].ready;
 
-  }else if(url==='/api/ready'){
-    need('lobby');
-    r.players[i].ready=!r.players[i].ready;
-
-  }else if(url==='/api/character'){[i].ready;
-
-}else if(url==='/api/skip'){
-    need('lobby');
-    const ch=String(b.character||'');
+      }else if(url==='/api/character'){
+        const ch=String(b.character||'');
     if(!CHARACTERS.includes(ch))fail('الشخصية غير متاحة');
     if(r.players.some((p,j)=>j!==i&&p.character===ch))fail('هذه الشخصية اختارها لاعب آخر');
     r.players[i].character=ch;
