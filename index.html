@@ -342,7 +342,6 @@ function setup(s){
     ${c.bundles.map(b=>`
      <div class="bundle">
       <b>${esc(b.name)}</b>
-      <div class="small">عدد الأسئلة: ${b.questions}</div>
       ${b.image?`<img src="${esc(b.image)}" alt="${esc(b.name)}">`:''}
       <button
        onclick="act('/api/selectPackage',{bundleId:'${b.id}'})"
