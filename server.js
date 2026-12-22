@@ -348,12 +348,17 @@ function api(url,b){
     const p=r.players[i];
     if((p.bundleIds||[]).length!==MAX_BUNDLES)fail('اختَر 7 باقات بالضبط');
     p.confirmed=!p.confirmed;
-    if(r.players.every(x=>x.confirmed)){
-      r.players.forEach(x=>x.score=0);
-      r.used.clear();
-      r.round=0;
-      nextRound(r);
-    }
+      if(r.players.every(x=>x.confirmed)){
+  r.players.forEach(x=>x.score=0);
+  r.used.clear();
+  r.round=0;
+  r.q=null;
+  r.lies={};
+  r.votes={};
+  r.gain={};
+  r.opts=[];
+  phase(r,'begin');
+}
 
   }else if(url==='/api/pick'){
     need('pick');
