@@ -8,7 +8,7 @@ const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
 const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 7;
-const T = { pick: 30, write: 60, vote: 30, reveal: 20 };
+const T = { pick: 30, write: 60, vote: 30, reveal: 0 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
 
 const rooms = new Map();
