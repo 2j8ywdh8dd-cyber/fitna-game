@@ -1,4 +1,3 @@
-
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +8,7 @@ const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
 const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 7;
+const INFINITE_ROUNDS = false; // اجعلها true إذا أردت استمرار الجولات بلا نهاية
 const T = { pick: 30, write: 60, vote: 30, reveal: 0 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
 
@@ -38,6 +38,30 @@ const presets = [
   ['علوم',['جسم الإنسان','الفضاء والكواكب','الفيزياء','الكيمياء','الأحياء','الحيوانات','النباتات','الاختراعات','الطاقة','علوم عامة']]
 ];
 
+const STARTER_BANK = {
+  'القرآن الكريم': [
+    { q: 'ما أطول سورة في القرآن الكريم؟', a: 'البقرة' },
+    { q: 'ما السورة التي تُعرف بقلب القرآن؟', a: 'يس' },
+    { q: 'كم عدد سور القرآن الكريم؟', a: '114' }
+  ],
+  'السيرة النبوية': [
+    { q: 'ما اسم ناقة النبي ﷺ يوم الهجرة؟', a: 'القصواء' },
+    { q: 'في أي عام وقعت غزوة بدر؟', a: '2 هـ' }
+  ],
+  'تاريخ الأردن': [
+    { q: 'ما المدينة الأردنية الملقبة بالمدينة الوردية؟', a: 'البتراء' },
+    { q: 'ما اسم قلعة عجلون التاريخية الأخرى؟', a: 'قلعة الربض' }
+  ],
+  'دول وعواصم': [
+    { q: 'ما عاصمة الأردن؟', a: 'عمان' },
+    { q: 'ما عاصمة اليابان؟', a: 'طوكيو' }
+  ],
+  'كرة القدم': [
+    { q: 'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', a: '11' },
+    { q: 'أي منتخب فاز بكأس العالم 2022؟', a: 'الأرجنتين' }
+  ]
+};
+
 function makeDefaults(){
   return presets.map(([name,names])=>({
     id:uid(),
@@ -46,9 +70,19 @@ function makeDefaults(){
       id:uid(),
       name:bundleName,
       image:'',
-      questions:[]
+      questions:[...(STARTER_BANK[bundleName]||[])]
     }))
   }));
+}
+
+function seedEmptyBundles(list){
+  for(const c of list){
+    for(const b of (c.bundles||[])){
+      if(!b.questions || !b.questions.length){
+        b.questions = [...(STARTER_BANK[b.name]||[])];
+      }
+    }
+  }
 }
 
 let cats=[];
@@ -73,10 +107,69 @@ try{
       }))
     }))
   }));
+  seedEmptyBundles(cats);
 
 }catch(e){
   if(e.code!=='ENOENT')throw e;
   cats=makeDefaults();
+}
+
+function generateInfiniteQuestion(bundle, used){
+  const pickRand = arr => arr[crypto.randomInt(arr.length)];
+
+  const generators = [
+    () => {
+      const start = crypto.randomInt(2, 25);
+      const step = crypto.randomInt(2, 9);
+      const seq = [start, start+step, start+step*2, start+step*3];
+      return {
+        q: `أكمل المتتابعة العددية: ${seq.join('، ')}، ؟`,
+        a: String(start+step*4)
+      };
+    },
+    () => {
+      const a = crypto.randomInt(12, 90);
+      const b = crypto.randomInt(5, 40);
+      const mul = crypto.randomInt(2, 12);
+      return {
+        q: `ما ناتج (${a} + ${b}) × ${mul} - ${b}؟`,
+        a: String((a+b)*mul - b)
+      };
+    },
+    () => {
+      const hours = crypto.randomInt(2, 12);
+      return {
+        q: `كم دقيقة في ${hours} ساعات؟`,
+        a: String(hours * 60)
+      };
+    },
+    () => {
+      const pairs = [
+        ['شيء يكتب ولا يقرأ، ما هو؟', 'القلم'],
+        ['ما الشيء الذي كلما زاد نقص؟', 'العمر'],
+        ['ما الشيء الذي له أسنان ولا يعض؟', 'المشط'],
+        ['ما الشيء الذي يمشي بلا رجلين ويدخل الأذنين؟', 'الصوت']
+      ];
+      const [q, a] = pickRand(pairs);
+      return { q, a };
+    }
+  ];
+
+  for(let attempt=0; attempt<25; attempt++){
+    const item = pickRand(generators)();
+    const key = `gen|${bundle.id}|${norm(item.q)}`;
+    if(!used.has(key)){
+      used.add(key);
+      return { q: clean(item.q,200), a: clean(item.a,60), generated: true };
+    }
+  }
+
+  const half = crypto.randomInt(500, 500000);
+  return {
+    q: `تحدي سريع (${bundle.name}): ما ضعف العدد ${half}؟`,
+    a: String(half * 2),
+    generated: true
+  };
 }
 
 function phase(r,p){
@@ -93,7 +186,7 @@ function selectedBundles(player){
 }
 
 function nextRound(r){
-  if(r.round>=ROUNDS){
+  if(!INFINITE_ROUNDS && r.round>=ROUNDS){
     phase(r,'over');
     return;
   }
@@ -111,24 +204,27 @@ function nextRound(r){
 
 function pick(r){
   const p=r.players[r.chooser];
-  const pool=selectedBundles(p).filter(b=>b.questions.length);
+  const pool=selectedBundles(p);
 
-  if(!pool.length)fail('لا توجد أسئلة في الباقات التي اختارها اللاعب');
+  if(!pool.length)fail('اختر باقة واحدة على الأقل');
 
   if(!r.used)r.used=new Set();
 
-  let candidates=pool.flatMap(b=>
+  const withQuestions = pool.filter(b=>b.questions.length);
+  let candidates = withQuestions.flatMap(b=>
     b.questions
-      .filter(q=>!r.used.has(b.id+'|'+q.q))
+      .filter(q=>!r.used.has(b.id+'|'+norm(q.q)))
       .map(q=>({q,b}))
   );
 
   if(!candidates.length){
-    r.used.clear();
-
-    candidates=pool.flatMap(b=>
-      b.questions.map(q=>({q,b}))
-    );
+    const chosenBundle = pool[crypto.randomInt(pool.length)];
+    const genQ = generateInfiniteQuestion(chosenBundle, r.used);
+    r.q = genQ;
+    r.cat = chosenBundle.catName;
+    r.bundleName = chosenBundle.name;
+    phase(r,'write');
+    return;
   }
 
   const chosen=candidates[crypto.randomInt(candidates.length)];
@@ -137,7 +233,7 @@ function pick(r){
   r.cat=chosen.b.catName;
   r.bundleName=chosen.b.name;
 
-  r.used.add(chosen.b.id+'|'+chosen.q.q);
+  r.used.add(chosen.b.id+'|'+norm(chosen.q.q));
 
   phase(r,'write');
 }
@@ -408,271 +504,4 @@ function api(url,b){
 
       r.votes=Object.fromEntries(
         Object.entries(r.votes).flatMap(([pl,k])=>
-          keyMap.has(k)?[[pl,keyMap.get(k)]]:[]
-        )
-      );
-    }
-
-  }else if(url==='/api/skip'){
-    if(i!==0)fail('المضيف فقط يستطيع تخطي الجولة',403);
-
-    need('reveal');
-    nextRound(r);
-
-  }else if(url==='/api/begin'){
-    if(i!==0)fail('المضيف فقط يبدأ اللعبة',403);
-
-    need('begin');
-    nextRound(r);
-
-  }else if(url==='/api/ready'){
-    need('lobby');
-
-    r.players[i].ready=!r.players[i].ready;
-
-  }else if(url==='/api/character'){
-    const ch=String(b.character||'');
-
-    if(!CHARACTERS.includes(ch)){
-      fail('الشخصية غير متاحة');
-    }
-
-    if(r.players.some((p,j)=>j!==i&&p.character===ch)){
-      fail('هذه الشخصية اختارها لاعب آخر');
-    }
-
-    r.players[i].character=ch;
-
-  }else if(url==='/api/start'){
-    if(i!==0)fail('المضيف فقط يبدأ',403);
-    if(r.phase!=='lobby')fail('اللعبة جارية');
-    if(r.players.length<MIN)fail('لا يوجد لاعبون');
-
-    if(!r.players.every(p=>p.ready)){
-      fail('لازم كل اللاعبين يعلنوا استعدادهم أولاً');
-    }
-
-    phase(r,'setup');
-
-  }else if(url==='/api/selectPackage'){
-    need('setup');
-
-    const p=r.players[i];
-
-    if(p.confirmed){
-      fail('ألغِ التأكيد أولاً لتعديل اختياراتك');
-    }
-
-    const id=String(b.bundleId||'');
-
-    const bundle=cats
-      .flatMap(c=>c.bundles)
-      .find(x=>x.id===id);
-
-    if(!bundle)fail('الباقة غير موجودة');
-    if(!bundle.questions.length){
-      fail('هذه الباقة لا تحتوي على أسئلة بعد');
-    }
-
-    p.bundleIds=p.bundleIds||[];
-
-    if(p.bundleIds.includes(id)){
-      p.bundleIds=p.bundleIds.filter(x=>x!==id);
-
-    }else{
-      if(p.bundleIds.length>=MAX_BUNDLES){
-        fail('تقدر تختار 7 باقات فقط');
-      }
-
-      p.bundleIds.push(id);
-    }
-
-  }else if(url==='/api/confirmPackages'){
-    need('setup');
-
-    const p=r.players[i];
-
-    if((p.bundleIds||[]).length!==MAX_BUNDLES){
-      fail('اختَر 7 باقات بالضبط');
-    }
-
-    p.confirmed=!p.confirmed;
-
-    if(r.players.every(x=>x.confirmed)){
-      r.players.forEach(x=>x.score=0);
-
-      r.used.clear();
-      r.round=0;
-      r.q=null;
-      r.lies={};
-      r.votes={};
-      r.gain={};
-      r.opts=[];
-
-      phase(r,'begin');
-    }
-
-  }else if(url==='/api/pick'){
-    need('pick');
-
-    if(i!==r.chooser){
-      fail('ليس دورك',403);
-    }
-
-    pick(r);
-
-  }else if(url==='/api/lie'){
-    need('write');
-
-    const t=clean(b.text,60);
-
-    if(!t)fail('اكتب إجابة');
-
-    if(norm(t)===norm(r.q.a)){
-      fail('هذه هي الإجابة الصحيحة! اكتب إجابة مضللة');
-    }
-
-    r.lies[i]=t;
-
-  }else if(url==='/api/vote'){
-    need('vote');
-
-    const o=r.opts[b.k];
-
-    if(!o||o.by.includes(i)){
-      fail('لا يمكنك اختيار هذا');
-    }
-
-    if(r.votes[i]!==undefined){
-      fail('صوّت بالفعل');
-    }
-
-    r.votes[i]=b.k;
-
-  }else if(url!=='/api/state'){
-    fail('غير موجود',404);
-  }
-
-  tick(r);
-
-  return view(r,i);
-}
-
-function admin(b,key){
-  if(!PASS){
-    fail('لم تُضبط ADMIN_PASSWORD على الخادم',503);
-  }
-
-  const h=s=>crypto.createHash('sha256')
-    .update(String(s))
-    .digest();
-
-  if(!crypto.timingSafeEqual(h(key),h(PASS))){
-    fail('كلمة المرور خاطئة',401);
-  }
-
-  if(b.cats){
-    if(!Array.isArray(b.cats)){
-      fail('بيانات غير صالحة');
-    }
-
-    const next=b.cats.map(c=>({
-      id:clean(c.id,40)||uid(),
-      name:clean(c.name,30)||fail('اسم القائمة مطلوب'),
-
-      bundles:(c.bundles||[]).map(x=>({
-        id:clean(x.id,40)||uid(),
-        name:clean(x.name,50)||fail('اسم الباقة مطلوب'),
-        image:clean(x.image,500),
-
-        questions:(x.questions||[]).map(q=>({
-          q:clean(q.q,200)||fail('السؤال فارغ'),
-          a:clean(q.a,60)||fail('الإجابة فارغة')
-        }))
-      }))
-    }));
-
-    fs.writeFileSync(DB+'.tmp',JSON.stringify(next,null,1));
-    fs.renameSync(DB+'.tmp',DB);
-
-    cats=next;
-  }
-
-  return {cats};
-}
-
-http.createServer((req,res)=>{
-  const url=req.url.split('?')[0];
-
-  const send=(s,d,t='application/json')=>{
-    res.writeHead(s,{
-      'Content-Type':t+'; charset=utf-8',
-      'Cache-Control':'no-store',
-      'X-Content-Type-Options':'nosniff'
-    });
-
-    res.end(d);
-  };
-
-  if(req.method==='GET'){
-    const f={
-      '/':'index.html',
-      '/admin':'admin.html'
-    }[url];
-
-    try{
-      return f
-        ?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html')
-        :send(404,'404','text/plain');
-
-    }catch(e){
-      return send(500,'تعذر تحميل الصفحة','text/plain');
-    }
-  }
-
-  if(req.method!=='POST'){
-    return send(405,JSON.stringify({error:'طريقة الطلب غير مدعومة'}));
-  }
-
-  const chunks=[];
-  let size=0;
-  let tooLarge=false;
-
-  req.on('data',c=>{
-    size+=c.length;
-
-    if(size>2e6){
-      tooLarge=true;
-      req.destroy();
-    }else{
-      chunks.push(c);
-    }
-  });
-
-  req.on('end',()=>{
-    if(tooLarge)return;
-
-    try{
-      const b=JSON.parse(
-        Buffer.concat(chunks).toString()||'{}'
-      );
-
-      const out=url==='/api/admin'
-        ?admin(b,decodeURIComponent(req.headers['x-key']||''))
-        :api(url,b);
-
-      send(200,JSON.stringify(out));
-
-    }catch(e){
-      send(
-        e.s||400,
-        JSON.stringify({
-          error:e.s?e.message:'طلب غير صالح: '+e.message
-        })
-      );
-    }
-  });
-
-}).listen(PORT,()=>{
-  console.log('فِطنة تعمل على المنفذ '+PORT);
-});
+          keyMap.has(k)?[[pl,keyMap.get(k)]
