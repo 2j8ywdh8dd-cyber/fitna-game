@@ -52,6 +52,24 @@ input{width:100%;background:#fff;color:#222;margin:6px 0}
  text-align:right;padding:16px;font-size:18px
 }
 
+/* أزرار الاستعداد والبدء */
+.lobby-actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin:14px 0
+}
+.lobby-actions button{
+ width:100%;
+ min-height:52px;
+ padding:10px 6px;
+ font-size:16px
+}
+.lobby-status{
+ text-align:center;
+ margin:10px 0 0
+}
+
 /* الباقات */
 .bundle-list{
  display:grid;
@@ -111,6 +129,8 @@ hr{border:0;border-top:1px solid #668b83;margin:20px 0}
  .bundle-list{gap:9px}
  .bundle{padding:8px}
  .bundle-photo{border-radius:11px}
+ .lobby-actions{gap:7px}
+ .lobby-actions button{font-size:14px}
 }
 </style>
 </head>
@@ -299,6 +319,8 @@ function render(){
   </div>
  </div>
 
+ ${screens[s.phase]?screens[s.phase](s):''}
+
  <div class="card">
   <h2>اللاعبون</h2>
   ${s.players.map((p,i)=>`
@@ -318,9 +340,7 @@ function render(){
      `<button onclick="kick(${i})">طرد</button>`:''}
    </span>
   </div>`).join('')}
- </div>
-
- ${screens[s.phase]?screens[s.phase](s):''}`;
+ </div>`;
 
  document.querySelectorAll('.bundle-list').forEach((e,i)=>{
   e.scrollLeft=scroll[i]||0;
@@ -338,9 +358,29 @@ function render(){
  lastQuestion=q;
 }
 
+/* شاشة الانتظار: الزران بجانب بعض وفوق اللاعبين */
 function lobby(s){
  return `
  <div class="card">
+  <h2>الاستعداد وبدء اللعبة</h2>
+
+  <div class="lobby-actions">
+   <button onclick="act('/api/ready')">
+    ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز'}
+   </button>
+
+   ${s.isHost?`
+    <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>
+     ابدأ اللعبة
+    </button>`:''}
+  </div>
+
+  <p class="small lobby-status">
+   ${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}
+  </p>
+
+  <hr>
+
   <h2>اختيار الشخصية</h2>
   <div class="row">
    ${(s.characters||[]).map(ch=>`
@@ -350,21 +390,6 @@ function lobby(s){
    </button>`).join('')}
   </div>
   <p class="small">اختر شخصيتك قبل بدء اللعبة.</p>
- </div>
-
- <div class="card">
-  <h2>الاستعداد</h2>
-  <p>${s.allReady?'الجميع مستعد!':'بانتظار استعداد جميع اللاعبين'}</p>
-  <button onclick="act('/api/ready')">
-   ${s.players[s.me].ready?'إلغاء الاستعداد':'أنا جاهز'}
-  </button>
-  ${s.isHost?`
-   <div style="margin-top:14px">
-    <button onclick="act('/api/start')" ${!s.allReady?'disabled':''}>
-     ابدأ اللعبة
-    </button>
-   </div>`:''}
-  <p class="small">لا يستطيع المضيف البدء حتى يصبح الجميع جاهزين.</p>
  </div>`;
 }
 
