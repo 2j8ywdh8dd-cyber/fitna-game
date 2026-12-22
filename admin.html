@@ -21,6 +21,7 @@ button.danger{background:#ffd5d0;color:#8c2018}
 .hidden{display:none}
 #msg{min-height:30px;text-align:center;color:#ffcf69}
 small{color:#567}
+.preview{width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -61,6 +62,13 @@ small{color:#567}
 
 <section id="questions" class="hidden">
 <h2 id="bundleTitle"></h2>
+<div class="card">
+<b>صورة الباقة</b>
+<input id="imageUrl" type="url" placeholder="ضع رابط صورة مباشر يبدأ بـ https://">
+<img id="imagePreview" class="preview hidden" alt="معاينة صورة الباقة">
+<button onclick="saveImage()">حفظ الصورة</button>
+<button class="alt" onclick="clearImage()">حذف الصورة</button>
+</div>
 <div id="questionList"></div>
 <button onclick="addQuestion()">+ إضافة سؤال</button>
 <button class="alt" onclick="closeBundle()">رجوع للباقات</button>
@@ -82,12 +90,15 @@ const presets=[
 ];
 
 function message(t){$("#msg").textContent=t}
-function esc(v){return String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 
 async function request(data){
  const r=await fetch("/api/admin",{
   method:"POST",
-  headers:{"Content-Type":"application/json","x-key":encodeURIComponent($("#password").value)},
+  headers:{
+   "Content-Type":"application/json",
+   "x-key":encodeURIComponent($("#password").value)
+  },
   body:JSON.stringify(data)
  });
  const result=await r.json();
@@ -119,24 +130,29 @@ async function save(){
 
 async function setupCategories(){
  if(!confirm("سيتم إنشاء الفئات السبع والباقات العشر داخل كل فئة. لن تُحذف القوائم الحالية. متابعة؟"))return;
+
  for(const [name,bundles] of presets){
   let category=C.find(c=>c.name===name);
+
   if(!category){
    category={id:crypto.randomUUID(),name,bundles:[]};
    C.push(category);
   }
+
   for(const bundleName of bundles){
    if(!category.bundles.some(b=>b.name===bundleName)){
     category.bundles.push({
      id:crypto.randomUUID(),
      name:bundleName,
+     image:"",
      questions:[]
     });
    }
   }
  }
+
  await save();
- message("تم تجهيز 7 فئات و70 باقة. الباقات تحتاج إضافة الأسئلة.");
+ message("تم تجهيز 7 فئات و70 باقة. أضف الأسئلة والصور.");
 }
 
 function drawLists(){
@@ -147,7 +163,8 @@ function drawLists(){
 }
 
 function openCategory(i){
- categoryIndex=i;bundleIndex=-1;
+ categoryIndex=i;
+ bundleIndex=-1;
  $("#editor").classList.remove("hidden");
  $("#questions").classList.add("hidden");
  drawBundles();
@@ -156,21 +173,26 @@ function openCategory(i){
 function drawBundles(){
  const c=C[categoryIndex];
  if(!c)return;
+
  $("#categoryTitle").textContent=c.name;
+
  $("#bundles").innerHTML=(c.bundles||[]).map((b,i)=>`
  <div class="card">
  <b>${esc(b.name)}</b>
  <p>عدد الأسئلة: ${(b.questions||[]).length}</p>
+ <p>${b.image?'الصورة مضافة':'لا توجد صورة'}</p>
  <div class="row">
  <button onclick="openBundle(${i})">فتح الباقة</button>
  <button class="alt" onclick="renameBundle(${i})">تعديل الاسم</button>
  <button class="danger" onclick="deleteBundle(${i})">حذف</button>
- </div></div>`).join("");
+ </div>
+ </div>`).join("");
 }
 
 async function addCategory(){
  const name=prompt("اسم القائمة الجديدة");
  if(!name||!name.trim())return;
+
  C.push({id:crypto.randomUUID(),name:name.trim(),bundles:[]});
  await save();
 }
@@ -178,39 +200,56 @@ async function addCategory(){
 async function renameCategory(){
  const c=C[categoryIndex];
  const name=prompt("الاسم الجديد",c.name);
+
  if(!name||!name.trim())return;
- c.name=name.trim();await save();
+
+ c.name=name.trim();
+ await save();
 }
 
 async function deleteCategory(){
  if(!confirm("حذف القائمة وكل محتوياتها؟"))return;
+
  C.splice(categoryIndex,1);
- categoryIndex=-1;bundleIndex=-1;
+ categoryIndex=-1;
+ bundleIndex=-1;
+
  $("#editor").classList.add("hidden");
  $("#questions").classList.add("hidden");
+
  await save();
 }
 
 async function addBundle(){
  const name=prompt("اسم الباقة");
  if(!name||!name.trim())return;
+
  C[categoryIndex].bundles.push({
-  id:crypto.randomUUID(),name:name.trim(),questions:[]
+  id:crypto.randomUUID(),
+  name:name.trim(),
+  image:"",
+  questions:[]
  });
+
  await save();
 }
 
 async function renameBundle(i){
  const b=C[categoryIndex].bundles[i];
  const name=prompt("الاسم الجديد",b.name);
+
  if(!name||!name.trim())return;
- b.name=name.trim();await save();
+
+ b.name=name.trim();
+ await save();
 }
 
 async function deleteBundle(i){
  if(!confirm("حذف الباقة وأسئلتها؟"))return;
+
  C[categoryIndex].bundles.splice(i,1);
  bundleIndex=-1;
+
  $("#questions").classList.add("hidden");
  await save();
 }
@@ -228,9 +267,19 @@ function closeBundle(){
 }
 
 function drawQuestions(){
- const b=C[categoryIndex].bundles[bundleIndex];
+ const b=C[categoryIndex]?.bundles[bundleIndex];
  if(!b)return;
+
  $("#bundleTitle").textContent=b.name+" - "+b.questions.length+" سؤال";
+ $("#imageUrl").value=b.image||"";
+
+ if(b.image){
+  $("#imagePreview").src=b.image;
+  $("#imagePreview").classList.remove("hidden");
+ }else{
+  $("#imagePreview").classList.add("hidden");
+ }
+
  $("#questionList").innerHTML=b.questions.map((q,i)=>`
  <div class="card">
  <b>${i+1}. ${esc(q.q)}</b>
@@ -238,29 +287,72 @@ function drawQuestions(){
  <div class="row">
  <button onclick="editQuestion(${i})">تعديل</button>
  <button class="danger" onclick="deleteQuestion(${i})">حذف</button>
- </div></div>`).join("");
+ </div>
+ </div>`).join("");
+}
+
+async function saveImage(){
+ const b=C[categoryIndex]?.bundles[bundleIndex];
+ if(!b)return;
+
+ const url=$("#imageUrl").value.trim();
+
+ if(url && !/^https:\/\/.+/i.test(url)){
+  message("رابط الصورة لازم يبدأ بـ https://");
+  return;
+ }
+
+ b.image=url;
+ await save();
+ drawQuestions();
+ message("تم حفظ صورة الباقة");
+}
+
+async function clearImage(){
+ if(!confirm("حذف صورة هذه الباقة؟"))return;
+
+ const b=C[categoryIndex]?.bundles[bundleIndex];
+ if(!b)return;
+
+ b.image="";
+ $("#imageUrl").value="";
+ await save();
+ drawQuestions();
 }
 
 async function addQuestion(){
  const q=prompt("اكتب السؤال");
  if(!q||!q.trim())return;
+
  const a=prompt("اكتب الإجابة الصحيحة");
  if(!a||!a.trim())return;
- C[categoryIndex].bundles[bundleIndex].questions.push({q:q.trim(),a:a.trim()});
+
+ C[categoryIndex].bundles[bundleIndex].questions.push({
+  q:q.trim(),
+  a:a.trim()
+ });
+
  await save();
 }
 
 async function editQuestion(i){
  const item=C[categoryIndex].bundles[bundleIndex].questions[i];
+
  const q=prompt("تعديل السؤال",item.q);
  if(!q||!q.trim())return;
+
  const a=prompt("تعديل الإجابة",item.a);
  if(!a||!a.trim())return;
- item.q=q.trim();item.a=a.trim();await save();
+
+ item.q=q.trim();
+ item.a=a.trim();
+
+ await save();
 }
 
 async function deleteQuestion(i){
  if(!confirm("حذف السؤال؟"))return;
+
  C[categoryIndex].bundles[bundleIndex].questions.splice(i,1);
  await save();
 }
@@ -269,30 +361,48 @@ function exportData(){
  const blob=new Blob([JSON.stringify(C,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download="fitna-backup.json";a.click();
+
+ a.href=url;
+ a.download="fitna-backup.json";
+ a.click();
+
  URL.revokeObjectURL(url);
 }
 
 async function importData(file){
  if(!file)return;
+
  try{
   const data=JSON.parse(await file.text());
+
   if(!Array.isArray(data))throw new Error();
+
   for(const c of data){
    if(!c||typeof c.name!=="string"||!Array.isArray(c.bundles))throw new Error();
+
    for(const b of c.bundles){
     if(typeof b.name!=="string"||!Array.isArray(b.questions))throw new Error();
+
     for(const q of b.questions){
      if(typeof q.q!=="string"||typeof q.a!=="string")throw new Error();
     }
    }
   }
+
   if(!confirm("استبدال جميع القوائم الحالية بالملف؟"))return;
-  C=data;categoryIndex=-1;bundleIndex=-1;
+
+  C=data;
+  categoryIndex=-1;
+  bundleIndex=-1;
+
   await save();
+
   $("#editor").classList.add("hidden");
   $("#questions").classList.add("hidden");
- }catch(e){message("الملف غير صالح أو تعذرت استعادته")}
+
+ }catch(e){
+  message("الملف غير صالح أو تعذرت استعادته");
+ }
 }
 </script>
 </body>
