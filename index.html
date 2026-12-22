@@ -1,31 +1,346 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>فِطنة</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#123c43;color:#fff6e5;font:500 18px 'Baloo Bhaijaan 2',system-ui;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
-main{max-width:460px;margin:auto}h1{font-size:64px;margin:0;color:#ffb627;text-align:center}h2{line-height:1.5;margin:12px 0}
-input,button{width:100%;font:inherit;border-radius:14px;padding:12px;margin:6px 0;border:0;min-height:52px}input{background:#fff;color:#123c43}
-button{background:#ffb627;color:#123c43;font-weight:800;box-shadow:0 4px #b97a00}button:disabled{opacity:.45}.alt{background:#fff6e5}.sel{outline:4px solid #ff6b5e}
-.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff30;padding:8px 0}.ok{color:#7ef0b0}#err{color:#ffb4ac;min-height:1.6em}</style></head><body><main><div id="app"></div><p id="err" role="alert"></p></main>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فِطنة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a17;color:#f5f2e9;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:720px;margin:auto}
+h1{text-align:center;color:#e6c66b;font-size:38px;margin:15px}
+.sub{text-align:center;color:#b8c4bc;margin-bottom:25px}
+.panel{background:#1c2b25;border:1px solid #354b3e;border-radius:17px;padding:18px;margin:14px 0}
+input,button{font:inherit;border-radius:10px;padding:13px;border:0;width:100%;margin:5px 0}
+input{background:#f5f2e9;color:#17221d}
+button{background:#d9b85c;color:#18231c;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#34483c;color:white}
+.danger{background:#a94343;color:white}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.player{background:#263a30;padding:12px;border-radius:10px}
+.small{font-size:13px;color:#bdc9c0}
+.notice{color:#e7cb78;text-align:center;margin:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bundle{background:#263a30;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer}
+.bundle.selected{border-color:#e6c66b}
+.bundle img{width:100%;height:105px;object-fit:cover;display:block}
+.bundle .info{padding:10px}
+.bundle button{margin:5px 0 0;padding:9px}
+.question{font-size:23px;line-height:1.7;text-align:center;margin:25px 0}
+.option{text-align:right;background:#34483c;color:white}
+.option.selected{background:#d9b85c;color:#17221d}
+.score{color:#e6c66b;font-weight:bold}
+@media(max-width:420px){body{padding:10px}.grid{gap:7px}.bundle img{height:85px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>فِطنة</h1>
+<div class="sub">اللعبة اللي تختبر سرعة البديهة</div>
+
+<section id="home" class="panel">
+<h2>ابدأ اللعب</h2>
+<input id="name" maxlength="16" placeholder="اسم اللاعب">
+<button onclick="createRoom()">إنشاء غرفة</button>
+<div class="small" style="text-align:center">أو انضم إلى غرفة</div>
+<input id="roomCode" maxlength="5" placeholder="رمز الغرفة">
+<button class="secondary" onclick="joinRoom()">دخول الغرفة</button>
+<div id="homeMsg" class="notice"></div>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel">
+<div class="row">
+<div>الغرفة: <b id="code"></b></div>
+<div style="text-align:left">الجولة: <b id="round"></b></div>
+</div>
+<div id="players" class="players"></div>
+<div id="timer" class="notice"></div>
+</div>
+
+<div id="lobby" class="panel hidden">
+<h2>بانتظار اللاعبين</h2>
+<p>أرسل رمز الغرفة لأصحابك حتى ينضموا.</p>
+<button onclick="copyRoom()">نسخ رمز الغرفة</button>
+<button id="startBtn" onclick="startGame()">ابدأ اختيار الباقات</button>
+<div id="lobbyMsg" class="notice"></div>
+</div>
+
+<div id="setup" class="panel hidden">
+<h2>اختيار الباقات</h2>
+<p>اختَر 7 باقات بالضبط، والأسئلة راح تكون منها فقط.</p>
+<div class="notice">المختار: <b id="selectedCount">0</b> / 7</div>
+<div id="categories"></div>
+<button id="confirmBtn" onclick="confirmPackages()">تأكيد اختياراتي</button>
+<div id="setupMsg" class="notice"></div>
+</div>
+
+<div id="pick" class="panel hidden">
+<h2>اختيار السؤال</h2>
+<div id="pickMsg" class="notice"></div>
+<button id="pickBtn" onclick="pickQuestion()">اسحب سؤال</button>
+</div>
+
+<div id="write" class="panel hidden">
+<h2>اكتب إجابة مضللة</h2>
+<div class="question" id="writeQuestion"></div>
+<input id="lieInput" maxlength="60" placeholder="اكتب إجابة لا تكشف الحقيقة">
+<button onclick="sendLie()">إرسال الإجابة</button>
+<div id="writeMsg" class="notice"></div>
+</div>
+
+<div id="vote" class="panel hidden">
+<h2>اختر الإجابة الصحيحة</h2>
+<div class="question" id="voteQuestion"></div>
+<div id="options"></div>
+<div id="voteMsg" class="notice"></div>
+</div>
+
+<div id="reveal" class="panel hidden">
+<h2>النتيجة</h2>
+<div class="question" id="revealQuestion"></div>
+<div id="results"></div>
+</div>
+
+<div id="over" class="panel hidden">
+<h2>انتهت اللعبة!</h2>
+<div id="finalScores"></div>
+<button onclick="location.reload()">العودة للرئيسية</button>
+</div>
+</section>
+</div>
+
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let S=null,me=null,key='';try{me=JSON.parse(sessionStorage.klk)}catch{}
-async function post(u,d){const r=await fetch('/api/'+u,{method:'POST',body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{s:r.status});return j}
-async function act(u,d){$('#err').textContent='';try{const j=await post(u,{...me,...d});if(j.token){me=j;try{sessionStorage.klk=JSON.stringify(j)}catch{}poll()}else show(j)}catch(e){$('#err').textContent=e.message}}
-function leave(){try{sessionStorage.removeItem('klk')}catch{}me=S=null;key='';home()}
-function home(){const c=new URLSearchParams(location.search).get('r')||'';$('#app').innerHTML=`<h1>فِطنة</h1><h2>اخدع أصحابك، واكشف الإجابة الصحيحة</h2><input id="n" maxlength="16" placeholder="اسمك"><button onclick="act('create',{name:$('#n').value})">إنشاء غرفة خاصة</button><input id="c" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" value="${esc(c)}"><button class="alt" onclick="act('join',{name:$('#n').value,code:$('#c').value})">دخول الغرفة</button>`}
-const board=s=>[...s.players.map((p,i)=>({...p,i}))].sort((a,b)=>b.score-a.score).map((p,n)=>`<div class="row"><span>${n+1}. ${esc(p.name)}${p.i===s.me?' (أنت)':''}</span><b>${p.score}${s.gain?.[p.i]?` <span class="ok">+${s.gain[p.i]}</span>`:''}</b></div>`).join('');
-function share(){const u=location.origin+'/?r='+S.code;navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard?.writeText(u)}
-function show(s){if(!me)return;S=s;const{time,done,...rest}=s,k=JSON.stringify(rest);
- if(k!==key){key=k;const n=i=>esc(s.players[i].name);let h='';
-  if(s.phase==='lobby')h=`<h2>رمز الغرفة</h2><h1>${s.code}</h1><button class="alt" onclick="share()">مشاركة رابط الدعوة</button>${board(s)}<p>${s.players.length} من 6 (الحد الأدنى 1 )</p>`+(s.me?'<p>بانتظار المضيف</p>':`<button onclick="act('start')" ${s.players.length<1?'disabled':''}>ابدأ اللعبة</button>`);
-  else if(s.phase==='over')h=`<h2>انتهت اللعبة</h2>${board(s)}${s.me?'':`<button onclick="act('start')">العب مرة أخرى</button>`}<button class="alt" onclick="leave()">خروج</button>`;
-  else{h=`<p>الجولة ${s.round} من ${s.rounds}${s.cat&&s.phase!=='pick'?'، '+esc(s.cat):''}</p>`+(s.question?`<h2>${esc(s.question)}</h2>`:'');
-   if(s.phase==='pick')h+=s.chooser===s.me?'<h2>اختر الفئة</h2>'+s.cats.map(c=>`<button onclick="act('pick',{id:'${esc(c.id)}'})">${esc(c.name)} (${c.left})</button>`).join(''):`<h2>${n(s.chooser)} يختار الفئة</h2>`;
-   if(s.phase==='write')h+=s.mine!==null?`<p>إجابتك: ${esc(s.mine)}</p>`:`<input id="l" maxlength="60" placeholder="اكتب إجابة خاطئة مقنعة"><button onclick="act('lie',{text:$('#l').value})">أرسل</button>`;
-   if(s.phase==='vote')h+='<p>أي إجابة هي الصحيحة؟</p>'+s.options.map(o=>`<button class="alt ${s.mine===o.k?'sel':''}" ${o.own||s.mine!==null?'disabled':''} onclick="act('vote',{k:${o.k}})">${esc(o.text)}</button>`).join('');
-   if(s.phase==='reveal')h+=s.options.map(o=>`<div class="row"><span class="${o.truth?'ok':''}">${o.truth?'✓ ':''}${esc(o.text)}<br><small>${o.truth?'الإجابة الصحيحة':'كتبها '+o.by.map(n).join('، ')}${o.voters.length?' | اختارها '+o.voters.map(n).join('، '):''}</small></span></div>`).join('')+'<h2>الترتيب</h2>'+board(s);
+let token = sessionStorage.getItem('fitnaToken') || '';
+let code = sessionStorage.getItem('fitnaCode') || '';
+let state = null;
+let busy = false;
+let lastPhase = '';
+
+const $ = id => document.getElementById(id);
+
+async function request(url, data={}) {
+  const res = await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...data,code,token})
+  });
+  const out = await res.json();
+  if(!res.ok) throw new Error(out.error || 'حدث خطأ');
+  return out;
+}
+
+async function createRoom(){
+  try{
+    const out=await request('/api/create',{name:$('name').value});
+    enter(out);
+  }catch(e){$('homeMsg').textContent=e.message}
+}
+
+async function joinRoom(){
+  try{
+    const out=await request('/api/join',{
+      name:$('name').value,
+      code:$('roomCode').value
+    });
+    enter(out);
+  }catch(e){$('homeMsg').textContent=e.message}
+}
+
+function enter(out){
+  code=out.code;
+  token=out.token;
+  sessionStorage.setItem('fitnaToken',token);
+  sessionStorage.setItem('fitnaCode',code);
+  $('home').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  poll();
+}
+
+async function act(url,data={}){
+  if(busy)return;
+  busy=true;
+  try{
+    const out=await request(url,data);
+    render(out);
+  }catch(e){
+    alert(e.message);
+  }finally{
+    busy=false;
   }
-  $('#app').innerHTML=h+'<p id="st"></p>';$('#err').textContent=''}
- if(s.time&&$('#st'))$('#st').textContent=`الوقت ${time} ث`+(done!==undefined?`، أجاب ${done} من ${s.players.length}`:'')}
-let timer;async function poll(){clearTimeout(timer);if(!me)return;try{show(await post('state',me))}catch(e){if(e.s===403||e.s===404){leave();$('#err').textContent=e.message;return}$('#err').textContent='انقطع الاتصال، نعيد المحاولة'}timer=setTimeout(poll,1200)}
-me?poll():home();
-</script></body></html>
+}
+
+async function startGame(){await act('/api/start')}
+async function pickQuestion(){await act('/api/pick')}
+async function confirmPackages(){await act('/api/confirmPackages')}
+
+async function sendLie(){
+  await act('/api/lie',{text:$('lieInput').value});
+  $('lieInput').value='';
+}
+
+async function sendVote(k){
+  await act('/api/vote',{k});
+}
+
+async function copyRoom(){
+  try{
+    await navigator.clipboard.writeText(code);
+    $('lobbyMsg').textContent='تم نسخ رمز الغرفة';
+  }catch(e){
+    $('lobbyMsg').textContent='رمز الغرفة: '+code;
+  }
+}
+
+function show(id){
+  ['lobby','setup','pick','write','vote','reveal','over'].forEach(x=>{
+    $(x).classList.toggle('hidden',x!==id);
+  });
+}
+
+function renderPlayers(s){
+  $('players').innerHTML=s.players.map((p,i)=>`
+    <div class="player">
+      <b>${escapeHTML(p.name)}</b>
+      <div class="score">${p.score} نقطة</div>
+      <div class="small">${i===0?'المضيف':''}</div>
+    </div>
+  `).join('');
+}
+
+function renderSetup(s){
+  const selected=s.selectedBundles||[];
+  $('selectedCount').textContent=selected.length;
+  $('setupMsg').textContent=s.confirmed
+    ?'اختياراتك مؤكدة. انتظر بقية اللاعبين.'
+    :'اختر 7 باقات ثم اضغط تأكيد.';
+
+  $('confirmBtn').textContent=s.confirmed?'إلغاء التأكيد':'تأكيد اختياراتي';
+  $('confirmBtn').disabled=!s.confirmed && selected.length!==7;
+
+  $('categories').innerHTML=s.cats.map(c=>`
+    <div class="panel">
+      <h3>${escapeHTML(c.name)}</h3>
+      <div class="grid">
+        ${c.bundles.map(b=>{
+          const yes=selected.includes(b.id);
+          return `<div class="bundle ${yes?'selected':''}">
+            ${b.image?`<img src="${escapeHTML(b.image)}" alt="">`:''}
+            <div class="info">
+              <b>${escapeHTML(b.name)}</b>
+              <div class="small">${b.questions} سؤال</div>
+              <button ${s.confirmed||(!yes&&selected.length>=7)||b.questions===0?'disabled':''}
+                onclick="toggleBundle('${b.id}')">
+                ${yes?'إزالة':'اختيار'}
+              </button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function toggleBundle(id){
+  await act('/api/selectPackage',{bundleId:id});
+}
+
+function render(s){
+  state=s;
+  $('code').textContent=s.code;
+  $('round').textContent=s.round+'/'+s.rounds;
+  $('timer').textContent=s.time?'الوقت المتبقي: '+s.time+' ثانية':'';
+  renderPlayers(s);
+
+  if(s.phase==='lobby'){
+    show('lobby');
+    $('startBtn').disabled=s.me!==0;
+    $('lobbyMsg').textContent='عدد اللاعبين: '+s.players.length;
+  }
+
+  if(s.phase==='setup'){
+    show('setup');
+    renderSetup(s);
+  }
+
+  if(s.phase==='pick'){
+    show('pick');
+    $('pickMsg').textContent=s.me===s.chooser
+      ?'دورك! اسحب سؤالاً من باقاتك المختارة.'
+      :'بانتظار اللاعب الذي عليه الدور.';
+    $('pickBtn').disabled=s.me!==s.chooser;
+  }
+
+  if(s.phase==='write'){
+    show('write');
+    $('writeQuestion').textContent=s.question;
+    $('writeMsg').textContent=s.mine!==null
+      ?'تم إرسال إجابتك، بانتظار البقية.'
+      :'اكتب إجابة مضللة.';
+    $('lieInput').disabled=s.mine!==null;
+  }
+
+  if(s.phase==='vote'){
+    show('vote');
+    $('voteQuestion').textContent=s.question;
+    $('voteMsg').textContent=s.mine!==null
+      ?'تم التصويت، بانتظار البقية.'
+      :'اختر الإجابة الصحيحة.';
+    $('options').innerHTML=s.options.map(o=>`
+      <button class="option ${s.mine===o.k?'selected':''}"
+        ${s.mine!==null||o.own?'disabled':''}
+        onclick="sendVote(${o.k})">${escapeHTML(o.text)} ${o.own?'(إجابتك)':''}</button>
+    `).join('');
+  }
+
+  if(s.phase==='reveal'){
+    show('reveal');
+    $('revealQuestion').textContent=s.question;
+    $('results').innerHTML=s.options.map(o=>`
+      <div class="panel">
+        <b>${escapeHTML(o.text)}</b>
+        <div class="small">${o.truth?'الإجابة الصحيحة':''}</div>
+        <div class="small">المصوتون: ${o.voters.map(i=>escapeHTML(s.players[i]?.name||'')).join('، ')}</div>
+      </div>
+    `).join('');
+  }
+
+  if(s.phase==='over'){
+    show('over');
+    $('finalScores').innerHTML=[...s.players]
+      .sort((a,b)=>b.score-a.score)
+      .map((p,i)=>`<div class="panel">${i+1}. ${escapeHTML(p.name)} — <b>${p.score}</b> نقطة</div>`)
+      .join('');
+  }
+}
+
+function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+async function poll(){
+  if(!token||!code)return;
+  try{
+    const s=await request('/api/state');
+    render(s);
+  }catch(e){
+    $('timer').textContent=e.message;
+  }
+  setTimeout(poll,1200);
+}
+
+if(token&&code){
+  $('home').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  poll();
+}
+</script>
+</body>
+</html>
