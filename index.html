@@ -22,9 +22,10 @@ small{display:block;color:var(--dim);font-weight:400}.ok small{color:#fff}
 .row b{font-size:1.2rem;color:var(--gold)}.row button{padding:4px 10px}
 .bar{display:flex;justify-content:space-between;color:var(--dim)}#time{color:var(--gold);font-weight:600}
 img{width:100%;height:60px;object-fit:cover;border-radius:8px}
+#net{background:var(--no);text-align:center;padding:8px;position:sticky;top:0}
 #msg{position:fixed;bottom:12px;inset-inline:16px;background:var(--no);border-radius:12px;padding:10px;display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><main id="app"></main><div id="msg" role="alert"></div>
+</style></head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
 let S=null,V=null,key='',screen='',draft='',busy=false,shown={};
 try{S=JSON.parse(localStorage.getItem('fitna'))}catch(e){}
@@ -32,16 +33,21 @@ const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const btn=(a,label,v='',cls='go',off=false)=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}" ${off?'disabled':''}>${label}</button>`;
 function say(t){const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',3000)}
-function leave(){S=V=null;key='';shown={};try{localStorage.removeItem('fitna')}catch(e){}render()}
+function reset(){S=V=null;key='';shown={};try{localStorage.removeItem('fitna')}catch(e){}render()}
 async function call(path,extra={}){
+  const sess=S;
   try{
-    const res=await fetch('/api/'+path,{method:'POST',body:JSON.stringify({...S,...extra})});
+    const res=await fetch('/api/'+path,{method:'POST',body:JSON.stringify({...S,...extra}),signal:AbortSignal.timeout(8000)});
     const d=await res.json();
-    if(d.error){if(S&&(res.status===403||res.status===404))leave();say(d.error);return}
+    net(true);
+    if(S!==sess)return;
+    if(d.error){if(S&&(res.status===403||res.status===404))reset();say(d.error);return}
+    if(d.left)return;
     if(d.token){S={code:d.code,token:d.token};try{localStorage.setItem('fitna',JSON.stringify(S))}catch(e){}return call('state')}
     V=d;render();
-  }catch(e){say('انقطع الاتصال، نحاول من جديد')}
+  }catch(e){net(false)}
 }
+function net(ok){document.getElementById('net').hidden=ok}
 const rows=(extra=()=>'')=>V.players.map((p,j)=>`<div class="row"><span>${p.character} ${esc(p.name)}</span><span>${extra(p,j)}</span></div>`).join('');
 const scores=()=>'<h2>النقاط</h2>'+[...V.players].sort((a,b)=>b.score-a.score).map(p=>`<div class="row"><span>${p.character} ${esc(p.name)}</span><b data-n="${esc(p.name)}" data-to="${p.score}">${shown[p.name]??p.score}</b></div>`).join('');
 const status=()=>rows(p=>p.answered?'✅ جاوب':'⏳ لم يجب بعد');
@@ -51,10 +57,10 @@ lobby:()=>`<h2>رمز الغرفة</h2><h1>${V.code}</h1>${rows((p,j)=>(p.ready?
 setup:()=>`<h2>اختر ${V.maxBundles} باقات (${V.selectedBundles.length})</h2>${V.cats.map(c=>`<h2>${esc(c.name)}</h2><div class="grid">${c.bundles.map(b=>btn('selectPackage',(b.image?`<img src="${esc(b.image)}" alt="">`:'')+esc(b.name),b.id,V.selectedBundles.includes(b.id)?'sel':'',V.confirmed||!b.questions)).join('')}</div>`).join('')}${btn('confirmPackages',V.confirmed?'إلغاء التأكيد':'تأكيد الاختيار','','go',V.selectedBundles.length!==V.maxBundles)}${rows(p=>p.confirmed?'✅ أكد':p.selected+' باقات')}`,
 begin:()=>`<h1>جاهزين؟</h1>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`,
 pick:()=>`<h2>دور ${esc(V.players[V.chooser]?.name)}</h2>${V.me===V.chooser?btn('pick','اسحب سؤال'):'<p>يسحب السؤال الآن</p>'}${scores()}`,
-write:()=>`<small>${esc(V.cat)}، ${esc(V.bundleName)}</small><h2>${esc(V.question)}</h2><p>اكتب إجابة تخدع فيها أصحابك</p><input id="lie" maxlength="60" value="${esc(draft)}" placeholder="إجابتك المضللة">${btn('lie',V.mine===null?'أرسل':'عدّل إجابتك')}${status()}`,
+write:()=>`<small>${esc(V.cat)}، ${esc(V.bundleName)}</small><h2>${esc(V.question)}</h2>${V.mine===null?`<p>اكتب إجابة تخدع فيها أصحابك</p><input id="lie" maxlength="60" value="${esc(draft)}" placeholder="إجابتك المضللة">${btn('lie','أرسل')}`:`<p>وصلت إجابتك: ${esc(V.mine)}</p>`}${status()}`,
 vote:()=>`<h2>${esc(V.question)}</h2><div class="grid">${V.options.map(o=>btn('vote',esc(o.text)+(o.own?'<small>إجابتك</small>':''),o.k,'ans'+(V.mine===o.k?' sel':''),o.own||V.mine!==null)).join('')}</div>${status()}`,
 reveal:()=>{const n=j=>esc(V.players[j]?.name);return `<h2>${esc(V.question)}</h2><div class="grid">${V.options.map(o=>`<div class="ans ${o.truth?'ok':''}">${esc(o.text)}<small>${o.truth?'':'كتبها '+o.by.map(n).join('، ')}</small><small>${o.voters.length?'اختارها '+o.voters.map(n).join('، '):''}</small></div>`).join('')}</div>${rows((p,j)=>(p.answered?'جاوب':'لم يجب')+' <b dir="ltr">'+((V.gain[j]||0)>0?'+':'')+(V.gain[j]||0)+'</b>')}${scores()}${V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p>بانتظار المضيف</p>'}`},
-over:()=>`<h1>انتهت اللعبة</h1>${scores()}${btn('leave','لعبة جديدة')}`
+over:()=>`<h1>انتهت اللعبة</h1>${scores()}${btn('leave','لعبة جديدة','new')}`
 };
 function render(){
   const name=V?V.phase:'home',k=V?JSON.stringify({...V,time:0}):'home';
@@ -62,8 +68,8 @@ function render(){
     key=k;
     const id=document.activeElement?.id,y=scrollY;
     if(name!==screen){draft=V?.mine&&name==='write'?V.mine:'';}
-    app.innerHTML=(V&&!['lobby','setup','over'].includes(name)?`<div class="bar"><span>الجولة ${V.round} من ${V.rounds}</span><span id="time"></span></div>`:'')+`<div>${views[name]()}</div>`;
-    if(name!==screen){app.lastChild.className='in';screen=name;scrollTo(0,0)}else{scrollTo(0,y);if(id)document.getElementById(id)?.focus()}
+    app.innerHTML=(V&&!['lobby','setup','over'].includes(name)?`<div class="bar"><span>الجولة ${V.round} من ${V.rounds}</span><span id="time"></span></div>`:'')+`<div>${views[name]()}</div>`+(V&&name!=='over'?btn('leave','خروج من الغرفة','',''):'');
+    if(name!==screen){app.querySelector(':scope>div:not(.bar)').className='in';screen=name;scrollTo(0,0)}else{scrollTo(0,y);if(id)document.getElementById(id)?.focus()}
   }
   const t=document.getElementById('time');if(t)t.textContent=V.time?'⏱ '+V.time:'';
 }
@@ -75,11 +81,14 @@ app.addEventListener('input',e=>{if(e.target.id==='lie')draft=e.target.value});
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||busy)return;
   const a=b.dataset.a,v=b.dataset.v,val=id=>document.getElementById(id).value;
-  if(a==='leave')return leave();
+  if(a==='leave'){
+    if(v!=='new'&&b.textContent!=='متأكد؟'){b.textContent='متأكد؟';return}
+    busy=true;await call('leave');busy=false;return reset();
+  }
   if(a==='kick'&&b.textContent!=='متأكد؟'){b.textContent='متأكد؟';return}
-  busy=true;
+  busy=true;b.disabled=true;
   await call(a,{create:()=>({name:val('name')}),join:()=>({name:val('name'),code:val('code')}),kick:()=>({target:+v}),character:()=>({character:v}),selectPackage:()=>({bundleId:v}),lie:()=>({text:val('lie')}),vote:()=>({k:+v})}[a]?.());
-  busy=false;
+  b.disabled=false;busy=false;
 });
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
 render();
