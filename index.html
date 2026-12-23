@@ -273,7 +273,6 @@ body[data-p=reveal] .dock .go{background:#fff;color:var(--tone)}
 .tiles button{touch-action:manipulation;transition:background-color .18s,box-shadow .18s,scale .12s,opacity .18s}
 .tiles button.sel{box-shadow:0 0 0 4px var(--tone);opacity:1}
 .tiles button:disabled:not(.sel,.right,.wrong){opacity:.6}
-body[data-p=vote] .ppl{display:none}
 /* لائحة النقاط */
 body[data-p=reveal] .scores{background:#ffffff1c;padding:12px;border-radius:28px}
 body[data-p=reveal] .row{border-radius:20px;box-shadow:0 4px 12px #2a20401f;gap:10px}
@@ -309,8 +308,25 @@ body.typing[data-p=write] .stage.wr>:not(.sheet){display:none}
 #settings .opts button.sel{background:var(--tone);color:#fff}
 .q .qimg{display:block;max-width:100%;max-height:24vh;margin:8px auto 0;border-radius:14px;box-shadow:0 2px 10px #0003}
 body.typing .q .qimg{max-height:15vh}
+/* مربعات اللاعبين */
+.ansd .ppl,.wr .ansd .ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.ansd .ppl span,.wr .ansd .ppl span{position:relative;width:70px;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border-radius:16px;background:#fff;color:var(--ink);transition:opacity .3s,background-color .3s}
+.ansd .ppl span.done,.wr .ansd .ppl span.done{background:#d5f4df}
+.ansd .ppl span.off,.wr .ansd .ppl span.off{opacity:.45;filter:grayscale(1)}
+.ppl i{font-style:normal;font-size:1.7rem;line-height:1.2}
+.ppl em{font-style:normal;font-size:.75rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppl small{font-size:.6rem}
+.ppl b{position:absolute;top:2px;inset-inline-end:6px;font-size:.75rem;color:#2f7d57}
+body[data-p=vote] .dock .ansd{color:var(--ink)}
+body[data-p=vote] .dock .ppl span{box-shadow:0 2px 8px #0002}
+/* مين كتب ومين اختار */
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tiles .by,.tiles .vs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.tiles .by i,.tiles .vs i{font-style:normal;font-size:.75rem;border-radius:8px;padding:0 8px}
+.tiles .by i{background:#1f2b3a;color:#fff}
+.tiles .vs i{background:#fff;color:#1f2b3a}
 </style>
-</head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
+</head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
 let S=null,V=null,key='',screen='',draft='',busy=false,picked=null,showScores=false,revT,revKey='',voteOpts=[],nm='',mode='create',codeIn='',ready=false,open=null,max=0,ac,muted=false;
 // ترقيم الطلبات لتجاهل الردود المتأخرة
@@ -360,7 +376,7 @@ const cover=(cat,b,i,icon)=>{
   return `<span class="art" style="--a:${x};--b:${y}" aria-hidden="true"><i>${icon}</i></span>`;
 };
 const tips=['الكذبة القصيرة تنطلي أكثر','اكتبها كأنك متأكد','شو ممكن يصدّق صاحبك؟','خلّي كذبتك قريبة من الحقيقة'];
-const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','تكلّم بالفصحى لحد نهاية اللعبة الجاية','قول أسماء ٥ دول خلال ١٠ ثواني'];
+const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','احكي فصحى لحد نهاية اللعبة الجاية','عدّ ٥ دول بعشر ثواني'];
 const titles=['مبتدئ','محتال واعد','ثعلب','صياد الكذبات','داهية','عقل مدبّر','ملك الخداع','أستاذ الفطنة','أسطورة الفطنة'];
 const titleOf=n=>titles[n];
 const goals=[5,10,20,40,80,160,320,640];
@@ -368,7 +384,16 @@ const level=w=>goals.filter(g=>w>=g).length;
 // تحويل النقاط القديمة
 if(t.wins===undefined)t.wins=0;
 const watching=()=>V.tie&&!V.playing;
-const answered=all=>{const n=V.players.filter(p=>all===true||p.answered).length;return `<div class="ansd"><span>جاوب ${n} من ${V.players.length}</span><div class="prog"><i style="width:${n/V.players.length*100}%"></i></div><div class="ppl">${V.players.map((p,j)=>`<span id="st-${j}" class="${all===true||p.answered?'done':''}">${esc(p.character)} ${esc(p.name)} <b>${all===true||p.answered?'✓':'…'}</b></span>`).join('')}</div></div>`};
+// بنتذكر اللاعبين عشان اللي بيطلع يضل مربعه مطفي
+const roster=new Map();let rosterCode='';
+const answered=all=>{
+  if(rosterCode!==V.code){roster.clear();rosterCode=V.code}
+  V.players.forEach(p=>roster.set(p.name,p.character));
+  const list=V.players.map(p=>({...p,off:p.online===false}));
+  roster.forEach((character,name)=>{if(!list.some(p=>p.name===name))list.push({name,character,off:true})});
+  const on=list.filter(p=>!p.off),n=on.filter(p=>all===true||p.answered).length;
+  return `<div class="ansd"><span>جاوب ${n} من ${on.length}</span><div class="prog"><i style="width:${on.length?n/on.length*100:0}%"></i></div><div class="ppl">${list.map((p,j)=>{const done=!p.off&&(all===true||p.answered);return `<span id="st-${j}" class="${p.off?'off':done?'done':''}"><i>${esc(p.character)}</i><em>${esc(p.name)}</em>${p.off?'<small>غير متصل</small>':done?'<b>✓</b>':''}</span>`}).join('')}</div></div>`;
+};
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
 const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2>${V.img?`<img class="qimg" src="${esc(V.img)}" alt="صورة السؤال">`:''}</div>`;
 const team=ready=>`<div class="team">${V.players.map((p,j)=>`<div id="pl-${j}" class="mate ${ready&&p.ready?'done':''}"><span>${esc(p.character)}</span><b>${esc(p.name)}</b>${ready?`<small>${p.ready?'جاهز':'مش جاهز'}</small>`:''}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`).join('')}</div>`;
@@ -429,7 +454,7 @@ function drawSettings(tab){
     return;
   }
   if(tab==='history'){
-    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">مسح السجل</button>':'<p>ما في مباريات لسا، خلّصوا لعبة وبتظهر هون</p>');
+    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">امسح السجل</button>':'<p>ما في مباريات لسا، خلّصوا لعبة وبتظهر هون</p>');
     return;
   }
   panel.innerHTML=head('الإعدادات')+`<button data-s="sound">${muted?'🔇 الصوت: مطفي':'🔊 الصوت: شغّال'}</button>${V?.cfg?'<button data-s="room">🎛️ إعدادات الغرفة</button>':''}<button data-s="history">📜 سجل المباريات (${list.length})</button><button data-s="titles">🏅 تصفير الألقاب</button>`;
@@ -448,7 +473,7 @@ panel.addEventListener('click',async e=>{
     return drawSettings('room');
   }
   if(s==='sound'){muted=!muted;try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(x){}return drawSettings()}
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اكبس كمان مرة للتأكيد';return}
   if(s==='clear'){store('fitna-history',[]);return drawSettings('history')}
   if(s==='titles'){t.wins=0;store('fitna-titles',t);redraw();say('تم تصفير الألقاب');drawSettings()}
 });
@@ -459,14 +484,14 @@ home:()=>{
 },
 lobby:()=>{
   t.done={};t.last=0;t.counted=0;t.logged=0;shown.clear();store('fitna-titles',t);
-  return scr(`<div class="room"><small>رمز الغرفة</small><b>${esc(V.code)}</b>${btn('share','ادعُ أصحابك','','invite')}</div>${team(true)}`,`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',esc(c),c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(`<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p><div class="duo">`+btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):'')+'</div>')}`);
+  return scr(`<div class="room"><small>رمز الغرفة</small><b>${esc(V.code)}</b>${btn('share','ادعُ أصحابك','','invite')}</div>${team(true)}`,`<h2>اختار شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',esc(c),c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(`<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p><div class="duo">`+btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):'')+'</div>')}`);
 },
 setup:()=>{
   const c=V.cats.find(x=>String(x.id)===String(open))||V.cats[0],n=V.selectedBundles.length,pics=iconsFor(c?.name,c?.bundles||[]);
   const chips=V.cats.map(x=>{const m=x.bundles.filter(b=>V.selectedBundles.includes(b.id)).length;return btn('cat',`<i>${(icons[x.name]||['✨'])[0]}</i><span>${esc(x.name)}${m?' ('+m+')':''}</span>`,x.id,x===c?'sel':'')}).join('');
-  return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من ${V.maxBundles??3}</p><div class="slots">${Array.from({length:V.maxBundles??3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i,pics[i])+`<span>${esc(b.name)}</span>`,b.id,'pack'+(b.questions?'':' soon')+(V.selectedBundles.includes(b.id)?' sel':''),V.confirmed||!b.questions)).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'إلغاء التأكيد':'تأكيد الاختيار','','go',!n))}`);
+  return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من ${V.maxBundles??3}</p><div class="slots">${Array.from({length:V.maxBundles??3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i,pics[i])+`<span>${esc(b.name)}</span>`,b.id,'pack'+(b.questions?'':' soon')+(V.selectedBundles.includes(b.id)?' sel':''),V.confirmed||!b.questions)).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'بطّلت، رجّعني':'ثبّت اختيارك','','go',!n))}`);
 },
-begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`),
+begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>عم نستنى المضيف</p>'}`),
 pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
 write:()=>`<section class="stage wr"><div class="sheet">${q()}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${V.shielded?'<p class="note">🛡️ إجابتك محمية بهاد السؤال</p>':V.canShield&&!watching()?btn('shield','🛡️ حماية من التجسّس (مرة وحدة)','',''):''}${answered()}</section>`,
 vote:()=>{
@@ -477,12 +502,16 @@ vote:()=>{
   const tiles=list.map((o,i)=>{
     let cls='',off=o.own||V.mine!==null||watching(),sel=(V.mine??picked)===o.k;
     if(done){const x=V.options.find(y=>y.text===o.text);cls=x?.truth?'right':x?.voters.includes(V.me)?'wrong':'dim';off=true;sel=false}
-    return btn('vote',esc(o.text)+(o.own?' (إجابتك)':''),o.k??i,(sel?'sel ':'')+cls,off).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)}).join('');
-  return scr(q(),`<h2>${done?'الإجابة الصح بالأخضر':'وين الإجابة الصح؟'}</h2><div class="tiles">${tiles}</div>${done?'':spyBox()}${dock(answered(done))}`)},
+    let who='';
+    if(done){const x=V.options.find(y=>y.text===o.text),names=a=>(a||[]).map(j=>V.players[j]?.name).filter(Boolean);
+      const by=x?.truth?[]:names(x?.by),vs=names(x?.voters);
+      who=(by.length?`<span class="by">${by.map(n=>`<i>${esc(n)}</i>`).join('')}</span>`:'')+(vs.length?`<span class="vs">${vs.map(n=>`<i>${esc(n)}</i>`).join('')}</span>`:'')}
+    return btn('vote',`<span>${esc(o.text)}${o.own&&!done?' (إجابتك)':''}</span>`+who,o.k??i,(sel?'sel ':'')+cls,off).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)}).join('');
+  return scr(q(),`<h2>${done?'الجواب الصح بالأخضر':'وين الجواب الصح؟'}</h2><div class="tiles">${tiles}</div>${done?'':spyBox()}${dock(answered(done))}`)},
 reveal:()=>{
   track();
   const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0);
-  return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2>${fooled?`<p class="pill">😈 وقع بفخّك: ${fooled}</p>`:''}`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">بانتظار المضيف</p>')}`);
+  return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2>${fooled?`<p class="pill">😈 وقع بفخّك: ${fooled}</p>`:''}`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">عم نستنى المضيف</p>')}`);
 },
 over:()=>{
   logMatch();countWin();
@@ -494,7 +523,7 @@ over:()=>{
   };
   const r=[...V.players].sort((a,b)=>b.score-a.score),low=r[r.length-1],fool=best('fool'),right=best('right');
   const total=r.reduce((a,p)=>a+p.score,0);
-  return scr(`<div class="big">${esc(r[0]?.character||'👑')}</div><p>الفائز</p><h2>👑 ${esc(r[0]?.name||'')}</h2>`,`${board(undefined,0)}${fool?`<p class="note">😈 ملك الخداع: ${fool}</p>`:''}${right?`<p class="note">🦅 عين الصقر: ${right}</p>`:''}${r.length>1&&low.score<r[r.length-2].score?`<p class="note">🎡 تحدي ${esc(low.name)}: ${dares[Math.abs(Number(V.code)+total)%dares.length]}</p>`:''}${card()}${V.isHost?btn('restart','العبوا من جديد'):'<p>بانتظار المضيف</p>'}${btn('leave','خروج','new','')}`);
+  return scr(`<div class="big">${esc(r[0]?.character||'👑')}</div><p>الفائز</p><h2>👑 ${esc(r[0]?.name||'')}</h2>`,`${board(undefined,0)}${fool?`<p class="note">😈 ملك الخداع: ${fool}</p>`:''}${right?`<p class="note">🦅 عين الصقر: ${right}</p>`:''}${r.length>1&&low.score<r[r.length-2].score?`<p class="note">🎡 تحدي ${esc(low.name)}: ${dares[Math.abs(Number(V.code)+total)%dares.length]}</p>`:''}${card()}${V.isHost?btn('restart','العبوا من جديد'):'<p>عم نستنى المضيف</p>'}${btn('leave','خروج','new','')}`);
 }
 };
 function say(x){const m=document.getElementById('msg');m.textContent=x;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',3000)}
@@ -548,7 +577,7 @@ function celebrate(p){
 }
 function render(){
   const rk=V?.phase==='reveal'?V.code+'-'+V.round:'';
-  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},3000)}
+  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},5000)}
   const p=V?(rk&&!showScores?'vote':V.phase):'home';document.body.dataset.p=p;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--tone').trim();const k=V?JSON.stringify({...V,time:0}):'home',changed=p!==screen;
   if(k!==key){
     key=k;
@@ -600,23 +629,23 @@ app.addEventListener('click',async e=>{
   if(b.dataset.a==='settings')return openSettings();
   if(b.dataset.a==='mute'){muted=!muted;try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(x){}return redraw()}
   if(b.dataset.a==='resetxp'){
-    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';return}
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اكبس كمان مرة للتأكيد';return}
     t.wins=0;store('fitna-titles',t);say('تم تصفير الألقاب');return redraw();
   }
   if(busy)return;
   let a=b.dataset.a;const v=b.dataset.v,val=i=>document.getElementById(i).value;
   if(a==='mode'){mode=v;return redraw()}
-  if((a==='create'||a==='join')&&!nm.trim())return say('اكتب اسمك');
-  if(a==='join'&&!val('code').trim())return say('اكتب رمز الغرفة');
+  if((a==='create'||a==='join')&&!nm.trim())return say('اكتب اسمك أول');
+  if(a==='join'&&!val('code').trim())return say('اكتب رمز الغرفة أول');
   if(a==='spyOpen'){spying=!spying;return redraw()}
   if(a==='cat'){open=open===v?null:v;return redraw()}
   if(a==='share'){
     const url=location.origin+location.pathname+'?code='+V.code;
-    try{if(navigator.share)await navigator.share({title:'فِطنة',url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط')}}catch(x){if(x.name!=='AbortError')say(url)}
+    try{if(navigator.share)await navigator.share({title:'فِطنة',url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط، ابعته لصحابك')}}catch(x){if(x.name!=='AbortError')say(url)}
     return;
   }
   if(a==='back'){if(!V){ready=false;return redraw()}a='leave'}
-  if((a==='leave'&&v!=='new'||a==='kick')&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟';return}
+  if((a==='leave'&&v!=='new'||a==='kick')&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='أكيد؟';return}
   if(a==='leave'){busy=true;await call('leave');busy=false;return reset()}
   if(a==='selectPackage'&&(b.classList.contains('sel')||V.selectedBundles.length<(V.maxBundles??3)))b.classList.toggle('sel');
   busy=true;
