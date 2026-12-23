@@ -50,6 +50,14 @@ input{width:100%;text-align:center;min-height:60px}button:focus-visible,input:fo
 #mute{display:block;width:100%;background:#fff;border-radius:0;padding:4px}
 .fall{position:fixed;top:-20px;width:9px;height:14px;z-index:12;pointer-events:none;animation:fall 3.5s linear forwards}@keyframes fall{to{translate:0 110vh;rotate:720deg}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}}
+.stage{background:radial-gradient(circle at 85% 0,#ffffff30,transparent 55%),radial-gradient(#ffffff1c 1.5px,transparent 1.5px) 0 0/20px 20px}
+.tray{box-shadow:0 -10px 30px #0002}
+button:not(.tabs button):not(.top button){box-shadow:0 3px 0 #1f2b3a1f}
+.go{box-shadow:0 5px 0 #0004!important;background:linear-gradient(#ffffff2b,transparent),var(--tone)}
+.pack{border-radius:22px;background:#fff;border-color:var(--soft)}.pack svg,.pack img{width:120px;border-radius:16px}
+.tiles button:last-child:nth-child(odd){grid-column:1/-1}
+.orbit.many .seat{width:56px;font-size:.62rem}.orbit.many .seat span{width:38px;height:38px;font-size:1.3rem}
+.bar{box-shadow:inset 0 2px 6px #0001}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><button id="mute" aria-label="الصوت">🔊</button><div id="tbar"></div><div id="msg" role="alert"></div>
 <script>
@@ -70,20 +78,16 @@ const col=['#363c52','#8fd9c4','#ffb59e','#9aa3a1','#6c66b8','#dde1e0'],abc='أ�
 const icons={'إسلاميات':['🕌','#7fe3b5'],'ألغاز ومضحكات':['🧩','#ff9fae'],'رياضة':['⚽','#8fc7ff'],'تاريخ':['🏛️','#f2c48d'],'عربي':['📜','#ffd966'],'جغرافيا':['🌍','#7ee0da'],'علوم':['🔬','#c8adff']};
 // صور مخصصة لأي باقة: 'اسم الباقة':'رابط الصورة'
 const photos={};
-const art={
-'إسلاميات':'<path d="M35 66V46q0-20 25-26 25 6 25 26v20zM22 66V28h7v38M91 66V28h7v38"/><path d="M62 6a7 7 0 1 0 7 10 8 8 0 0 1-7-10z"/>',
-'ألغاز ومضحكات':'<path d="M38 24h15c-5-14 19-14 14 0h15v15c14-5 14 19 0 14v15H38V53c14 5 14-19 0-14z"/>',
-'رياضة':'<circle cx="60" cy="40" r="26"/><path fill="#363c52" d="M60 29l11 8-4 13H53l-4-13z"/>',
-'تاريخ':'<path d="M28 28L60 10l32 18zM34 33h9v28h-9zM55 33h10v28H55zM77 33h9v28h-9zM26 64h68v7H26z"/>',
-'عربي':'<path d="M60 22q-18-12-38-4v46q20-8 38 4 18-12 38-4V18q-20-8-38 4z"/><text x="40" y="49" font-size="24" fill="#363c52" text-anchor="middle">ض</text><text x="80" y="49" font-size="24" fill="#363c52" text-anchor="middle">ع</text>',
-'جغرافيا':'<circle cx="60" cy="40" r="28"/><path fill="#6c66b8" d="M42 24q14-6 18 4t-8 12q-2 14-12 6t2-22zM70 40q14-2 14 6t-12 14q-8-8-2-20z"/>',
-'علوم':'<path d="M50 12h20v5h-3v17l18 29q3 7-5 7H40q-8 0-5-7l18-29V17h-3z"/><path fill="#ffb59e" d="M46 52h28l8 14H38z"/>'
-};
+// رمز الصورة من كلمات اسم الباقة
+const keys=[[/قرآن|قران/,'📖'],[/سيرة|أنبياء|انبياء|نبي/,'🌙'],[/صحاب/,'🌟'],[/فقه|عبادة/,'🤲'],[/رمضان/,'🏮'],[/قدم|كرة|كأس|مونديال/,'⚽'],[/سلة/,'🏀'],[/أولمب|اولمب/,'🏅'],[/لاعب|أساطير/,'🏆'],[/أمثال|امثال|حكم/,'💬'],[/شعر|أدب|ادب/,'🪶'],[/نحو|لغة|قواعد|مفرد/,'✏️'],[/عواصم/,'🏙️'],[/أعلام|اعلام/,'🚩'],[/خرائط|دول|بلاد/,'🗺️'],[/بحر|أنهار|انهار/,'🌊'],[/فضاء|فلك/,'🪐'],[/جسم|طب/,'🫀'],[/حيوان/,'🦁'],[/نبات/,'🌿'],[/كيمياء/,'⚗️'],[/فيزياء/,'🧲'],[/رياضيات|حساب/,'🔢'],[/تقنية|تكنولوجيا|حاسوب/,'💻'],[/اختراع/,'💡'],[/حرب|معار|فتوح/,'⚔️'],[/عثمان|أموي|عباس|دولة/,'👑'],[/قديم|حضار|فرعون/,'🏺'],[/ألغاز|الغاز/,'🧩'],[/نكت|ضحك|مضحك/,'😂'],[/ذكاء/,'🧠'],[/أكل|اكل|طعام|طبخ/,'🍔'],[/فلسطين|الأردن|الاردن|سوريا/,'🕊️']];
+const pools={'إسلاميات':['🕌','📿','🌙','📖','🕋','🏮'],'ألغاز ومضحكات':['🧩','🤪','🕵️','🎭','🤔','🎈'],'رياضة':['⚽','🏀','🎾','🥊','🏊','🏎️'],'تاريخ':['🏛️','🏺','⚔️','👑','📯','🗿'],'عربي':['📜','🪶','✒️','📚','🗣️','🔤'],'جغرافيا':['🌍','🗺️','🏔️','🏝️','🧭','🌋'],'علوم':['🔬','🧪','🧬','🔭','🤖','⚡']};
 const cover=(cat,b,i)=>{
   const src=b.image||photos[b.name];
   if(src)return `<img src="${esc(src)}" alt="">`;
-  const [bg,dot]=[['#363c52','#8fd9c4'],['#6c66b8','#ffb59e'],['#4a7d8c','#dde1e0'],['#b0687a','#fff'],['#ffb59e','#363c52']][i%5];
-  return `<svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" fill="${bg}"/><circle cx="${i%2?14:106}" cy="${i%3?66:12}" r="18" fill="${dot}" opacity=".6"/><g fill="#f5f7f6">${art[cat]||'<path d="M60 12l8 20 22 2-17 14 5 22-18-12-18 12 5-22-17-14 22-2z"/>'}</g></svg>`;
+  const h=[...(cat+b.name)].reduce((n,c)=>(n*31+c.charCodeAt(0))%360,7),hue=(h+i*67)%360,pool=pools[cat]||['✨','🎲','🎯','🔮'];
+  const icon=(keys.find(k=>k[0].test(b.name))||[])[1]||pool[i%pool.length];
+  const deco=[`<circle cx="100" cy="14" r="30"/><circle cx="14" cy="74" r="22"/>`,`<path d="M0 62q30-22 60 0t60 0v18H0z"/>`,`<path d="M0 80L50 0h24L24 80zM70 80l50-80v34L94 80z"/>`,`<rect x="80" y="-14" width="54" height="54" rx="12" transform="rotate(24 107 13)"/><rect x="-12" y="48" width="40" height="40" rx="10"/>`][i%4];
+  return `<svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" fill="hsl(${hue} 48% 46%)"/><g fill="hsl(${(hue+40)%360} 75% 75%)" opacity=".45">${deco}</g><text x="60" y="54" font-size="40" text-anchor="middle">${icon}</text></svg>`;
 };
 const tips=['الكذبة القصيرة تنطلي أكثر','اكتبها كأنك متأكد','شو ممكن يصدّق صاحبك؟','خلّي كذبتك قريبة من الحقيقة'];
 const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','تكلّم بالفصحى لحد نهاية اللعبة الجاية','قول أسماء ٥ دول خلال ١٠ ثواني'];
@@ -92,7 +96,7 @@ const watching=()=>V.tie&&!V.playing;
 const answered=()=>`<div class="who">${V.players.map(p=>`<i class="${p.answered?'done':''}" title="${esc(p.name)}">${p.character}</i>`).join('')}</div>`;
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
 const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2></div>`;
-const orbit=(hub,ready)=>`<div class="orbit"><div class="hub">${hub}</div>${V.players.map((p,j)=>{const a=j/V.players.length*2*Math.PI-Math.PI/2;return `<div class="seat ${ready&&p.ready?'done':''}" style="left:${50+38*Math.cos(a)}%;top:${50+38*Math.sin(a)}%"><span>${p.character}</span>${esc(p.name)}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`}).join('')}</div>`;
+const orbit=(hub,ready)=>`<div class="orbit ${V.players.length>7?'many':''}"><div class="hub">${hub}</div>${V.players.map((p,j)=>{const a=j/V.players.length*2*Math.PI-Math.PI/2;return `<div class="seat ${ready&&p.ready?'done':''}" style="left:${50+38*Math.cos(a)}%;top:${50+38*Math.sin(a)}%"><span>${p.character}</span>${esc(p.name)}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`}).join('')}</div>`;
 const shown=new Map();let end=0;
 const num=(k,to,from=to)=>{if(!shown.has(k))shown.set(k,from);return `<b data-k="${esc(k)}" data-to="${to}">${Math.round(shown.get(k))}</b>`};
 const board=(gain,from)=>{
@@ -125,7 +129,7 @@ home:()=>{
 },
 lobby:()=>{
   t.done={};t.last=0;shown.clear();store('fitna-titles',t);
-  return scr(orbit(`رمز الغرفة<b>${V.code}</b>${btn('share','ادعُ','','')}`,true),`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',c,c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):''))}`);
+  return scr(orbit(`رمز الغرفة<b>${V.code}</b>${btn('share','ادعُ','','')}`,true),`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',c,c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p>${dock(btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):''))}`);
 },
 setup:()=>{
   const c=V.cats.find(x=>String(x.id)===String(open))||V.cats[0],n=V.selectedBundles.length;
@@ -141,7 +145,7 @@ reveal:()=>{
   const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0),right=V.options.some(o=>o.truth&&o.voters.includes(V.me));
   const msg=[right&&'🎯 عرفتها!',fooled&&`😈 وقع بفخّك: ${fooled}`].filter(Boolean).join(' ')||'🔥 الجولة الجاية إلك';
   const names=a=>a.map(j=>esc(V.players[j]?.name)).join('، ');
-  return scr(q(),`<p class="cheer">${msg}</p><div class="list">${[...V.options].sort((a,b)=>b.truth-a.truth).map(o=>`<div class="ans ${o.truth?'ok':''}">${esc(o.text)}<small>${o.truth?'الإجابة الصحيحة':'كذبة '+names(o.by)}${o.voters.length?'، اختارها: '+names(o.voters):''}</small></div>`).join('')}</div>${board(V.gain)}${V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p>بانتظار المضيف</p>'}`);
+  return scr(q(),`<p class="cheer">${msg}</p><div class="list">${[...V.options].sort((a,b)=>b.truth-a.truth).map(o=>`<div class="ans ${o.truth?'ok':''}">${esc(o.text)}<small>${o.truth?'الإجابة الصحيحة':'كذبة '+names(o.by)}${o.voters.length?'، اختارها: '+names(o.voters):''}</small></div>`).join('')}</div>${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="note">بانتظار المضيف</p>')}`);
 },
 over:()=>{
   const best=k=>{
@@ -231,6 +235,17 @@ function frame(now){
 requestAnimationFrame(frame);
 document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
 addEventListener('pointerdown',()=>{const A=window.AudioContext||window.webkitAudioContext;if(A){ac=ac||new A();ac.resume()}});
+app.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  const a={lie:'lie',code:'join',name:invite||mode==='join'?'join':'create'}[e.target.id];
+  if(a)app.querySelector(`[data-a="${a}"]:not(.tabs button)`)?.click();
+});
+let lock;
+const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch(e){}};
+addEventListener('pointerdown',awake);
+try{muted=localStorage.getItem('fitna-mute')==='1'}catch(e){}
+const mb=document.getElementById('mute');mb.textContent=muted?'🔇':'🔊';
+mb.addEventListener('click',()=>{try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(e){}});
 app.addEventListener('input',e=>{
   if(e.target.id==='lie')draft=e.target.value;
   if(e.target.id==='code')codeIn=e.target.value;
