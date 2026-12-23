@@ -303,7 +303,7 @@ let sent=0,applied=0;
 let spying=false;
 // صندوق التجسّس: يظهر فقط أثناء التصويت
 const spyBox=()=>{
-  if(V.spy)return `<div class="spy"><p class="note">🔍 إجابة ${esc(V.spy.name)}: <b>${esc(V.spy.text)}</b></p></div>`;
+  if(V.spy)return `<div class="spy"><p class="note">${V.spy.blocked?`🚫 لا يمكن التجسّس على ${esc(V.spy.name)}`:`🔍 إجابة ${esc(V.spy.name)}: <b>${esc(V.spy.text)}</b>`}</p></div>`;
   if(!V.canSpy||V.mine!==null)return '';
   const names=V.spyTargets||[];
   return `<div class="spy">${btn('spyOpen',spying?'إلغاء التجسّس':'🔍 التجسّس','','')}${spying?`<div class="names">${names.length?names.map(n=>btn('spy',esc(n),n,'')).join(''):'<p>ما حدا كتب إجابة تتجسّس عليها</p>'}</div>`:''}</div>`;
@@ -407,7 +407,7 @@ setup:()=>{
 },
 begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`),
 pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
-write:()=>`<section class="stage wr"><div class="sheet">${q()}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${answered()}</section>`,
+write:()=>`<section class="stage wr"><div class="sheet">${q()}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${V.shielded?'<p class="note">🛡️ إجابتك محمية بهاد السؤال</p>':V.canShield&&!watching()?btn('shield','🛡️ حماية من التجسّس (مرة وحدة)','',''):''}${answered()}</section>`,
 vote:()=>{
   // نفس الصفحة: لما الكل يصوّت بتتلوّن المربعات مكانها
   const done=V.phase==='reveal';
