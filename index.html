@@ -120,6 +120,28 @@ body[data-p=vote] .tiles{flex:none;max-height:none}
 .who-bar{min-width:0;overflow-wrap:anywhere;line-height:1.4}.who-bar u{display:block;height:6px;margin-top:4px;border-radius:99px;background:#1f2b3a14;text-decoration:none;overflow:hidden}.who-bar u i{display:block;height:100%;background:var(--tone);border-radius:99px;transition:width 1.2s}
 .pts{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:44px}.pts b{font-size:1.25rem}.pts em{font-style:normal;font-size:.75rem;color:#2c8a57}.pts em.neg{color:#b4573f}
 .prize .reset{background:none;box-shadow:none!important;color:var(--mute);font-size:.75rem;padding:2px 8px;margin:auto;text-decoration:underline}
+/* بدون دوائر: مربعات ناعمة */
+.stage{background:linear-gradient(160deg,#ffffff24,transparent 60%)}
+.room{width:100%;max-width:300px;margin:0 auto;background:#fff;color:var(--ink);border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 22px #0003}
+.room small{color:var(--mute)}.room b{font-size:2.8rem;line-height:1.3;letter-spacing:6px;color:var(--tone);direction:ltr}
+.room .invite{width:100%;background:var(--tone);color:#fff}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.mate{flex:0 1 calc(33.33% - 6px);min-width:92px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffffff1f;border:2px solid #ffffff26;border-radius:20px;padding:10px 6px;line-height:1.4;overflow-wrap:anywhere}
+.mate span{width:48px;height:48px;border-radius:16px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:1.7rem}
+.mate b{font-size:.9rem;max-width:100%}.mate small{font-size:.72rem;opacity:.8}.mate.done{border-color:#8fe0a8;background:#8fe0a833}
+.mate button{font-size:.75rem;padding:2px 12px;border-radius:10px}
+.strip button,.who i,.face,.art i,.pack.sel::after,.ans.ok::before{border-radius:16px}
+.pack.sel::after,.ans.ok::before{border-radius:10px}
+/* التصويت والسحب: السؤال يملأ الأعلى واللوحة في الأسفل */
+body:is([data-p=vote],[data-p=pick]) .page{justify-content:flex-start}
+body:is([data-p=vote],[data-p=pick]) .stage{flex:1;justify-content:center}
+body:is([data-p=vote],[data-p=pick]) .tray{margin:0;border-radius:28px 28px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+body[data-p=vote] .q{padding:24px 14px}body[data-p=vote] .q h2{font-size:1.8rem}
+/* الكتابة: مربع الكتابة يملأ المساحة، ويصغر عند ظهور الكيبورد */
+body[data-p=write] .tray{flex:1}
+#lie{flex:1;min-height:110px;font-size:1.3rem}
+body.typing #lie{flex:none;min-height:60px}
+body.typing[data-p=write] .tray{flex:none}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -163,7 +185,7 @@ const watching=()=>V.tie&&!V.playing;
 const answered=()=>`<div class="who">${V.players.map(p=>`<i class="${p.answered?'done':''}" title="${esc(p.name)}">${esc(p.character)}</i>`).join('')}</div>`;
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
 const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2></div>`;
-const orbit=(hub,ready)=>`<div class="orbit ${V.players.length>7?'many':''}"><div class="hub">${hub}</div>${V.players.map((p,j)=>{const a=j/V.players.length*2*Math.PI-Math.PI/2;return `<div class="seat ${ready&&p.ready?'done':''}" style="left:${50+38*Math.cos(a)}%;top:${50+38*Math.sin(a)}%"><span>${esc(p.character)}</span>${esc(p.name)}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`}).join('')}</div>`;
+const team=ready=>`<div class="team">${V.players.map((p,j)=>`<div id="pl-${j}" class="mate ${ready&&p.ready?'done':''}"><span>${esc(p.character)}</span><b>${esc(p.name)}</b>${ready?`<small>${p.ready?'جاهز':'مش جاهز'}</small>`:''}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`).join('')}</div>`;
 const shown=new Map();let end=0;
 const num=(k,to,from=to)=>{if(!shown.has(k))shown.set(k,from);return `<b data-k="${esc(k)}" data-to="${+to||0}">${Math.round(shown.get(k))}</b>`};
 const board=(gain,from)=>{
@@ -200,14 +222,14 @@ home:()=>{
 },
 lobby:()=>{
   t.done={};t.last=0;shown.clear();store('fitna-titles',t);
-  return scr(orbit(`رمز الغرفة<b>${esc(V.code)}</b>${btn('share','ادعُ','','')}`,true),`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',esc(c),c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(`<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p><div class="duo">`+btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):'')+'</div>')}`);
+  return scr(`<div class="room"><small>رمز الغرفة</small><b>${esc(V.code)}</b>${btn('share','ادعُ أصحابك','','invite')}</div>${team(true)}`,`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',esc(c),c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(`<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p><div class="duo">`+btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):'')+'</div>')}`);
 },
 setup:()=>{
   const c=V.cats.find(x=>String(x.id)===String(open))||V.cats[0],n=V.selectedBundles.length;
   const chips=V.cats.map(x=>{const m=x.bundles.filter(b=>V.selectedBundles.includes(b.id)).length;return btn('cat',`${(icons[x.name]||['✨'])[0]} ${esc(x.name)}${m?' ('+m+')':''}`,x.id,x===c?'sel':'')}).join('');
   return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من 3</p><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i)+`<span>${esc(b.name)}</span>`,b.id,'pack'+(V.selectedBundles.includes(b.id)?' sel':''),V.confirmed||!b.questions)).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'إلغاء التأكيد':'تأكيد الاختيار','','go',!n))}`);
 },
-begin:()=>scr(orbit('<b>؟</b>'),`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`),
+begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`),
 pick:()=>scr(`<h2>دور ${esc(V.players[V.chooser]?.name)}</h2>`,`${V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>'}${board()}`),
 write:()=>scr(q(),`${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون">${btn('lie','أرسل')}<p>${tips[V.round%tips.length]}</p>`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}${dock(answered())}`),
 vote:()=>scr(q(),`<h2>وين الإجابة الصح؟</h2><div class="tiles">${V.options.map((o,i)=>btn('vote',esc(o.text)+(o.own?' (إجابتك)':''),o.k,V.mine===o.k?'sel':'',o.own||V.mine!==null||watching()).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)).join('')}</div>${dock(answered())}`),
@@ -285,7 +307,7 @@ function render(){
     key=k;
     if(changed){draft=V?.mine&&p==='write'?V.mine:'';open=null;max=0}
     const html=topbar()+`<div class="page${changed?' in':''}">${views[p]()}</div>`;
-    if(changed){app.innerHTML=html;screen=p;scrollTo(0,0);celebrate(p)}
+    if(changed){document.body.classList.remove('typing');app.innerHTML=html;screen=p;scrollTo(0,0);celebrate(p)}
     else{const x=document.createElement('template');x.innerHTML=html;morph(app,x.content)}
   }
   const time=V?.time||0;max=Math.max(max,time);
@@ -315,6 +337,10 @@ app.addEventListener('keydown',e=>{
   const a={lie:'lie',code:'join',name:invite||mode==='join'?'join':'create'}[e.target.id];
   if(a)app.querySelector(`[data-a="${a}"]:not(.tabs button)`)?.click();
 });
+// عند الكتابة نصغّر الشاشة ليبقى السؤال ظاهرًا
+let blurT;
+app.addEventListener('focusin',e=>{if(e.target.id!=='lie')return;clearTimeout(blurT);document.body.classList.add('typing');setTimeout(()=>scrollTo(0,0),300)});
+app.addEventListener('focusout',e=>{if(e.target.id==='lie')blurT=setTimeout(()=>document.body.classList.remove('typing'),250)});
 let lock;
 const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch(e){}};
 addEventListener('pointerdown',awake);
