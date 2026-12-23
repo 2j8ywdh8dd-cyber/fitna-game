@@ -404,4 +404,52 @@ render=function(){
 redraw();
 })();
 </script>
+<!-- فِطنة: هوية «المسرح» -->
+<style>
+:root{--ink:#fff8e8;--dim:#cfc3f5;--gold:#ffc233;--edge:#140a33;--coral:#ff5d73;--teal:#19c9b5;--sky:#4ea8ff;--ok:#37e08f}
+html{background:#2a1466}
+body{font-weight:700}
+/* خلفية: أشعة مسرح وزخرفة نجوم */
+#sky{background:radial-gradient(circle at 50% 30%,#6a35d9,#3a1c8c 45%,#1c0d4a)!important}
+#sky em,#sky svg,#moon,#city,#sky i:nth-of-type(n+16){display:none}
+#sky::before{content:"";position:absolute;left:50%;top:30%;width:260vmax;height:260vmax;margin:-130vmax;background:repeating-conic-gradient(#ffffff0d 0 7deg,transparent 7deg 18deg);animation:spin 90s linear infinite}
+#sky::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23fff' stroke-opacity='.09' stroke-width='1.5'%3E%3Cpath d='M22 22h28v28H22zM36 16l20 20-20 20-20-20z'/%3E%3C/svg%3E")}
+@keyframes spin{to{rotate:360deg}}
+body::before{background:#1c0d4a}
+/* العناوين */
+h1{color:var(--gold);font-size:4.8rem;rotate:-3deg;text-shadow:0 3px 0 #e0791c,0 6px 0 #c2501f,0 10px 0 var(--edge),0 18px 30px #0008}
+h2{text-shadow:0 3px 0 var(--edge)}
+/* كل شي بارز وملموس */
+body button,body input,.row,.code,.round,.exit{border:3px solid var(--edge);box-shadow:0 5px 0 var(--edge);backdrop-filter:none}
+body button{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:1.25rem;background:#5b36c9;color:#fff}
+body button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+body button:disabled{opacity:.55}
+body button.go{background:var(--gold);color:var(--edge);font-size:1.6rem;border-radius:99px;box-shadow:inset 0 -6px 0 #00000026,0 6px 0 var(--edge)}
+body input{background:var(--ink);color:var(--edge);font-size:1.2rem}
+input::placeholder{color:#7a6da8}
+.row{background:#2b1670;border-radius:22px}
+.av{background:var(--gold);border:3px solid var(--edge)}
+.code{background:var(--gold);color:var(--edge)}
+.round{background:#2b1670}
+body button.exit{background:var(--coral)}
+.dock{background:linear-gradient(transparent,#1c0d4a 40%)}
+small{background:var(--edge);color:var(--gold)}
+/* بطاقة السؤال */
+.q{background:var(--ink);color:var(--edge);border:4px solid var(--edge);border-radius:28px;box-shadow:0 8px 0 var(--gold),0 14px 0 var(--edge);margin-bottom:14px}
+.q span{color:#7248d6}.q h2{font-size:2.2rem;text-shadow:none}
+/* مربعات الإجابات والباقات والشخصيات */
+body .grid>.ans,body .grid>button:not(.go){background:var(--t,#5b36c9);color:var(--edge);border:3px solid var(--edge);box-shadow:inset 0 -7px 0 #00000024,0 6px 0 var(--edge);font-size:1.3rem}
+.grid>:nth-child(4n+1){--t:#ff7b8d}.grid>:nth-child(4n+2){--t:#35d6c3}.grid>:nth-child(4n+3){--t:#72baff}.grid>:nth-child(4n){--t:#c9a2ff}
+body .grid>button.sel:not(.go){background:var(--gold);border:4px solid #fff;scale:1.04}
+body .grid>.ans.ok{background:var(--ok);border-color:#fff;scale:1.04}
+body .grid>.ans:not(.ok){filter:saturate(.45) brightness(.85)}
+.chip,.ok .chip{background:var(--edge);color:#fff}
+body .cat{background:var(--c,#72baff);color:var(--edge);border:3px solid var(--edge);border-radius:24px;font-size:1.45rem}
+.ci{background:#fff;border:3px solid var(--edge);border-radius:50%;width:48px;height:48px;rotate:-6deg}
+.pts{background:var(--gold);color:var(--edge);border:2px solid var(--edge)}
+.bar{height:20px;border:3px solid var(--edge);background:#1c0d4a}.bar b{background:var(--ok)}
+#tbar{height:7px;background:linear-gradient(90deg,var(--coral),var(--gold),var(--ok))}
+.cheer{background:var(--coral);color:var(--edge);border:3px solid var(--edge);box-shadow:0 5px 0 var(--edge);font-size:1.2rem;rotate:-1.5deg}
+#mute{box-shadow:none;opacity:.8}
+</style>
 </body></html>
