@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
-const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 7;
+const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 3;
 const T = { pick: 30, write: 60, vote: 30, reveal: 0 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
 
