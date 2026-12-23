@@ -294,6 +294,15 @@ body.typing[data-p=write] .stage.wr>:not(.sheet){display:none}
 .spy{display:flex;flex-direction:column;gap:8px}
 .spy .names{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .spy .note{overflow-wrap:anywhere}
+#settings{width:min(92vw,420px);max-height:80vh;overflow:auto;border:0;border-radius:24px;padding:16px;background:#fff;color:var(--ink)}
+#settings::backdrop{background:#0008}
+#settings header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#settings button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:16px;background:var(--soft);color:var(--ink)}
+#settings header button{width:auto;margin:0;padding:8px 14px}
+#settings article{background:var(--soft);border-radius:16px;padding:10px 12px;margin:8px 0}
+#settings article div{display:flex;justify-content:space-between;padding:3px 0}
+#settings .mine{font-weight:800}
+#settings p{text-align:center;color:var(--mute)}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -391,13 +400,47 @@ function track(){
     t.done[V.round]=1;store('fitna-titles',t);
   }
 }
+// سجل المباريات (محفوظ على جهاز اللاعب)
+function logMatch(){
+  if(t.logged||!V.players.length)return;
+  t.logged=1;store('fitna-titles',t);
+  const list=load('fitna-history',[]),players=V.players.map((p,j)=>({n:p.name,c:p.character,s:p.score,me:j===V.me})).sort((a,b)=>b.s-a.s);
+  const sig=V.code+JSON.stringify(players);
+  if(list[0]?.sig===sig&&Date.now()-list[0].at<36e5)return;
+  list.unshift({at:Date.now(),sig,players});
+  store('fitna-history',list.slice(0,30));
+}
+// نافذة الإعدادات
+const panel=document.createElement('dialog');
+panel.id='settings';document.body.append(panel);
+function drawSettings(tab){
+  const list=load('fitna-history',[]);
+  const head=(title,back)=>`<header>${back?'<button data-s="main">→ رجوع</button>':'<span></span>'}<b>${title}</b><button data-s="close" aria-label="إغلاق">✕</button></header>`;
+  if(tab==='history'){
+    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">مسح السجل</button>':'<p>ما في مباريات لسا، خلّصوا لعبة وبتظهر هون</p>');
+    return;
+  }
+  panel.innerHTML=head('الإعدادات')+`<button data-s="sound">${muted?'🔇 الصوت: مطفي':'🔊 الصوت: شغّال'}</button><button data-s="history">📜 سجل المباريات (${list.length})</button><button data-s="titles">🏅 تصفير الألقاب</button>`;
+}
+function openSettings(){drawSettings();panel.showModal()}
+panel.addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;
+  const s=b.dataset.s;
+  if(s==='close')return panel.close();
+  if(s==='main')return drawSettings();
+  if(s==='history')return drawSettings('history');
+  if(s==='sound'){muted=!muted;try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(x){}return drawSettings()}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';return}
+  if(s==='clear'){store('fitna-history',[]);return drawSettings('history')}
+  if(s==='titles'){t.wins=0;store('fitna-titles',t);redraw();say('تم تصفير الألقاب');drawSettings()}
+});
 const views={
 home:()=>{
   const join=invite||mode==='join';
   return scr(`<div class="logo"><i></i><i></i><span>🎭</span></div><h1>فِطنة</h1><p>اخدع أصحابك واكشف الصح</p><div class="steps"><span><b>✍️</b>اكتب كذبة</span><span><b>🕵️</b>اكشف الصح</span><span><b>🏆</b>اجمع نقاط</span></div>`,`${invite?'<h2>وصلتك دعوة</h2>':`<div class="tabs">${btn('mode','غرفة جديدة','create',join?'':'sel')}${btn('mode','عندي رمز','join',join?'sel':'')}</div>`}<input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك" value="${esc(nm)}">${join?`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite||codeIn)}">`:''}${join?btn('join','ادخل الغرفة'):btn('create','أنشئ الغرفة')}${t.wins?card():''}`);
 },
 lobby:()=>{
-  t.done={};t.last=0;t.counted=0;shown.clear();store('fitna-titles',t);
+  t.done={};t.last=0;t.counted=0;t.logged=0;shown.clear();store('fitna-titles',t);
   return scr(`<div class="room"><small>رمز الغرفة</small><b>${esc(V.code)}</b>${btn('share','ادعُ أصحابك','','invite')}</div>${team(true)}`,`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',esc(c),c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(`<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p><div class="duo">`+btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):'')+'</div>')}`);
 },
 setup:()=>{
@@ -424,7 +467,7 @@ reveal:()=>{
   return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2>${fooled?`<p class="pill">😈 وقع بفخّك: ${fooled}</p>`:''}`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">بانتظار المضيف</p>')}`);
 },
 over:()=>{
-  countWin();
+  logMatch();countWin();
   const best=k=>{
     const sum={};
     Object.values(st.code===V.code?st.rounds:{}).forEach(r=>Object.entries(r).forEach(([n,x])=>sum[n]=(sum[n]||0)+x[k]));
@@ -455,7 +498,7 @@ async function call(path,extra={}){
   }catch(e){net(false)}
 }
 function topbar(){
-  const sound=`<button data-a="mute" data-v="" aria-label="الصوت">${muted?'🔇':'🔊'}</button>`;
+  const sound=`<button data-a="settings" data-v="" aria-label="الإعدادات">⚙️</button>`;
   if(!V)return `<div class="top"><span></span>${sound}</div>`;
   const inGame=!['lobby','setup','over'].includes(V.phase);
   if(inGame){
@@ -536,6 +579,7 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='settings')return openSettings();
   if(b.dataset.a==='mute'){muted=!muted;try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(x){}return redraw()}
   if(b.dataset.a==='resetxp'){
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';return}
