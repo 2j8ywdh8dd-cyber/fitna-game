@@ -359,8 +359,8 @@ const cover=(cat,b,i,icon)=>{
   const [x,y]=palette[i%palette.length];
   return `<span class="art" style="--a:${x};--b:${y}" aria-hidden="true"><i>${icon}</i></span>`;
 };
-const tips=['الكذبة القصيرة تنطلي أكثر','اكتبها كأنك متأكد','شو ممكن يصدّق صاحبك؟','خلّي كذبتك قريبة من الحقيقة'];
-const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','تكلّم بالفصحى لحد نهاية اللعبة الجاية','قول أسماء ٥ دول خلال ١٠ ثواني'];
+const tips=['الكذبة القصيرة بتمشي أكثر','اكتبها كأنك متأكد','شو ممكن يمشي على صاحبك؟','خلّي كذبتك قريبة من الحقيقة'];
+const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفايز ٢٠ ثانية بدون ما توقف','تكلّم بالفصحى لحد نهاية اللعبة الجاية','عدّ ٥ دول بعشر ثواني'];
 const titles=['مبتدئ','محتال واعد','ثعلب','صياد الكذبات','داهية','عقل مدبّر','ملك الخداع','أستاذ الفطنة','أسطورة الفطنة'];
 const titleOf=n=>titles[n];
 const goals=[5,10,20,40,80,160,320,640];
@@ -429,7 +429,7 @@ function drawSettings(tab){
     return;
   }
   if(tab==='history'){
-    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">مسح السجل</button>':'<p>ما في مباريات لسا، خلّصوا لعبة وبتظهر هون</p>');
+    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">مسح السجل</button>':'<p>لسا ما في مباريات، خلّصوا لعبة وبتبين هون</p>');
     return;
   }
   panel.innerHTML=head('الإعدادات')+`<button data-s="sound">${muted?'🔇 الصوت: مطفي':'🔊 الصوت: شغّال'}</button>${V?.cfg?'<button data-s="room">🎛️ إعدادات الغرفة</button>':''}<button data-s="history">📜 سجل المباريات (${list.length})</button><button data-s="titles">🏅 تصفير الألقاب</button>`;
@@ -467,7 +467,7 @@ setup:()=>{
   return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من ${V.maxBundles??3}</p><div class="slots">${Array.from({length:V.maxBundles??3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i,pics[i])+`<span>${esc(b.name)}</span>`,b.id,'pack'+(b.questions?'':' soon')+(V.selectedBundles.includes(b.id)?' sel':''),V.confirmed||!b.questions)).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'إلغاء التأكيد':'تأكيد الاختيار','','go',!n))}`);
 },
 begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`),
-pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
+pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>بسحب السؤال…</p>')},
 write:()=>`<section class="stage wr"><div class="sheet">${q()}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${V.shielded?'<p class="note">🛡️ إجابتك محمية بهاد السؤال</p>':V.canShield&&!watching()?btn('shield','🛡️ حماية من التجسّس (مرة وحدة)','',''):''}${answered()}</section>`,
 vote:()=>{
   // نفس الصفحة: لما الكل يصوّت بتتلوّن المربعات مكانها
@@ -733,11 +733,11 @@ body[data-p=vote] .tiles button.sel{box-shadow:0 0 0 5px #ffc53d!important;scale
 </style>`);
 const confetti=()=>{for(let i=0;i<50;i++){const e=document.createElement('i');e.className='fall';e.style.cssText=`left:${Math.random()*100}%;background:${['#ffc53d','#ff6b8b','#4f8ef7','#55d68a'][i%4]};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4800)}};
 const fx=html=>{const d=document.createElement('div');d.className='fx';d.innerHTML=html;document.body.append(d);return d};
-const cheers=['يا وحش! عقلك شغّال 🧠','أسطورة! ما في شي بيفوتك 🔥','كفو! إنت موسوعة ماشية 📚','الله عليك يا ذيب 🐺','ولا غلطة، معلّم! 👑'];
+const cheers=['يا وحش! عقلك شغّال 🧠','أسطورة! ما في إشي بفوتك 🔥','كفو! إنت موسوعة ماشية 📚','الله عليك يا ذيب 🐺','ولا غلطة، معلّم! 👑'];
 const oldSay=say;
 say=x=>{
   if(V?.phase!=='write'||!/صحيح|الصح/.test(x))return oldSay(x);
-  const d=fx(`<div class="card"><div class="em">🎯</div><h2>إجابتك صحيحة!</h2><p>${cheers[Math.floor(Math.random()*cheers.length)]}<br>هلأ اكتب كذبة تخدع فيها أصحابك</p><button class="go">يلا نخدعهم 😈</button></div>`);
+  const d=fx(`<div class="card"><div class="em">🎯</div><h2>إجابتك صحيحة!</h2><p>${cheers[Math.floor(Math.random()*cheers.length)]}<br>هسا اكتب كذبة تخدع فيها أصحابك</p><button class="go">يلا نخدعهم 😈</button></div>`);
   confetti();play([523,659,784,1047]);
   d.querySelector('button').onclick=()=>{d.remove();draft='';const i=document.getElementById('lie');if(i){i.value='';i.focus()}};
 };
@@ -748,7 +748,8 @@ views.vote=()=>{
   if(V.phase==='reveal'&&suspense!==id){
     suspense=id;
     const d=fx(''),won=V.options.some(o=>o.truth&&o.voters.includes(V.me));
-    ['3','2','1'].forEach((n,i)=>setTimeout(()=>{d.innerHTML=`<div><h2 style="color:#fff">مين عرف الصح؟ 🤔</h2><div class="num">${n}</div></div>`;play([300+i*150])},i*800));
+    d.classList.add('cd');
+    ['3','2','1'].forEach((n,i)=>setTimeout(()=>{d.innerHTML=`<div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle class="go" cx="50" cy="50" r="45" pathLength="100"/></svg><b>${n}</b></div><p>مين جابها صح؟</p></div>`;play([300+i*150])},i*800));
     setTimeout(()=>{d.remove();if(won){confetti();play([523,659,784,1047])}},2400);
   }
   return voteView();
@@ -761,5 +762,30 @@ setInterval(()=>{
   // إذا خلص الوقت وفي كتابة ما انبعتت
   if(V.phase==='write'&&left<=1.5&&left>0&&V.mine===null&&!watching()&&draft.trim()&&!busy&&autoSent!==V.code+V.round){autoSent=V.code+V.round;call('lie',{text:draft})}
 },200);
+document.head.insertAdjacentHTML('beforeend',`<style>
+/* ستايل شبابي ناعم */
+.top.game #time:not(:empty){font-size:1.15rem;font-weight:700;max-width:250px;color:#fff;font-variant-numeric:tabular-nums}
+.top.game #time:not(:empty)::after{height:8px;border-radius:99px;background:linear-gradient(to left,#fff,#b9f3e4 var(--p,100%),#ffffff33 0)}
+.top.game #time.hurry:not(:empty){background:none;padding:0;color:#ffd0c7;animation:soft .6s ease-in-out infinite alternate}
+.top.game #time.hurry:not(:empty)::after{background:linear-gradient(to left,#ff8f7d var(--p,100%),#ffffff33 0)}
+@keyframes soft{to{opacity:.65}}
+body:is([data-p=write],[data-p=vote]) .q{border:0;border-radius:24px;box-shadow:0 12px 32px #17142b33;animation:soft-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+body[data-p=vote] .tiles button:not(.right,.wrong,.had,.dim){background:#fff!important;color:#232038;border:0;border-inline-start:7px solid var(--c2,#6c7cf0);border-radius:18px;font-weight:700;box-shadow:0 8px 20px #17142b26!important;animation:soft-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+body[data-p=vote] .tiles button:nth-child(4n+2){--c2:#ef7d95}
+body[data-p=vote] .tiles button:nth-child(4n+3){--c2:#2fb5a3}
+body[data-p=vote] .tiles button:nth-child(4n){--c2:#e9a23b}
+body[data-p=vote] .tiles button:active:not(:disabled){scale:.97}
+body[data-p=vote] .tiles button.sel:not(.right,.wrong){background:#232038!important;color:#fff;scale:1.02;box-shadow:0 0 0 3px #b9f3e4!important}
+@keyframes soft-in{from{opacity:0;translate:0 16px;scale:.97}}
+.fx.cd{background:#17142be6;text-align:center}
+.cd .ring{position:relative;width:170px;height:170px;margin:auto;display:grid;place-items:center}
+.cd svg{position:absolute;inset:0;rotate:-90deg}
+.cd circle{fill:none;stroke:#ffffff1f;stroke-width:5}
+.cd circle.go{stroke:#b9f3e4;stroke-linecap:round;stroke-dasharray:100;animation:drain .8s linear forwards}
+@keyframes drain{to{stroke-dashoffset:100}}
+.cd b{font-size:4.5rem;animation:soft-in .35s cubic-bezier(.2,1.4,.4,1)}
+.cd p{font-size:1.3rem;font-weight:700;margin-top:18px}
+@media(prefers-reduced-motion:reduce){.top.game #time,.q,.tiles button,.cd *{animation:none!important}}
+</style>`);
 </script>
 </body></html>
