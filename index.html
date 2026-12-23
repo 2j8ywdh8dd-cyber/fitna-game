@@ -290,12 +290,24 @@ body.typing[data-p=write] .stage.wr .sheet{gap:18px}
 body.typing[data-p=write] .wr .q{padding:10px 14px}
 body.typing[data-p=write] .wr .q h2{font-size:1.2rem}
 body.typing[data-p=write] .stage.wr>:not(.sheet){display:none}
+/* التجسّس */
+.spy{display:flex;flex-direction:column;gap:8px}
+.spy .names{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.spy .note{overflow-wrap:anywhere}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
 let S=null,V=null,key='',screen='',draft='',busy=false,picked=null,showScores=false,revT,revKey='',voteOpts=[],nm='',mode='create',codeIn='',ready=false,open=null,max=0,ac,muted=false;
 // ترقيم الطلبات لتجاهل الردود المتأخرة
 let sent=0,applied=0;
+let spying=false;
+// صندوق التجسّس: يظهر فقط أثناء التصويت
+const spyBox=()=>{
+  if(V.spy)return `<div class="spy"><p class="note">🔍 إجابة ${esc(V.spy.name)}: <b>${esc(V.spy.text)}</b></p></div>`;
+  if(!V.canSpy||V.mine!==null)return '';
+  const names=V.spyTargets||[];
+  return `<div class="spy">${btn('spyOpen',spying?'إلغاء التجسّس':'🔍 التجسّس','','')}${spying?`<div class="names">${names.length?names.map(n=>btn('spy',esc(n),n,'')).join(''):'<p>ما حدا كتب إجابة تتجسّس عليها</p>'}</div>`:''}</div>`;
+};
 let invite=new URLSearchParams(location.search).get('code')||'';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -405,7 +417,7 @@ vote:()=>{
     let cls='',off=o.own||V.mine!==null||watching(),sel=(V.mine??picked)===o.k;
     if(done){const x=V.options.find(y=>y.text===o.text);cls=x?.truth?'right':x?.voters.includes(V.me)?'wrong':'dim';off=true;sel=false}
     return btn('vote',esc(o.text)+(o.own?' (إجابتك)':''),o.k??i,(sel?'sel ':'')+cls,off).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)}).join('');
-  return scr(q(),`<h2>${done?'الإجابة الصح بالأخضر':'وين الإجابة الصح؟'}</h2><div class="tiles">${tiles}</div>${dock(answered(done))}`)},
+  return scr(q(),`<h2>${done?'الإجابة الصح بالأخضر':'وين الإجابة الصح؟'}</h2><div class="tiles">${tiles}</div>${done?'':spyBox()}${dock(answered(done))}`)},
 reveal:()=>{
   track();
   const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0);
@@ -479,7 +491,7 @@ function render(){
   const p=V?(rk&&!showScores?'vote':V.phase):'home';document.body.dataset.p=p;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--tone').trim();const k=V?JSON.stringify({...V,time:0}):'home',changed=p!==screen;
   if(k!==key){
     key=k;
-    if(changed){draft=V?.mine&&p==='write'?V.mine:'';open=null;max=0}
+    if(changed){draft=V?.mine&&p==='write'?V.mine:'';open=null;max=0;spying=false}
     const html=topbar()+`<div class="page${changed?' in':''}">${views[p]()}</div>`;
     if(changed){document.body.classList.remove('typing');app.innerHTML=html;screen=p;scrollTo(0,0);celebrate(p)}
     else{const x=document.createElement('template');x.innerHTML=html;morph(app,x.content)}
@@ -534,6 +546,7 @@ app.addEventListener('click',async e=>{
   if(a==='mode'){mode=v;return redraw()}
   if((a==='create'||a==='join')&&!nm.trim())return say('اكتب اسمك');
   if(a==='join'&&!val('code').trim())return say('اكتب رمز الغرفة');
+  if(a==='spyOpen'){spying=!spying;return redraw()}
   if(a==='cat'){open=open===v?null:v;return redraw()}
   if(a==='share'){
     const url=location.origin+location.pathname+'?code='+V.code;
@@ -553,7 +566,8 @@ app.addEventListener('click',async e=>{
     character:()=>({character:v}),
     selectPackage:()=>({bundleId:v}),
     lie:()=>({text:val('lie')}),
-    vote:()=>({k:+v})
+    vote:()=>({k:+v}),
+    spy:()=>({target:v})
   };
   try{await call(a,extra[a]?.()||{})}finally{busy=false;if(a==='vote'){picked=null;redraw()}else b.disabled=false}
 });
