@@ -677,27 +677,35 @@ views.vote=()=>{
   box.content.querySelector('.dock').innerHTML=missed.length?`<p class="note">ما جاوب: ${missed.join('، ')}</p>`:'';
   return box.innerHTML;
 };
-// مربعات الشخصيات فوق، والمنقطع ينطفي
+// مربعات اللاعبين تحت الشريط الأخضر، والمنقطع أسود
 document.head.insertAdjacentHTML('beforeend',`<style>
 .roster{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
 .roster div{width:58px;padding:5px 2px;border-radius:14px;background:#fff;color:var(--ink);line-height:1.3;font-size:.68rem;overflow-wrap:anywhere}
 .roster span{display:block;font-size:1.5rem}
-.roster .off{background:#ffffff33;color:#fff}
+.roster div.off{background:#111;color:#fff;box-shadow:none}
 .roster .off span{filter:grayscale(1);opacity:.35}
 .roster small{display:block;font-size:.6rem}
-body[data-p=vote] .stage>.roster,body[data-p=vote] .stage>.q{margin-bottom:auto}
+.roster div.done{background:#d5f4df;color:var(--ink);box-shadow:inset 0 0 0 2px #55a981}
+.roster b{display:block;color:#2a8f57;line-height:1.2;min-height:1.2em}
 </style>`);
 let roster={code:'',list:new Map()};
 const rosterBox=()=>{
   if(roster.code!==V.code)roster={code:V.code,list:new Map()};
   const here=new Set(V.players.map(p=>p.name));
-  V.players.forEach(p=>roster.list.set(p.name,{c:p.character,on:p.online!==false}));
+  V.players.forEach(p=>roster.list.set(p.name,{c:p.character,on:p.online!==false,done:!!p.answered}));
   roster.list.forEach((x,n)=>{if(!here.has(n))x.on=false});
-  return `<div class="roster">${[...roster.list].map(([n,x],i)=>`<div id="ro-${i}" class="${x.on?'':'off'}"><span>${esc(x.c)}</span>${esc(n)}${x.on?'':'<small>غير متصل</small>'}</div>`).join('')}</div>`;
+  return `<div class="roster">${[...roster.list].map(([n,x],i)=>`<div id="ro-${i}" class="${!x.on?'off':x.done?'done':''}"><span>${esc(x.c)}</span>${esc(n)}${x.on?`<b>${x.done?'✓':'…'}</b>`:'<small>غير متصل</small>'}</div>`).join('')}</div>`;
 };
 ['write','vote'].forEach(name=>{
   const old=views[name];
-  views[name]=()=>old().replace(/<section class="stage[^"]*">/,tag=>tag+rosterBox());
+  views[name]=()=>{
+    const box=document.createElement('template');
+    box.innerHTML=old();
+    const squares=rosterBox(),names=box.content.querySelector('.ansd .ppl');
+    if(names)names.outerHTML=squares;
+    else box.content.querySelector('.dock')?.insertAdjacentHTML('beforeend',squares);
+    return box.innerHTML;
+  };
 });
 const oldLobby=views.lobby;
 views.lobby=()=>{roster={code:'',list:new Map()};return oldLobby()};
