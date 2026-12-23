@@ -303,6 +303,10 @@ body.typing[data-p=write] .stage.wr>:not(.sheet){display:none}
 #settings article div{display:flex;justify-content:space-between;padding:3px 0}
 #settings .mine{font-weight:800}
 #settings p{text-align:center;color:var(--mute)}
+#settings h4{margin:12px 0 4px}
+#settings .opts{display:flex;gap:6px}
+#settings .opts button{margin:0;flex:1}
+#settings .opts button.sel{background:var(--tone);color:#fff}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -416,19 +420,31 @@ panel.id='settings';document.body.append(panel);
 function drawSettings(tab){
   const list=load('fitna-history',[]);
   const head=(title,back)=>`<header>${back?'<button data-s="main">→ رجوع</button>':'<span></span>'}<b>${title}</b><button data-s="close" aria-label="إغلاق">✕</button></header>`;
+  if(tab==='room'&&V?.cfg){
+    const c=V.cfg,can=V.isHost&&(V.phase==='lobby'||V.phase==='over');
+    const row=(title,opt,list,label)=>`<h4>${title}</h4><div class="opts">${list.map(v=>`<button data-s="cfg" data-o="${opt}" data-v="${v}" class="${c[opt]===v?'sel':''}" ${can?'':'disabled'}>${label(v)}</button>`).join('')}</div>`;
+    panel.innerHTML=head('إعدادات الغرفة',true)+row('عدد الجولات','rounds',[5,10,15],v=>v)+row('وقت كتابة الكذبة','write',[30,60,90],v=>v+' ثانية')+row('وقت التصويت','vote',[20,30,45],v=>v+' ثانية')+row('الجولة الأخيرة بنقاط مضاعفة','double',[true,false],v=>v?'شغّالة':'مطفية')+(can?'':'<p>المضيف بس بيقدر يغيّرها، قبل بداية اللعبة</p>');
+    return;
+  }
   if(tab==='history'){
     panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">مسح السجل</button>':'<p>ما في مباريات لسا، خلّصوا لعبة وبتظهر هون</p>');
     return;
   }
-  panel.innerHTML=head('الإعدادات')+`<button data-s="sound">${muted?'🔇 الصوت: مطفي':'🔊 الصوت: شغّال'}</button><button data-s="history">📜 سجل المباريات (${list.length})</button><button data-s="titles">🏅 تصفير الألقاب</button>`;
+  panel.innerHTML=head('الإعدادات')+`<button data-s="sound">${muted?'🔇 الصوت: مطفي':'🔊 الصوت: شغّال'}</button>${V?.cfg?'<button data-s="room">🎛️ إعدادات الغرفة</button>':''}<button data-s="history">📜 سجل المباريات (${list.length})</button><button data-s="titles">🏅 تصفير الألقاب</button>`;
 }
 function openSettings(){drawSettings();panel.showModal()}
-panel.addEventListener('click',e=>{
+panel.addEventListener('click',async e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const s=b.dataset.s;
   if(s==='close')return panel.close();
   if(s==='main')return drawSettings();
   if(s==='history')return drawSettings('history');
+  if(s==='room')return drawSettings('room');
+  if(s==='cfg'){
+    const o=b.dataset.o,v=o==='double'?b.dataset.v==='true':+b.dataset.v;
+    await call('config',{opt:o,val:v});
+    return drawSettings('room');
+  }
   if(s==='sound'){muted=!muted;try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(x){}return drawSettings()}
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';return}
   if(s==='clear'){store('fitna-history',[]);return drawSettings('history')}
@@ -502,7 +518,7 @@ function topbar(){
   if(!V)return `<div class="top"><span></span>${sound}</div>`;
   const inGame=!['lobby','setup','over'].includes(V.phase);
   if(inGame){
-    const n=V.round>V.rounds?'سؤال فاصل':V.round?`الجولة ${V.round} من ${V.rounds}`:`استعدوا، الجولات ${V.rounds}`;
+    const n=V.round>V.rounds?'سؤال فاصل':V.round?`الجولة ${V.round} من ${V.rounds}${V.double?' 🔥×2':''}`:`استعدوا، الجولات ${V.rounds}`;
     return `<div class="top game">${sound}<div class="round">${n}<span id="time"></span></div>${btn('leave','✕','','exit')}</div>`;
   }
   const back=V.phase==='over'?'':btn('back','←','','back');
