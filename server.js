@@ -60,7 +60,7 @@ try{
       id:b.id||uid(),
       name:b.name||'باقة جديدة',
       image:clean(b.image,500),
-      questions:(b.questions||[]).map(q=>({q:clean(q.q,200),a:clean(q.a,60)}))
+      questions:(b.questions||[]).map(q=>({q:clean(q.q,500),a:clean(q.a,60)}))
     }))
   }));
 }catch(e){
@@ -192,6 +192,12 @@ if(!series){series={id:uid(),name:'مسلسلات',bundles:[]};cats.push(series)
 SEED['مسلسلات']=SERIES;
 for(const name of Object.keys(SERIES))
   if(!series.bundles.some(b=>b.name===name))series.bundles.push({id:uid(),name,image:'',questions:[]});
+
+// ===== أسئلة بالصورة: حط رابط الصورة بآخر نص السؤال =====
+SEED['صور']={'أعلام بالصورة':"هذا علم أي دولة؟ https://flagcdn.com/w640/jp.png|اليابان;هذا علم أي دولة؟ https://flagcdn.com/w640/br.png|البرازيل;هذا علم أي دولة؟ https://flagcdn.com/w640/ca.png|كندا;هذا علم أي دولة؟ https://flagcdn.com/w640/ch.png|سويسرا;هذا علم أي دولة؟ https://flagcdn.com/w640/se.png|السويد;هذا علم أي دولة؟ https://flagcdn.com/w640/no.png|النرويج;هذا علم أي دولة؟ https://flagcdn.com/w640/fi.png|فنلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/dk.png|الدنمارك;هذا علم أي دولة؟ https://flagcdn.com/w640/gr.png|اليونان;هذا علم أي دولة؟ https://flagcdn.com/w640/pt.png|البرتغال;هذا علم أي دولة؟ https://flagcdn.com/w640/ar.png|الأرجنتين;هذا علم أي دولة؟ https://flagcdn.com/w640/uy.png|الأوروغواي;هذا علم أي دولة؟ https://flagcdn.com/w640/cl.png|تشيلي;هذا علم أي دولة؟ https://flagcdn.com/w640/pe.png|بيرو;هذا علم أي دولة؟ https://flagcdn.com/w640/co.png|كولومبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/mx.png|المكسيك;هذا علم أي دولة؟ https://flagcdn.com/w640/cu.png|كوبا;هذا علم أي دولة؟ https://flagcdn.com/w640/jm.png|جامايكا;هذا علم أي دولة؟ https://flagcdn.com/w640/za.png|جنوب أفريقيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ke.png|كينيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ng.png|نيجيريا;هذا علم أي دولة؟ https://flagcdn.com/w640/gh.png|غانا;هذا علم أي دولة؟ https://flagcdn.com/w640/et.png|إثيوبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/in.png|الهند;هذا علم أي دولة؟ https://flagcdn.com/w640/pk.png|باكستان;هذا علم أي دولة؟ https://flagcdn.com/w640/bd.png|بنغلاديش;هذا علم أي دولة؟ https://flagcdn.com/w640/np.png|نيبال;هذا علم أي دولة؟ https://flagcdn.com/w640/lk.png|سريلانكا;هذا علم أي دولة؟ https://flagcdn.com/w640/th.png|تايلاند;هذا علم أي دولة؟ https://flagcdn.com/w640/vn.png|فيتنام;هذا علم أي دولة؟ https://flagcdn.com/w640/kr.png|كوريا الجنوبية;هذا علم أي دولة؟ https://flagcdn.com/w640/cn.png|الصين;هذا علم أي دولة؟ https://flagcdn.com/w640/mn.png|منغوليا;هذا علم أي دولة؟ https://flagcdn.com/w640/kz.png|كازاخستان;هذا علم أي دولة؟ https://flagcdn.com/w640/my.png|ماليزيا;هذا علم أي دولة؟ https://flagcdn.com/w640/id.png|إندونيسيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ph.png|الفلبين;هذا علم أي دولة؟ https://flagcdn.com/w640/au.png|أستراليا;هذا علم أي دولة؟ https://flagcdn.com/w640/nz.png|نيوزيلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/tr.png|تركيا"};
+let pics=cats.find(c=>c.name==='صور');
+if(!pics){pics={id:uid(),name:'صور',bundles:[]};cats.push(pics);}
+if(!pics.bundles.some(b=>b.name==='أعلام بالصورة'))pics.bundles.push({id:uid(),name:'أعلام بالصورة',image:'',questions:[]});
 
 for(const c of cats){
   for(const b of c.bundles){
@@ -532,7 +538,9 @@ function view(r,i){
   }
 
   if(r.q){
-    v.question=r.q.q;
+    const img=r.q.q.match(/(https:\/\/|\/img\/)\S+/)?.[0]||'';
+    v.img=img;
+    v.question=r.q.q.replace(img,'').trim()||'شو هاد؟';
     v.cat=r.cat;
     v.bundleName=r.bundleName;
   }
@@ -767,7 +775,7 @@ function admin(b,key){
         name:clean(x.name,50)||fail('اسم الباقة مطلوب'),
         image:clean(x.image,500),
         questions:(x.questions||[]).map(q=>({
-          q:clean(q.q,200)||fail('السؤال فارغ'),
+          q:clean(q.q,500)||fail('السؤال فارغ'),
           a:clean(q.a,60)||fail('الإجابة فارغة')
         }))
       }))
@@ -793,6 +801,12 @@ http.createServer((req,res)=>{
   };
 
   if(req.method==='GET'){
+    // صورك الخاصة: حطها بمجلد img جنب server.js
+    const pic=url.match(/^\/img\/([\w-]+)\.(jpg|jpeg|png|webp)$/i);
+    if(pic){
+      try{ return send(200,fs.readFileSync(path.join(__dirname,'img',pic[1]+'.'+pic[2])),'image/'+pic[2].toLowerCase().replace('jpg','jpeg')); }
+      catch(e){ return send(404,'404','text/plain'); }
+    }
     const f={'/':'index.html','/admin':'admin.html'}[url];
     try{
       return f
