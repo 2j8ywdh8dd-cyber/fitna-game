@@ -323,4 +323,85 @@ render=function(){
 redraw();
 })();
 </script>
+<!-- فِطنة: تصميم «ليلة سمر» -->
+<style>
+/* حافة الشاشة العلوية: المحتوى لا يظهر تحت الساعة */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0e2233;z-index:20}
+/* الخلفية: هلال ومدينة، ولون يتغير مع كل مرحلة */
+body{--a:#2fbf9f;--b:#7d6ad6}
+body[data-p=write]{--a:#4a8fe0;--b:#2fbf9f}
+body[data-p=vote]{--a:#a55fd0;--b:#e0607e}
+body[data-p=reveal]{--a:#e6a95c;--b:#2fbf9f}
+#sky em:nth-of-type(1){background:radial-gradient(closest-side,var(--a),transparent)}
+#sky em:nth-of-type(2){background:radial-gradient(closest-side,var(--b),transparent)}
+#sky svg{width:30px;opacity:.45!important}
+#moon{position:absolute;top:calc(100px + env(safe-area-inset-top));left:14%;width:46px;height:46px;border-radius:50%;box-shadow:inset -12px 6px 0 #ffe3a3;opacity:.55}
+#city{position:absolute;bottom:0;left:0;right:0;height:120px;background:#0b1b29;opacity:.7;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V80h30V62h24v18h16V40l5-16 5 16v40h20a28 28 0 0 1 56 0h24V55h30v30h20V30l5-18 5 18v55h22a35 35 0 0 1 70 0h14V66h30v16h24v38z'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V80h30V62h24v18h16V40l5-16 5 16v40h20a28 28 0 0 1 56 0h24V55h30v30h20V30l5-18 5 18v55h22a35 35 0 0 1 70 0h14V66h30v16h24v38z'/%3E%3C/svg%3E") center/100% 100%}
+/* ترتيب وراحة */
+.top{border:0;background:none;min-height:64px;margin-bottom:6px}
+.top:not(:has(button,.code)){visibility:hidden}
+.dock{background:linear-gradient(transparent,#132f3d 35%);padding-top:22px}
+small{align-self:center;color:#ffe3a3;padding:5px 16px}
+.row{padding:10px 14px}
+.q{border-width:1px;padding:30px 18px;border-radius:28px 28px 12px 12px}
+.grid{gap:12px}
+/* الشخصيات أكبر */
+.grid>button[data-a=character]{min-height:0;aspect-ratio:1;font-size:2.5rem;padding:0;border-radius:24px}
+.grid>button[data-a=character].sel{transform:scale(1.06)}
+/* التصنيفات */
+.cat{align-items:center;padding:12px 14px;border-radius:20px;border-inline-start:5px solid var(--c)}
+.ci{display:inline-grid;place-items:center;width:44px;height:44px;margin-inline-end:12px;border-radius:14px;background:color-mix(in srgb,var(--c) 30%,transparent);font-size:1.5rem}
+.grid>button[data-a=selectPackage]{min-height:88px}
+/* شريط الوقت */
+#tbar{position:fixed;top:env(safe-area-inset-top);right:0;height:4px;background:var(--gold);z-index:21;transition:width 1s linear}
+.tip{color:var(--dim);font-size:.95rem}
+.cheer{background:#ffc95c22;border:1px solid #ffc95c88;border-radius:18px;padding:12px;font-weight:800;color:#ffe3a3;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+</style>
+<script>
+(()=>{
+document.getElementById('sky')?.insertAdjacentHTML('beforeend','<div id="moon"></div><div id="city"></div>');
+const bar=document.createElement('div');bar.id='tbar';document.body.append(bar);
+
+// تذكّر اسم اللاعب
+try{nm=nm||localStorage.getItem('fitna-name')||''}catch(e){}
+app.addEventListener('input',e=>{if(e.target.id==='name')try{localStorage.setItem('fitna-name',e.target.value)}catch(x){}});
+
+const icons={'إسلاميات':['🕌','#3ddc97'],'ألغاز ومضحكات':['🧩','#e0607e'],'رياضة':['⚽','#6fb7ff'],'تاريخ':['🏛️','#d9a86c'],'عربي':['📜','#ffc95c'],'جغرافيا':['🌍','#3fb8af'],'علوم':['🔬','#a98bff']};
+const setup=views.setup;
+views.setup=()=>V.cats.reduce((h,c)=>{
+  const [i,col]=icons[c.name]||['✨','#ffc95c'];
+  return h.replace(`data-a="cat" data-v="${esc(c.id)}"`,`data-a="cat" data-v="${esc(c.id)}" style="--c:${col}"`)
+    .replace(`<span>${esc(c.name)}</span>`,`<span><b class="ci">${i}</b>${esc(c.name)}</span>`);
+},setup());
+
+const tips=['الكذبة القصيرة تنطلي أكثر 😏','اكتبها كأنك متأكد مية بالمية','فكّر: شو ممكن يصدّق صاحبك؟','لا تضحك… رح ينكشف أمرك','خلّي كذبتك قريبة من الحقيقة'];
+const write=views.write;
+views.write=()=>write()+(V.mine===null&&!watching()?`<p class="tip">${tips[V.round%tips.length]}</p>`:'');
+
+// لحظة تشجيع عند كشف الإجابة
+const reveal=views.reveal;
+views.reveal=()=>{
+  const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((n,o)=>n+o.voters.length,0);
+  const right=V.options.some(o=>o.truth&&o.voters.includes(V.me));
+  const msg=[right&&'🎯 عرفتها صح!',fooled&&`😈 وقع بفخّك: ${fooled}`].filter(Boolean).join('  ')||'🔥 الجولة الجاية إلك';
+  return `<div class="cheer">${msg}</div>`+reveal();
+};
+
+const top0=topbar;
+topbar=()=>top0().replace('الجولة 0 من','استعدوا، الجولات');
+
+let max=0,last='';
+const draw=render;
+render=function(){
+  draw();
+  const p=V?V.phase:'home',t=V?.time||0;
+  document.body.dataset.p=p;
+  if(p!==last){last=p;max=0}
+  max=Math.max(max,t);
+  bar.style.width=max?t/max*100+'%':'0';
+};
+redraw();
+})();
+</script>
 </body></html>
