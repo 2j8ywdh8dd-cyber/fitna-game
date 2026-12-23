@@ -304,4 +304,64 @@ render=function(){
 redraw();
 })();
 </script>
+<style>
+/* علامة الصح الجديدة */
+.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
+  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
+.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.yes{display:inline-block;vertical-align:middle}
+</style>
+<script>
+for(const k of ['lobby','setup']){
+  const old=views[k];
+  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
+}
+redraw();
+</script>
+<style>
+/* علامة الصح الجديدة */
+.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
+  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
+.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.yes{display:inline-block;vertical-align:middle}
+</style>
+<script>
+for(const k of ['lobby','setup']){
+  const old=views[k];
+  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
+}
+redraw();
+</script>
+<style>
+/* علامة الصح الجديدة */
+.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
+  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
+.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.yes{display:inline-block;vertical-align:middle}
+</style>
+<script>
+for(const k of ['lobby','setup']){
+  const old=views[k];
+  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
+}
+redraw();
+</script>
+<style>
+/* علامة الصح الجديدة */
+.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
+  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
+.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.yes{display:inline-block;vertical-align:middle}
+</style>
+<script>
+for(const k of ['lobby','setup']){
+  const old=views[k];
+  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
+}
+redraw();
+</script>
 </body></html>
