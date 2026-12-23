@@ -405,7 +405,7 @@ function tick(r){
 
 function beginIfConfirmed(r){
   if(!r.players.every(x=>x.confirmed))return;
-  r.players.forEach(x=>{ x.score=0; x.spyUsed=false; x.spy=null; });
+  r.players.forEach(x=>{ x.score=0; x.spyUsed=false; x.spy=null; x.shieldUsed=false; x.shield=null; });
   Object.assign(r,{round:0,q:null,lies:{},votes:{},gain:{},opts:[]});
   phase(r,'begin');
 }
@@ -485,6 +485,8 @@ function view(r,i){
   if(r.phase==='write'){
     v.mine=r.lies[i]??null;
     v.done=Object.keys(r.lies).length;
+    v.canShield=!r.players[i].shieldUsed;
+    v.shielded=r.players[i].shield===r.round;
   }
 
   if(r.phase==='vote'){
@@ -496,7 +498,7 @@ function view(r,i){
     const me=r.players[i];
     v.canSpy=!me.spyUsed&&me.score>=SPY_SCORE;
     if(v.canSpy)v.spyTargets=r.players.filter((x,j)=>j!==i&&r.lies[j]!==undefined).map(x=>x.name);
-    if(me.spy?.round===r.round)v.spy={name:me.spy.name,text:me.spy.text};
+    if(me.spy?.round===r.round)v.spy={name:me.spy.name,text:me.spy.text,blocked:!!me.spy.blocked};
   }
 
   if(r.phase==='reveal'){
@@ -586,6 +588,8 @@ if(url==='/api/restart'){
     p.ready=false;
     p.spyUsed=false;
     p.spy=null;
+    p.shieldUsed=false;
+    p.shield=null;
   });
 
   phase(r,'begin');
@@ -659,6 +663,12 @@ if(url==='/api/restart'){
     if(r.votes[i]!==undefined)fail('صوّت بالفعل');
     r.votes[i]=k;
 
+  }else if(url==='/api/shield'){
+    need('write');
+    if(p.shieldUsed)fail('استخدمت الحماية من قبل');
+    p.shieldUsed=true;
+    p.shield=r.round;
+
   }else if(url==='/api/spy'){
     need('vote');
     if(p.score<SPY_SCORE)fail('التجسس يتفعل عند '+SPY_SCORE+' نقطة',403);
@@ -667,7 +677,10 @@ if(url==='/api/restart'){
     if(j<0||j===i)fail('اختر لاعباً آخر');
     if(r.lies[j]===undefined)fail('هذا اللاعب لم يكتب إجابة، اختر غيره');
     p.spyUsed=true;
-    p.spy={round:r.round,name:r.players[j].name,text:r.lies[j]};
+    const target=r.players[j];
+    p.spy=target.shield===r.round
+      ?{round:r.round,name:target.name,blocked:true}
+      :{round:r.round,name:target.name,text:r.lies[j]};
 
   }else if(url!=='/api/state'){
     fail('غير موجود',404);
