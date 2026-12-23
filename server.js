@@ -194,19 +194,34 @@ for(const name of Object.keys(SERIES))
   if(!series.bundles.some(b=>b.name===name))series.bundles.push({id:uid(),name,image:'',questions:[]});
 
 // ===== أسئلة بالصورة: حط رابط الصورة بآخر نص السؤال =====
-SEED['صور']={'أعلام بالصورة':"هذا علم أي دولة؟ https://flagcdn.com/w640/jp.png|اليابان;هذا علم أي دولة؟ https://flagcdn.com/w640/br.png|البرازيل;هذا علم أي دولة؟ https://flagcdn.com/w640/ca.png|كندا;هذا علم أي دولة؟ https://flagcdn.com/w640/ch.png|سويسرا;هذا علم أي دولة؟ https://flagcdn.com/w640/se.png|السويد;هذا علم أي دولة؟ https://flagcdn.com/w640/no.png|النرويج;هذا علم أي دولة؟ https://flagcdn.com/w640/fi.png|فنلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/dk.png|الدنمارك;هذا علم أي دولة؟ https://flagcdn.com/w640/gr.png|اليونان;هذا علم أي دولة؟ https://flagcdn.com/w640/pt.png|البرتغال;هذا علم أي دولة؟ https://flagcdn.com/w640/ar.png|الأرجنتين;هذا علم أي دولة؟ https://flagcdn.com/w640/uy.png|الأوروغواي;هذا علم أي دولة؟ https://flagcdn.com/w640/cl.png|تشيلي;هذا علم أي دولة؟ https://flagcdn.com/w640/pe.png|بيرو;هذا علم أي دولة؟ https://flagcdn.com/w640/co.png|كولومبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/mx.png|المكسيك;هذا علم أي دولة؟ https://flagcdn.com/w640/cu.png|كوبا;هذا علم أي دولة؟ https://flagcdn.com/w640/jm.png|جامايكا;هذا علم أي دولة؟ https://flagcdn.com/w640/za.png|جنوب أفريقيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ke.png|كينيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ng.png|نيجيريا;هذا علم أي دولة؟ https://flagcdn.com/w640/gh.png|غانا;هذا علم أي دولة؟ https://flagcdn.com/w640/et.png|إثيوبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/in.png|الهند;هذا علم أي دولة؟ https://flagcdn.com/w640/pk.png|باكستان;هذا علم أي دولة؟ https://flagcdn.com/w640/bd.png|بنغلاديش;هذا علم أي دولة؟ https://flagcdn.com/w640/np.png|نيبال;هذا علم أي دولة؟ https://flagcdn.com/w640/lk.png|سريلانكا;هذا علم أي دولة؟ https://flagcdn.com/w640/th.png|تايلاند;هذا علم أي دولة؟ https://flagcdn.com/w640/vn.png|فيتنام;هذا علم أي دولة؟ https://flagcdn.com/w640/kr.png|كوريا الجنوبية;هذا علم أي دولة؟ https://flagcdn.com/w640/cn.png|الصين;هذا علم أي دولة؟ https://flagcdn.com/w640/mn.png|منغوليا;هذا علم أي دولة؟ https://flagcdn.com/w640/kz.png|كازاخستان;هذا علم أي دولة؟ https://flagcdn.com/w640/my.png|ماليزيا;هذا علم أي دولة؟ https://flagcdn.com/w640/id.png|إندونيسيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ph.png|الفلبين;هذا علم أي دولة؟ https://flagcdn.com/w640/au.png|أستراليا;هذا علم أي دولة؟ https://flagcdn.com/w640/nz.png|نيوزيلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/tr.png|تركيا"};
-let pics=cats.find(c=>c.name==='صور');
-if(!pics){pics={id:uid(),name:'صور',bundles:[]};cats.push(pics);}
-if(!pics.bundles.some(b=>b.name==='أعلام بالصورة'))pics.bundles.push({id:uid(),name:'أعلام بالصورة',image:'',questions:[]});
-
+const FLAG_PICS={'أعلام بالصورة':"هذا علم أي دولة؟ https://flagcdn.com/w640/jp.png|اليابان;هذا علم أي دولة؟ https://flagcdn.com/w640/br.png|البرازيل;هذا علم أي دولة؟ https://flagcdn.com/w640/ca.png|كندا;هذا علم أي دولة؟ https://flagcdn.com/w640/ch.png|سويسرا;هذا علم أي دولة؟ https://flagcdn.com/w640/se.png|السويد;هذا علم أي دولة؟ https://flagcdn.com/w640/no.png|النرويج;هذا علم أي دولة؟ https://flagcdn.com/w640/fi.png|فنلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/dk.png|الدنمارك;هذا علم أي دولة؟ https://flagcdn.com/w640/gr.png|اليونان;هذا علم أي دولة؟ https://flagcdn.com/w640/pt.png|البرتغال;هذا علم أي دولة؟ https://flagcdn.com/w640/ar.png|الأرجنتين;هذا علم أي دولة؟ https://flagcdn.com/w640/uy.png|الأوروغواي;هذا علم أي دولة؟ https://flagcdn.com/w640/cl.png|تشيلي;هذا علم أي دولة؟ https://flagcdn.com/w640/pe.png|بيرو;هذا علم أي دولة؟ https://flagcdn.com/w640/co.png|كولومبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/mx.png|المكسيك;هذا علم أي دولة؟ https://flagcdn.com/w640/cu.png|كوبا;هذا علم أي دولة؟ https://flagcdn.com/w640/jm.png|جامايكا;هذا علم أي دولة؟ https://flagcdn.com/w640/za.png|جنوب أفريقيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ke.png|كينيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ng.png|نيجيريا;هذا علم أي دولة؟ https://flagcdn.com/w640/gh.png|غانا;هذا علم أي دولة؟ https://flagcdn.com/w640/et.png|إثيوبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/in.png|الهند;هذا علم أي دولة؟ https://flagcdn.com/w640/pk.png|باكستان;هذا علم أي دولة؟ https://flagcdn.com/w640/bd.png|بنغلاديش;هذا علم أي دولة؟ https://flagcdn.com/w640/np.png|نيبال;هذا علم أي دولة؟ https://flagcdn.com/w640/lk.png|سريلانكا;هذا علم أي دولة؟ https://flagcdn.com/w640/th.png|تايلاند;هذا علم أي دولة؟ https://flagcdn.com/w640/vn.png|فيتنام;هذا علم أي دولة؟ https://flagcdn.com/w640/kr.png|كوريا الجنوبية;هذا علم أي دولة؟ https://flagcdn.com/w640/cn.png|الصين;هذا علم أي دولة؟ https://flagcdn.com/w640/mn.png|منغوليا;هذا علم أي دولة؟ https://flagcdn.com/w640/kz.png|كازاخستان;هذا علم أي دولة؟ https://flagcdn.com/w640/my.png|ماليزيا;هذا علم أي دولة؟ https://flagcdn.com/w640/id.png|إندونيسيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ph.png|الفلبين;هذا علم أي دولة؟ https://flagcdn.com/w640/au.png|أستراليا;هذا علم أي دولة؟ https://flagcdn.com/w640/nz.png|نيوزيلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/tr.png|تركيا"};
 for(const c of cats){
   for(const b of c.bundles){
-    const s=SEED[c.name]?.[b.name];
+    const s=SEED[c.name]?.[b.name==='أعلام'?'أعلام الدول':b.name];
     if(s&&!b.questions.length){
       b.questions=s.split(';').map(x=>{
         const [q,a]=x.split('|');
         return {q,a};
       });
+    }
+  }
+}
+
+// ===== دمج صور الأعلام مع باقة «أعلام» في الجغرافيا =====
+{
+  const geo=cats.find(c=>c.name==='جغرافيا');
+  const flags=geo?.bundles.find(b=>b.name==='أعلام'||b.name==='أعلام الدول');
+  if(flags){
+    flags.name='أعلام';
+    const have=new Set(flags.questions.map(q=>q.q));
+    for(const x of FLAG_PICS['أعلام بالصورة'].split(';')){
+      const [q,a]=x.split('|');
+      if(!have.has(q))flags.questions.push({q,a});
+    }
+    const pics=cats.find(c=>c.name==='صور');
+    if(pics){
+      pics.bundles=pics.bundles.filter(b=>b.name!=='أعلام بالصورة');
+      if(!pics.bundles.length)cats.splice(cats.indexOf(pics),1);
     }
   }
 }
