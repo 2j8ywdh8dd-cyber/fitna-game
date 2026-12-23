@@ -135,7 +135,12 @@ app.addEventListener('click',async e=>{
   if((a==='leave'&&v!=='new'||a==='kick')&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟';return}
   if(a==='leave'){busy=true;await call('leave');busy=false;return reset()}
   busy=true;b.disabled=true;
-  await call(a,{create:()=>({name:nm}),join:()=>({name:nm,code:val('code')}),kick:()=>({target:+v}),character:()=>({character:v}),selectPackage:()=>({bundleId:v}),lie:()=>({text:val('lie')}),vote:()=>({k:+v})}[a]?.());
+  kick:()=>({target:+v}),
+character:()=>({character:v}),
+selectPackage:()=>({bundleId:v}),
+lie:()=>({text:val('lie')}),
+vote:()=>({k:+v}),
+restart:()=>({})
   b.disabled=false;busy=false;
 });
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
