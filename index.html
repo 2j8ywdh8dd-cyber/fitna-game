@@ -325,6 +325,17 @@ body[data-p=vote] .dock .ppl span{box-shadow:0 2px 8px #0002}
 .tiles .by i,.tiles .vs i{font-style:normal;font-size:.75rem;border-radius:8px;padding:0 8px}
 .tiles .by i{background:#1f2b3a;color:#fff}
 .tiles .vs i{background:#fff;color:#1f2b3a}
+/* حركة الجواب الصح: تبدأ فورًا */
+.tiles button.right,.tiles button.right:disabled{position:relative;overflow:hidden;isolation:isolate;z-index:1;animation:okpop .7s cubic-bezier(.2,1.6,.4,1) both,okring 1.2s .15s ease-out 2}
+.tiles button.right::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff8c 50%,transparent 65%);translate:-110% 0;animation:okshine .9s .25s ease-out}
+.tiles button.right::before{content:"✨";position:absolute;top:4px;inset-inline-start:8px;font-size:1.2rem;animation:okstar .8s .1s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes okpop{0%{scale:.9}55%{scale:1.08}100%{scale:1}}
+@keyframes okring{0%{box-shadow:0 0 0 0 #55a981cc}100%{box-shadow:0 0 0 18px #55a98100}}
+@keyframes okshine{to{translate:110% 0}}
+@keyframes okstar{from{scale:0;rotate:-90deg}}
+.tiles button.right .vs,.tiles .by{animation:oknames .4s .2s ease-out both}
+@keyframes oknames{from{opacity:0;translate:0 8px}}
+@media (prefers-reduced-motion:reduce){.tiles button.right,.tiles button.right::before,.tiles button.right::after,.tiles .by,.tiles .vs{animation:none!important}}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
