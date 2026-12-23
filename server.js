@@ -462,7 +462,30 @@ function api(url,b){
   const host=()=>{ if(i!==0)fail('هذا الإجراء للمضيف فقط',403); };
   const p=r.players[i];
 
-  if(url==='/api/kick'){
+if(url==='/api/restart'){
+  host();
+  need('over');
+
+  r.round=0;
+  r.q=null;
+  r.cat='';
+  r.bundleName='';
+  r.chooser=0;
+
+  r.lies={};
+  r.votes={};
+  r.gain={};
+  r.opts=[];
+  r.used.clear();
+
+  r.players.forEach(p=>{
+    p.score=0;
+    p.ready=false;
+  });
+
+  phase(r,'begin');
+
+}else if(url==='/api/kick'){
     host();
     kick(r,Number(b.target));
 
