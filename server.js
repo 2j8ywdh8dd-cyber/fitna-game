@@ -205,15 +205,58 @@ for(const c of cats){
   }
 }
 
+// إعدادات الغرفة (يغيّرها المضيف)
+const OPTIONS={rounds:[5,10,15],write:[30,60,90],vote:[20,30,45],double:[true,false]};
+const defaults=()=>({rounds:ROUNDS,write:T.write,vote:T.vote,double:true});
+const cfg=r=>r.cfg||(r.cfg=defaults());
+const isDouble=r=>cfg(r).double&&r.round===cfg(r).rounds;
+
 function phase(r,p){
+  const sec=p==='write'||p==='vote'?cfg(r)[p]:T[p];
   r.phase=p;
-  r.end=T[p]?Date.now()+T[p]*1000:0;
+  r.end=sec?Date.now()+sec*1000:0;
 }
+
+// ===== حفظ الغرف خارج السيرفر حتى ترجع بعد إعادة التشغيل =====
+const UP=process.env.UPSTASH_REDIS_REST_URL, UPKEY=process.env.UPSTASH_REDIS_REST_TOKEN;
+const saved=new Map(), writing=new Map();
+async function redis(cmd){
+  const res=await fetch(UP,{method:'POST',headers:{Authorization:'Bearer '+UPKEY},body:JSON.stringify(cmd),signal:AbortSignal.timeout(3000)});
+  const d=await res.json();
+  if(!res.ok||d.error)throw new Error(d.error||res.status);
+  return d.result;
+}
+async function restore(code){
+  if(!UP||!/^\d{5}$/.test(code)||rooms.has(code))return;
+  let v;
+  try{ await writing.get(code); v=await redis(['GET','fitna:'+code]); }
+  catch(e){ console.error('restore',e.message); fail('لحظة، عم نسترجع الغرفة',503); }
+  if(!v||rooms.has(code))return;
+  const r=JSON.parse(v), now=Date.now();
+  r.seen=now;
+  r.players.forEach(p=>p.seen=now);
+  if(r.end)r.end=Math.max(r.end,now+10000);
+  rooms.set(code,r);
+}
+function persist(code){
+  if(!UP||!/^\d{5}$/.test(code))return;
+  const r=rooms.get(code);
+  const json=r?JSON.stringify(r,(k,v)=>k==='seen'?undefined:v):null;
+  if(json===(saved.get(code)??null))return;
+  if(json)saved.set(code,json); else saved.delete(code);
+  const job=(writing.get(code)||Promise.resolve())
+    .then(()=>redis(json?['SET','fitna:'+code,json,'EX',21600]:['DEL','fitna:'+code]))
+    .catch(e=>{ saved.delete(code); console.error('save',e.message); });
+  writing.set(code,job);
+}
+process.on('SIGTERM',()=>{
+  Promise.all(writing.values()).finally(()=>process.exit(0));
+});
 
 const allBundles=()=>cats.flatMap(c=>c.bundles.map(b=>({...b,catName:c.name})));
 
 function nextRound(r){
-  if(r.round>=ROUNDS){ phase(r,'over'); return; }
+  if(r.round>=cfg(r).rounds){ phase(r,'over'); return; }
   r.round++;
   r.chooser=(r.round-1)%r.players.length;
   r.q=null; r.lies={}; r.votes={}; r.gain={}; r.opts=[];
@@ -391,6 +434,7 @@ function toVote(r){
 }
 function reveal(r){
   const add=(p,n)=>{
+    if(isDouble(r))n*=2;
     r.players[p].score+=n;
     r.gain[p]=(r.gain[p]||0)+n;
   };
@@ -460,7 +504,7 @@ function removePlayer(r,target){
 
 function view(r,i){
   const v={
-    code:r.code, phase:r.phase, me:i, round:r.round, rounds:ROUNDS, chooser:r.chooser,
+    code:r.code, phase:r.phase, me:i, round:r.round, rounds:cfg(r).rounds, cfg:cfg(r), double:isDouble(r), chooser:r.chooser,
     players:r.players.map((p,j)=>({
       answered:r.phase==='write'?j in r.lies:(r.phase==='vote'||r.phase==='reveal')?j in r.votes:false,
       name:p.name,
@@ -674,6 +718,12 @@ if(url==='/api/restart'){
     if(r.votes[i]!==undefined)fail('صوّت بالفعل');
     r.votes[i]=k;
 
+  }else if(url==='/api/config'){
+    host();
+    if(r.phase!=='lobby'&&r.phase!=='over')fail('ما بتقدر تغيّر الإعدادات أثناء اللعب');
+    if(!OPTIONS[b.opt]?.includes(b.val))fail('قيمة غير صالحة');
+    cfg(r)[b.opt]=b.val;
+
   }else if(url==='/api/shield'){
     need('write');
     if(p.shieldUsed)fail('استخدمت الحماية من قبل');
@@ -762,14 +812,22 @@ http.createServer((req,res)=>{
     else chunks.push(c);
   });
 
-  req.on('end',()=>{
+  req.on('end',async()=>{
+    let code='';
     try{
       const b=JSON.parse(Buffer.concat(chunks).toString()||'{}');
+      if(url!=='/api/admin'&&url!=='/api/create'){
+        code=norm(b.code);
+        await restore(code);
+      }
       const out=url==='/api/admin'
         ?admin(b,decodeURIComponent(req.headers['x-key']||''))
         :api(url,b);
+      if(url==='/api/create')code=out.code;
+      persist(code);
       send(200,JSON.stringify(out));
     }catch(e){
+      if(e.s!==503)persist(code);
       send(e.s||400,JSON.stringify({error:e.s?e.message:'طلب غير صالح: '+e.message}));
     }
   });
