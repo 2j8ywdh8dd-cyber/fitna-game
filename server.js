@@ -136,12 +136,153 @@ function pick(r){
   phase(r,'write');
 }
 
+function questionFamily(q){
+  const s = norm(q);
+
+  const patterns = [
+    [/ما عاصمه/, 'capital'],
+    [/من النبي/, 'prophet'],
+    [/كم عدد/, 'count'],
+    [/من اول/, 'first'],
+    [/ما اكبر/, 'largest'],
+    [/ما اصغر/, 'smallest'],
+    [/في اي دوله/, 'country'],
+    [/في اي مدينه/, 'city'],
+    [/ما اسم/, 'name'],
+    [/من لقب/, 'title'],
+    [/ما النهر/, 'river'],
+    [/ما اعلى/, 'highest']
+  ];
+
+  for(const [pattern,type] of patterns){
+    if(pattern.test(s)) return type;
+  }
+
+  return 'general';
+}
+
+function questionWords(q){
+  return norm(q)
+    .split(' ')
+    .filter(w=>w.length>2);
+}
+
+function questionSimilarity(a,b){
+  const wa=new Set(questionWords(a));
+  const wb=new Set(questionWords(b));
+
+  if(!wa.size||!wb.size) return 0;
+
+  let common=0;
+  for(const w of wa){
+    if(wb.has(w)) common++;
+  }
+
+  return common/(wa.size+wb.size-common);
+}
+
+function generateExtraAnswer(r, existing){
+  const family=questionFamily(r.q.q);
+  const candidates=[];
+
+  for(const bundle of allBundles()){
+    for(const item of bundle.questions){
+      if(item.q===r.q.q) continue;
+      if(!item.a) continue;
+
+      const answer=clean(item.a,60);
+      const key=norm(answer);
+
+      if(!key||existing.has(key)) continue;
+
+      const itemFamily=questionFamily(item.q);
+      const similarity=questionSimilarity(r.q.q,item.q);
+
+      let score=0;
+
+      if(family!=='general'&&itemFamily===family){
+        score=100+similarity*100;
+      }else if(family==='general'&&similarity>=0.25){
+        score=similarity*100;
+      }
+
+      if(score>0){
+        candidates.push({answer,score,key});
+      }
+    }
+  }
+
+  if(!candidates.length) return null;
+
+  candidates.sort((a,b)=>b.score-a.score);
+
+  // نختار عشوائياً من أفضل الإجابات المتقاربة
+  const best=candidates.filter(x=>x.score>=candidates[0].score-15);
+
+  return best[crypto.randomInt(best.length)].answer;
+}
+
 function toVote(r){
-  const m=new Map([[norm(r.q.a),{text:r.q.a,by:[],truth:true}]]);
+  const m=new Map();
+
+  // الإجابة الصحيحة
+  m.set(norm(r.q.a),{
+    text:r.q.a,
+    by:[],
+    truth:true
+  });
+
+  // تجميع إجابات اللاعبين
   for(const [p,t] of Object.entries(r.lies)){
     const k=norm(t);
-    if(!m.has(k))m.set(k,{text:t,by:[]});
+
+    if(!m.has(k)){
+      m.set(k,{
+        text:t,
+        by:[],
+        truth:false
+      });
+    }
+
     m.get(k).by.push(+p);
+  }
+
+  // اكتشاف الإجابات المكررة
+  const duplicates=[...m.values()].filter(
+    o=>!o.truth&&o.by.length>=2
+  );
+
+  // إضافة إجابة جديدة لكل إجابة مكررة
+  for(const duplicate of duplicates){
+    const existing=new Set(m.keys());
+
+    const extra=generateExtraAnswer(r,existing);
+
+    if(extra){
+      const key=norm(extra);
+
+      if(!m.has(key)){
+        m.set(key,{
+          text:extra,
+          by:[],
+          truth:false,
+          generated:true
+        });
+      }
+    }
+  }
+
+  // ترتيب الإجابات عشوائياً
+  r.opts=[...m.values()];
+
+  for(let i=r.opts.length-1;i>0;i--){
+    const j=crypto.randomInt(i+1);
+    [r.opts[i],r.opts[j]]=[r.opts[j],r.opts[i]];
+  }
+
+  phase(r,'vote');
+}
+
   }
   r.opts=[...m.values()].map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   phase(r,'vote');
