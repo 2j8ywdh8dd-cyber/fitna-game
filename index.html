@@ -325,17 +325,12 @@ body[data-p=vote] .dock .ppl span{box-shadow:0 2px 8px #0002}
 .tiles .by i,.tiles .vs i{font-style:normal;font-size:.75rem;border-radius:8px;padding:0 8px}
 .tiles .by i{background:#1f2b3a;color:#fff}
 .tiles .vs i{background:#fff;color:#1f2b3a}
-/* حركة الجواب الصح: تبدأ فورًا */
-.tiles button.right,.tiles button.right:disabled{position:relative;overflow:hidden;isolation:isolate;z-index:1;animation:okpop .7s cubic-bezier(.2,1.6,.4,1) both,okring 1.2s .15s ease-out 2}
-.tiles button.right::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff8c 50%,transparent 65%);translate:-110% 0;animation:okshine .9s .25s ease-out}
-.tiles button.right::before{content:"✨";position:absolute;top:4px;inset-inline-start:8px;font-size:1.2rem;animation:okstar .8s .1s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes okpop{0%{scale:.9}55%{scale:1.08}100%{scale:1}}
-@keyframes okring{0%{box-shadow:0 0 0 0 #55a981cc}100%{box-shadow:0 0 0 18px #55a98100}}
-@keyframes okshine{to{translate:110% 0}}
-@keyframes okstar{from{scale:0;rotate:-90deg}}
-.tiles button.right .vs,.tiles .by{animation:oknames .4s .2s ease-out both}
-@keyframes oknames{from{opacity:0;translate:0 8px}}
-@media (prefers-reduced-motion:reduce){.tiles button.right,.tiles button.right::before,.tiles button.right::after,.tiles .by,.tiles .vs{animation:none!important}}
+/* تنبيه: كتبت الجواب الصح */
+.truth{background:#f9e296;color:var(--ink);border:3px solid #fff;border-radius:22px;padding:14px 12px;font-size:1.25rem;font-weight:700;box-shadow:0 10px 24px #0003;animation:okpop .6s cubic-bezier(.2,1.6,.4,1),okring 1s .2s ease-out 2}
+@keyframes okpop{0%{scale:.85;opacity:0}60%{scale:1.05;opacity:1}100%{scale:1}}
+@keyframes okring{0%{box-shadow:0 0 0 0 #f9e296}100%{box-shadow:0 0 0 16px #f9e29600}}
+body.typing .truth{padding:8px;font-size:1.05rem}
+@media (prefers-reduced-motion:reduce){.truth{animation:none}}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -343,6 +338,8 @@ let S=null,V=null,key='',screen='',draft='',busy=false,picked=null,showScores=fa
 // ترقيم الطلبات لتجاهل الردود المتأخرة
 let sent=0,applied=0;
 let spying=false;
+// لما اللاعب يكتب الجواب الصح
+let truthAt='',truthN=0;
 // صندوق التجسّس: يظهر فقط أثناء التصويت
 const spyBox=()=>{
   if(V.spy)return `<div class="spy"><p class="note">${V.spy.blocked?`🚫 لا يمكن التجسّس على ${esc(V.spy.name)}`:`🔍 إجابة ${esc(V.spy.name)}: <b>${esc(V.spy.text)}</b>`}</p></div>`;
@@ -504,7 +501,7 @@ setup:()=>{
 },
 begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>عم نستنى المضيف</p>'}`),
 pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
-write:()=>`<section class="stage wr"><div class="sheet">${q()}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${V.shielded?'<p class="note">🛡️ إجابتك محمية بهاد السؤال</p>':V.canShield&&!watching()?btn('shield','🛡️ حماية من التجسّس (مرة وحدة)','',''):''}${answered()}</section>`,
+write:()=>`<section class="stage wr"><div class="sheet">${q()}${truthAt===V.code+'-'+V.round&&V.mine===null?`<p class="truth" id="truth-${truthN}" role="alert">🎯 هاد هو الجواب الصح!<br>اكتب كذبة تانية</p>`:''}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${V.shielded?'<p class="note">🛡️ إجابتك محمية بهاد السؤال</p>':V.canShield&&!watching()?btn('shield','🛡️ حماية من التجسّس (مرة وحدة)','',''):''}${answered()}</section>`,
 vote:()=>{
   // نفس الصفحة: لما الكل يصوّت بتتلوّن المربعات مكانها
   const done=V.phase==='reveal';
@@ -549,7 +546,7 @@ async function call(path,extra={}){
     net(true);
     if(S!==sess||n<applied)return;
     applied=n;
-    if(d.error){if(S&&(res.status===403||res.status===404))reset();say(d.error);return}
+    if(d.error){if(path==='lie'&&/(الإجابة|الجواب) (الصحيحة|الصحيح|الصح)/.test(d.error)){truthAt=V.code+'-'+V.round;truthN++;return redraw()}if(S&&(res.status===403||res.status===404))reset();say(d.error);return}
     if(d.left)return;
     if(d.token){S={code:d.code,token:d.token};invite='';history.replaceState(null,'',location.pathname);store('fitna',S);return call('state')}
     V=d;render();
