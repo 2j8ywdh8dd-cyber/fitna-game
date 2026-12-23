@@ -87,7 +87,7 @@ home:()=>`<h1>فِطنة</h1><p>اخدع أصحابك واكشف الإجابة 
   ?`<input id="name" maxlength="16" placeholder="اكتب اسمك" value="${esc(nm)}">${btn('ready-name','جاهز')}`
   :`<h2>أهلاً ${esc(nm)}</h2>${invite?'':btn('create','أنشئ غرفة')}<input id="code" inputmode="numeric" placeholder="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل الغرفة')}`),
 lobby:()=>`${btn('share','شارك رابط الدعوة','','')}${rows((p,j)=>(p.ready?'✅ جاهز':'⏳')+(V.isHost&&j?' '+btn('kick','طرد',j,''):''))}<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:10px">${V.characters.map(c=>btn('character',c,c,V.players[V.me].character===c?'sel':'')).join('')}</div>${dock(btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):''))}`,
-setup:()=>`<h2>اختر حتى 3 باقات</h2>${V.cats.map(c=>{const n=c.bundles.filter(b=>V.selectedBundles.includes(b.id)).length;return btn('cat',`<span>${esc(c.name)}</span><span>${n?n+' ✓':open===c.id?'▲':'▼'}</span>`,c.id,'cat')+(open===c.id?`<div class="grid">${c.bundles.map(b=>btn('selectPackage',(b.image?`<img src="${esc(b.image)}" alt="">`:'')+esc(b.name),b.id,V.selectedBundles.includes(b.id)?'sel':'',V.confirmed||!b.questions)).join('')}</div>`:'')}).join('')}${rows(p=>p.confirmed?'✅ أكد':p.selected+' باقات')}${dock(btn('confirmPackages',V.confirmed?'إلغاء التأكيد':'تأكيد الاختيار','','go',V.selectedBundles.length===0))}
+setup:()=>`<h2>اختر حتى 3 باقات</h2>${V.cats.map(c=>{const n=c.bundles.filter(b=>V.selectedBundles.includes(b.id)).length;return btn('cat',`<span>${esc(c.name)}</span><span>${n?n+' ✓':open===c.id?'▲':'▼'}</span>`,c.id,'cat')+(open===c.id?`<div class="grid">${c.bundles.map(b=>btn('selectPackage',(b.image?`<img src="${esc(b.image)}" alt="">`:'')+esc(b.name),b.id,V.selectedBundles.includes(b.id)?'sel':'',V.confirmed||!b.questions)).join('')}</div>`:'')}).join('')}${rows(p=>p.confirmed?'✅ أكد':p.selected+' باقات')}${dock(btn('confirmPackages',V.confirmed?'إلغاء التأكيد':'تأكيد الاختيار','','go',V.selectedBundles.length===0))}`,
 begin:()=>`<h1>جاهزين؟</h1>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`,
 pick:()=>`<h2>دور ${esc(V.players[V.chooser]?.name)}</h2>${V.me===V.chooser?btn('pick','اسحب سؤال'):'<p>يسحب السؤال الآن</p>'}${scores()}`,
 write:()=>`<small>${esc(V.cat)}، ${esc(V.bundleName)}</small>${question()}${watching()?'<p>السؤال الفاصل بين المتعادلين، تابع معنا</p>':V.mine===null?`<p>اكتب إجابة تخدع فيها أصحابك</p><input id="lie" maxlength="60" value="${esc(draft)}" placeholder="إجابتك المضللة">${btn('lie','أرسل')}`:`<p>وصلت إجابتك: ${esc(V.mine)}</p>`}${status()}`,
@@ -134,31 +134,22 @@ app.addEventListener('click',async e=>{
   }
   if((a==='leave'&&v!=='new'||a==='kick')&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟';return}
   if(a==='leave'){busy=true;await call('leave');busy=false;return reset()}
-  busy=true;
-b.disabled=true;
-
-const extra={
-  create:()=>({name:nm}),
-  join:()=>({name:nm,code:val('code')}),
-  kick:()=>({target:+v}),
-  character:()=>({character:v}),
-  selectPackage:()=>({bundleId:v}),
-  lie:()=>({text:val('lie')}),
-  vote:()=>({k:+v})
-};
-
-try{
-  await call(a,extra[a]?.()||{});
-}finally{
-  busy=false;
-  b.disabled=false;
-}
-  b.disabled=false;busy=false;
+  busy=true;b.disabled=true;
+  const extra={
+    create:()=>({name:nm}),
+    join:()=>({name:nm,code:val('code')}),
+    kick:()=>({target:+v}),
+    character:()=>({character:v}),
+    selectPackage:()=>({bundleId:v}),
+    lie:()=>({text:val('lie')}),
+    vote:()=>({k:+v})
+  };
+  try{await call(a,extra[a]?.()||{})}finally{busy=false;b.disabled=false}
 });
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
 render();
 </script>
-<!-- فِطنة: التصميم الجديد. الصق هذا الملف كاملاً في index.html قبل </body> مباشرة -->
+<!-- فِطنة: التصميم -->
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--card:#ffffff12;--line:#ffffff2b;--ink:#fbf6ea;--dim:#bdb6d8;--gold:#ffc95c;--ok:#6fe0b0}
@@ -213,21 +204,11 @@ const progress=()=>{const n=V.players.filter(p=>p.answered).length,all=V.players
 for(const k of ['write','vote']){const old=views[k];views[k]=()=>old()+progress()}
 views.over=()=>{
   const s=[...V.players].sort((a,b)=>b.score-a.score);
-
   const step=(p,h,medal,first)=>p?`<div class="step ${first?'first':''}">${first?'<div class="crown">👑</div>':''}<div class="face">${p.character}</div>${esc(p.name)}<div class="block" style="height:${h}px">${medal}<br>${p.score}</div></div>`:'';
-
-  return `
-    <h1>مبروك ${esc(s[0]?.name||'')}</h1>
-    <div class="podium">
-      ${step(s[1],90,'🥈')}
-      ${step(s[0],130,'🏆',true)}
-      ${step(s[2],65,'🥉')}
-    </div>
+  return `<h1>مبروك ${esc(s[0]?.name||'')}</h1>
+    <div class="podium">${step(s[1],90,'🥈')}${step(s[0],130,'🏆',true)}${step(s[2],65,'🥉')}</div>
     ${s.slice(3).map(p=>`<div class="row">${who(p)}<span class="pts">★ ${p.score}</span></div>`).join('')}
-    ${V.isHost
-      ?btn('restart','🔄 العبوا من جديد')
-      :'<p>بانتظار المضيف لبدء مباراة جديدة</p>'}
-  `;
+    ${V.isHost?btn('restart','🔄 العبوا من جديد'):'<p>بانتظار المضيف لبدء مباراة جديدة</p>'}`;
 };
 
 const confetti=()=>{for(let i=0;i<90;i++){const e=document.createElement('i');e.className='fall';e.style.cssText=`left:${Math.random()*100}%;background:${['#ffc95c','#e0607e','#3fb8af','#fff'][i%4]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.5}s`;document.body.append(e);setTimeout(()=>e.remove(),6500)}};
@@ -244,7 +225,7 @@ render=function(){
 redraw();
 })();
 </script>
-<!-- فِطنة: تحديث السلاسة. الصقه كله في آخر index.html قبل </body> مباشرة (بعد كود التصميم) -->
+<!-- فِطنة: تحديث السلاسة -->
 <style>
 html{background:#0e2233}
 body{color:var(--ink)}
@@ -266,16 +247,21 @@ button,.row,.ans{transition:transform .25s,background .35s,border-color .35s,box
 .typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:hop 1s infinite ease-in-out}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes hop{30%{transform:translateY(-7px);opacity:1}0%,60%,100%{opacity:.4}}
-.yes{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#0e2233;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
 .timeup .typing{visibility:hidden}
 #time.hurry{display:inline-block;color:#ff8f7a;animation:beat 1s infinite}
 @keyframes beat{50%{transform:scale(1.2)}}
 main{min-height:calc(100dvh - 64px)}
 #mute{position:static;display:block;margin:8px auto 14px}
+/* علامة الصح */
+.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
+  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
+.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.yes{display:inline-block;vertical-align:middle;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
 </style>
 <script>
 (()=>{
-// خلفية جديدة
+// خلفية
 const sky=document.getElementById('sky');
 sky?.querySelectorAll('svg').forEach(e=>e.style.opacity='.55');
 sky?.insertAdjacentHTML('afterbegin','<em></em><em></em><em></em>');
@@ -306,21 +292,25 @@ Object.defineProperty(app,'innerHTML',{configurable:true,
     const t=document.createElement('template');native.set.call(t,html);morph(this,t.content);
   }});
 
-// نقاط متحركة للي لسا بيكتب، وصح للي خلّص
+// حالة اللاعبين: نقاط متحركة وعلامة صح
 const dots='<span class="typing" aria-label="لسا"><i></i><i></i><i></i></span>';
-const tick='<b class="yes" aria-label="خلّص">✓</b>';
+const tick='<b class="yes" aria-label="خلّص"></b>';
 for(const k of ['write','vote']){
   const old=views[k];
   views[k]=()=>old().replaceAll('⏳ لم يجب بعد',dots).replaceAll('✅ جاوب',tick).replace('<p>جاوب ','<p>خلّص ');
 }
 const lobby=views.lobby;
 views.lobby=()=>lobby().replaceAll('<span>⏳','<span>'+dots);
+for(const k of ['lobby','setup']){
+  const old=views[k];
+  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
+}
 
 // اختيار الباقة يظهر فوراً
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-a="selectPackage"]');
   if(!b||b.disabled||busy)return;
-  if(b.classList.contains('sel')||V.selectedBundles.length<V.maxBundles)b.classList.toggle('sel');
+  if(b.classList.contains('sel')||V.selectedBundles.length<(V.maxBundles??3))b.classList.toggle('sel');
 },true);
 
 const draw=render;
@@ -332,65 +322,5 @@ render=function(){
 };
 redraw();
 })();
-</script>
-<style>
-/* علامة الصح الجديدة */
-.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
-  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
-.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
-.yes{display:inline-block;vertical-align:middle}
-</style>
-<script>
-for(const k of ['lobby','setup']){
-  const old=views[k];
-  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
-}
-redraw();
-</script>
-<style>
-/* علامة الصح الجديدة */
-.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
-  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
-.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
-.yes{display:inline-block;vertical-align:middle}
-</style>
-<script>
-for(const k of ['lobby','setup']){
-  const old=views[k];
-  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
-}
-redraw();
-</script>
-<style>
-/* علامة الصح الجديدة */
-.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
-  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
-.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
-.yes{display:inline-block;vertical-align:middle}
-</style>
-<script>
-for(const k of ['lobby','setup']){
-  const old=views[k];
-  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
-}
-redraw();
-</script>
-<style>
-/* علامة الصح الجديدة */
-.yes,.ok::after,.grid>button.sel::after{content:"";width:28px;height:28px;border-radius:50%;font-size:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/68% no-repeat,linear-gradient(135deg,#3ddc97,#0a9d6e);
-  box-shadow:0 0 0 2px #ffffffd9,0 4px 12px #10b98188}
-.ok::after,.grid>button.sel::after{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
-.yes{display:inline-block;vertical-align:middle}
-</style>
-<script>
-for(const k of ['lobby','setup']){
-  const old=views[k];
-  views[k]=()=>old().replaceAll('✅','<b class="yes" aria-label="تم"></b>');
-}
-redraw();
 </script>
 </body></html>
