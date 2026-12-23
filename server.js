@@ -526,9 +526,10 @@ if(url==='/api/restart'){
       p.bundleIds.push(id);
     }
 
-  }else if(url==='/api/confirmPackages'){
+ }else if(url==='/api/confirmPackages'){
     need('setup');
-    if(p.bundleIds.length!==MAX_BUNDLES)fail('اختَر '+MAX_BUNDLES+' باقات بالضبط');
+    if(p.bundleIds.length<1||p.bundleIds.length>MAX_BUNDLES)
+      fail('اختَر من باقة إلى 3 باقات');
     p.confirmed=!p.confirmed;
     beginIfConfirmed(r);
 
