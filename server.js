@@ -467,16 +467,35 @@ function reveal(r){
   phase(r,'reveal');
 }
 
+// متصل = جهازه طلب من السيرفر خلال آخر 10 ثواني
+const isOnline=p=>Date.now()-p.seen<10000;
+
+// لما يخلص وقت الكتابة، اللعبة تكتب إجابة عن كل لاعب ما كتب
+function autoLies(r){
+  const taken=new Set([r.q.a,...Object.values(r.lies)].map(norm));
+  const spare=allBundles().flatMap(b=>b.questions.map(q=>clean(q.a,60)));
+  r.players.forEach((p,i)=>{
+    if(r.lies[i]!==undefined)return;
+    let a=generateExtraAnswer(r,taken);
+    if(!a){
+      const pool=spare.filter(x=>x&&!taken.has(norm(x)));
+      if(pool.length)a=pool[crypto.randomInt(pool.length)];
+    }
+    if(a){ r.lies[i]=a; taken.add(norm(a)); }
+  });
+}
+
 function tick(r){
-  const n=r.players.length;
+  // ما بنستنى غير المتصلين
+  const all=done=>r.players.every((p,j)=>j in done||!isOnline(p));
   const late=r.end&&Date.now()>r.end;
 
   // الانتقال تلقائي حتى ما تستنى اللعبة المضيف
   if(r.phase==='begin'&&late)nextRound(r);
   else if(r.phase==='reveal'&&late)nextRound(r);
   else if(r.phase==='pick'&&late)pick(r);
-  else if(r.phase==='write'&&(late||Object.keys(r.lies).length===n))toVote(r);
-  else if(r.phase==='vote'&&(late||Object.keys(r.votes).length===n))reveal(r);
+  else if(r.phase==='write'&&(late||all(r.lies))){ autoLies(r); toVote(r); }
+  else if(r.phase==='vote'&&(late||all(r.votes)))reveal(r);
 }
 
 function beginIfConfirmed(r){
@@ -533,7 +552,8 @@ function view(r,i){
       selected:p.bundleIds.length,
       confirmed:p.confirmed,
       ready:p.ready,
-      character:p.character
+      character:p.character,
+      online:isOnline(p)
     })),
     isHost:i===0,
     allReady:r.players.every(p=>p.ready),
