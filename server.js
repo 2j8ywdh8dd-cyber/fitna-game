@@ -282,10 +282,6 @@ function toVote(r){
 
   phase(r,'vote');
 }
-
-  }
-}
-
 function reveal(r){
   const add=(p,n)=>{
     r.players[p].score+=n;
