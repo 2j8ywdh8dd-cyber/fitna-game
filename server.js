@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
-const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 3;
+const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 3, SPY_SCORE = 20;
 const T = { begin: 4, pick: 15, write: 60, vote: 30, reveal: 10 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
 
@@ -405,7 +405,7 @@ function tick(r){
 
 function beginIfConfirmed(r){
   if(!r.players.every(x=>x.confirmed))return;
-  r.players.forEach(x=>x.score=0);
+  r.players.forEach(x=>{ x.score=0; x.spyUsed=false; x.spy=null; });
   Object.assign(r,{round:0,q:null,lies:{},votes:{},gain:{},opts:[]});
   phase(r,'begin');
 }
@@ -491,6 +491,12 @@ function view(r,i){
     v.options=r.opts.map((o,k)=>({k,text:o.text,own:o.by.includes(i)}));
     v.mine=r.votes[i]??null;
     v.done=Object.keys(r.votes).length;
+
+    // التجسس: هذه البيانات تُرسل لصاحبها فقط
+    const me=r.players[i];
+    v.canSpy=!me.spyUsed&&me.score>=SPY_SCORE;
+    if(v.canSpy)v.spyTargets=r.players.filter((x,j)=>j!==i&&r.lies[j]!==undefined).map(x=>x.name);
+    if(me.spy?.round===r.round)v.spy={name:me.spy.name,text:me.spy.text};
   }
 
   if(r.phase==='reveal'){
@@ -578,6 +584,8 @@ if(url==='/api/restart'){
   r.players.forEach(p=>{
     p.score=0;
     p.ready=false;
+    p.spyUsed=false;
+    p.spy=null;
   });
 
   phase(r,'begin');
@@ -650,6 +658,16 @@ if(url==='/api/restart'){
     if(!o||o.by.includes(i))fail('لا يمكنك اختيار هذا');
     if(r.votes[i]!==undefined)fail('صوّت بالفعل');
     r.votes[i]=k;
+
+  }else if(url==='/api/spy'){
+    need('vote');
+    if(p.score<SPY_SCORE)fail('التجسس يتفعل عند '+SPY_SCORE+' نقطة',403);
+    if(p.spyUsed)fail('استخدمت التجسس من قبل');
+    const j=r.players.findIndex(x=>x.name===b.target);
+    if(j<0||j===i)fail('اختر لاعباً آخر');
+    if(r.lies[j]===undefined)fail('هذا اللاعب لم يكتب إجابة، اختر غيره');
+    p.spyUsed=true;
+    p.spy={round:r.round,name:r.players[j].name,text:r.lies[j]};
 
   }else if(url!=='/api/state'){
     fail('غير موجود',404);
