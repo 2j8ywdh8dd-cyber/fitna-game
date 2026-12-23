@@ -285,23 +285,34 @@ function nextRound(r){
 }
 
 function pick(r){
-  const ids=new Set(r.players[r.chooser].bundleIds);
+  // الأسئلة من باقات كل اللاعبين مش بس صاحب الدور
+  const ids=new Set(r.players.flatMap(p=>p.bundleIds));
   let pool=allBundles().filter(b=>ids.has(b.id)&&b.questions.length);
-  // لو انحذفت باقات اللاعب أثناء اللعب لا تعلق الغرفة
+  // لو انحذفت الباقات أثناء اللعب لا تعلق الغرفة
   if(!pool.length)pool=allBundles().filter(b=>b.questions.length);
   if(!pool.length)fail('لا توجد أسئلة');
 
-  const list=()=>pool.flatMap(b=>b.questions.map(q=>({q,b,key:norm(q.q)+'|'+norm(q.a)})));
-  let candidates=list().filter(x=>!used.has(x.key));
+  if(r.round===1||!r.packCount){ r.packCount={}; r.lastPack=null; }
+
+  // الدور للباقة اللي طلع منها أقل أسئلة، وبدون تكرار ورا بعض
+  const min=Math.min(...pool.map(b=>r.packCount[b.id]||0));
+  let group=pool.filter(b=>(r.packCount[b.id]||0)===min);
+  if(group.length>1)group=group.filter(b=>b.id!==r.lastPack);
+  const b=group[crypto.randomInt(group.length)];
+
+  const list=b.questions.map(q=>({q,key:norm(q.q)+'|'+norm(q.a)}));
+  let candidates=list.filter(x=>!used.has(x.key));
   if(!candidates.length){
-    list().forEach(x=>used.delete(x.key));
-    candidates=list();
+    list.forEach(x=>used.delete(x.key));
+    candidates=list;
   }
 
   const chosen=candidates[crypto.randomInt(candidates.length)];
   r.q=chosen.q;
-  r.cat=chosen.b.catName;
-  r.bundleName=chosen.b.name;
+  r.cat=b.catName;
+  r.bundleName=b.name;
+  r.packCount[b.id]=(r.packCount[b.id]||0)+1;
+  r.lastPack=b.id;
   used.add(chosen.key);
   saveUsed();
   phase(r,'write');
@@ -568,6 +579,7 @@ function view(r,i){
       bundles:c.bundles.map(b=>({id:b.id,name:b.name,image:b.image||'',questions:b.questions.length}))
     }));
     v.selectedBundles=r.players[i].bundleIds;
+    v.takenBundles=r.players.flatMap((p,j)=>j===i?[]:p.bundleIds);
     v.confirmed=r.players[i].confirmed;
     v.maxBundles=MAX_BUNDLES;
   }
@@ -728,6 +740,7 @@ if(url==='/api/restart'){
     if(p.bundleIds.includes(id)){
       p.bundleIds=p.bundleIds.filter(x=>x!==id);
     }else{
+      if(r.players.some((x,j)=>j!==i&&x.bundleIds.includes(id)))fail('تم اختيار هاي الباقة من لاعب ثاني');
       if(!bundle.questions.length)fail('هذه الباقة لا تحتوي على أسئلة بعد');
       if(p.bundleIds.length>=MAX_BUNDLES)fail('تقدر تختار '+MAX_BUNDLES+' باقات فقط');
       p.bundleIds.push(id);
