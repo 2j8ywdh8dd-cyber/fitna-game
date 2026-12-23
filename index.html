@@ -262,10 +262,16 @@ body[data-p=reveal] .row:nth-of-type(2){animation-delay:.08s}body[data-p=reveal]
 @keyframes rise{from{opacity:0;translate:0 24px}}
 body[data-p=reveal] .dock{background:none;padding:6px 0;border-radius:0}
 body[data-p=reveal] .dock .go{background:#fff;color:var(--tone)}
+/* تلوين الإجابة بنفس صفحة التصويت */
+.tiles button.right,.tiles button.right:disabled{background:#22a45d;border-color:#22a45d;color:#fff;opacity:1;animation:win .6s ease-out}
+.tiles button.wrong,.tiles button.wrong:disabled{background:#e8604c;border-color:#e8604c;color:#fff;opacity:1}
+.tiles button.dim:disabled{opacity:.4}
+.top.game .round{min-height:44px;justify-content:center}
+.sheet .abox{margin-top:32px}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
-let S=null,V=null,key='',screen='',draft='',busy=false,picked=null,showScores=false,revT,nm='',mode='create',codeIn='',ready=false,open=null,max=0,ac,muted=false;
+let S=null,V=null,key='',screen='',draft='',busy=false,picked=null,showScores=false,revT,revKey='',voteOpts=[],nm='',mode='create',codeIn='',ready=false,open=null,max=0,ac,muted=false;
 // ترقيم الطلبات لتجاهل الردود المتأخرة
 let sent=0,applied=0;
 let invite=new URLSearchParams(location.search).get('code')||'';
@@ -311,7 +317,7 @@ const titleOf=n=>n<titles.length?titles[n]:titles[titles.length-1]+' '+(n-titles
 // تحويل النقاط القديمة
 if(t.xp===undefined)t.xp=(t.pts||0)*10;
 const watching=()=>V.tie&&!V.playing;
-const answered=()=>{const n=V.players.filter(p=>p.answered).length;return `<div class="ansd"><span>جاوب ${n} من ${V.players.length}</span><div class="prog"><i style="width:${n/V.players.length*100}%"></i></div><div class="ppl">${V.players.map((p,j)=>`<span id="st-${j}" class="${p.answered?'done':''}">${esc(p.character)} ${esc(p.name)} <b>${p.answered?'✓':'…'}</b></span>`).join('')}</div></div>`};
+const answered=all=>{const n=V.players.filter(p=>all===true||p.answered).length;return `<div class="ansd"><span>جاوب ${n} من ${V.players.length}</span><div class="prog"><i style="width:${n/V.players.length*100}%"></i></div><div class="ppl">${V.players.map((p,j)=>`<span id="st-${j}" class="${all===true||p.answered?'done':''}">${esc(p.character)} ${esc(p.name)} <b>${all===true||p.answered?'✓':'…'}</b></span>`).join('')}</div></div>`};
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
 const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2></div>`;
 const team=ready=>`<div class="team">${V.players.map((p,j)=>`<div id="pl-${j}" class="mate ${ready&&p.ready?'done':''}"><span>${esc(p.character)}</span><b>${esc(p.name)}</b>${ready?`<small>${p.ready?'جاهز':'مش جاهز'}</small>`:''}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`).join('')}</div>`;
@@ -361,10 +367,19 @@ setup:()=>{
 begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بانتظار المضيف</p>'}`),
 pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
 write:()=>`<section class="stage wr"><div class="sheet">${q()}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${answered()}</section>`,
-vote:()=>scr(q(),`<h2>وين الإجابة الصح؟</h2><div class="tiles">${V.options.map((o,i)=>btn('vote',esc(o.text)+(o.own?' (إجابتك)':''),o.k,(V.mine??picked)===o.k?'sel':'',o.own||V.mine!==null||watching()).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)).join('')}</div>${dock(answered())}`),
+vote:()=>{
+  // نفس الصفحة: لما الكل يصوّت بتتلوّن المربعات مكانها
+  const done=V.phase==='reveal';
+  if(done)track();else voteOpts=V.options;
+  const list=done&&!voteOpts.length?V.options:voteOpts;
+  const right=done&&V.options.some(o=>o.truth&&o.voters.includes(V.me));
+  const tiles=list.map((o,i)=>{
+    let cls='',off=o.own||V.mine!==null||watching(),sel=(V.mine??picked)===o.k;
+    if(done){const x=V.options.find(y=>y.text===o.text);cls=x?.truth?'right':x?.voters.includes(V.me)?'wrong':'dim';off=true;sel=false}
+    return btn('vote',esc(o.text)+(o.own?' (إجابتك)':''),o.k??i,(sel?'sel ':'')+cls,off).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)}).join('');
+  return scr(q(),`<h2>${done?(right?'🎯 عرفتها!':'الإجابة الصح بالأخضر'):'وين الإجابة الصح؟'}</h2><div class="tiles">${tiles}</div>${dock(answered(done))}`)},
 reveal:()=>{
   track();
-  if(!showScores)return scr(q(),`<div class="tiles">${V.options.map(o=>{const mine=o.voters.includes(V.me);return `<div class="tile ${o.truth?'right':mine?'wrong':'dim'}"><span>${esc(o.text)}</span><small>${o.truth?'✓ الإجابة الصح':mine?'✗ اختيارك':''}</small></div>`}).join('')}</div>`);
   const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0),right=V.options.some(o=>o.truth&&o.voters.includes(V.me));
   const msg=[right&&'🎯 عرفتها!',fooled&&`😈 وقع بفخّك: ${fooled}`].filter(Boolean).join(' ')||'🔥 الجولة الجاية إلك';
   return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2><p class="pill">${msg}</p>`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">بانتظار المضيف</p>')}`);
@@ -431,10 +446,11 @@ function celebrate(p){
   else if(p==='reveal')play([440,660,880]);else if(p==='write'||p==='vote')play([660,880]);
 }
 function render(){
-  const p=V?V.phase:'home';document.body.dataset.p=p;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--tone').trim();const k=V?JSON.stringify({...V,time:0}):'home',changed=p!==screen;
+  const rk=V?.phase==='reveal'?V.code+'-'+V.round:'';
+  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},3000)}
+  const p=V?(rk&&!showScores?'vote':V.phase):'home';document.body.dataset.p=p;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--tone').trim();const k=V?JSON.stringify({...V,time:0}):'home',changed=p!==screen;
   if(k!==key){
     key=k;
-    if(changed&&p==='reveal'){showScores=false;clearTimeout(revT);revT=setTimeout(()=>{if(V?.phase==='reveal'){showScores=true;redraw()}},2800)}
     if(changed){draft=V?.mine&&p==='write'?V.mine:'';open=null;max=0}
     const html=topbar()+`<div class="page${changed?' in':''}">${views[p]()}</div>`;
     if(changed){document.body.classList.remove('typing');app.innerHTML=html;screen=p;scrollTo(0,0);celebrate(p)}
