@@ -548,7 +548,7 @@ function celebrate(p){
 }
 function render(){
   const rk=V?.phase==='reveal'?V.code+'-'+V.round:'';
-  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},3000)}
+  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},5000)}
   const p=V?(rk&&!showScores?'vote':V.phase):'home';document.body.dataset.p=p;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--tone').trim();const k=V?JSON.stringify({...V,time:0}):'home',changed=p!==screen;
   if(k!==key){
     key=k;
@@ -648,5 +648,30 @@ window.visualViewport?.addEventListener('scroll',fit);
 addEventListener('orientationchange',()=>{full=0});
 fit();
 render();
+// أسماء اللاعبين على المربع الي اختاروه
+document.head.insertAdjacentHTML('beforeend',`<style>
+.tiles .by{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
+.tiles .by i{font-style:normal;font-size:.8rem;background:#fff;color:var(--ink);border-radius:9px;padding:0 8px}
+.tiles button.had:disabled{opacity:1;background:var(--soft)}
+.tiles button.dim:disabled{background:var(--soft)}
+</style>`);
+const oldVote=views.vote;
+views.vote=()=>{
+  const html=oldVote();
+  if(V.phase!=='reveal')return html;
+  const box=document.createElement('template');
+  box.innerHTML=html;
+  const list=voteOpts.length?voteOpts:V.options;
+  box.content.querySelectorAll('.tiles button').forEach((b,i)=>{
+    const x=V.options.find(y=>y.text===list[i].text);
+    if(!x?.voters.length)return;
+    if(b.classList.contains('dim'))b.classList.replace('dim','had');
+    b.insertAdjacentHTML('beforeend',`<span class="by">${x.voters.map(j=>`<i>${esc(V.players[j]?.name)}</i>`).join('')}</span>`);
+  });
+  const voted=new Set(V.options.flatMap(o=>o.voters));
+  const missed=V.players.filter((p,j)=>!voted.has(j)).map(p=>esc(p.name));
+  box.content.querySelector('.dock').innerHTML=missed.length?`<p class="note">ما جاوب: ${missed.join('، ')}</p>`:'';
+  return box.innerHTML;
+};
 </script>
 </body></html>
