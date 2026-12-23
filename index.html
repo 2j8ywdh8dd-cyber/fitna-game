@@ -1,9 +1,9 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f6f73"><title>فِطنة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5f9094"><title>فِطنة</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1f2b3a;--mute:#6a7788;--soft:#eef1f5;--tone:#2f6f73}
-body[data-p=lobby],body[data-p=setup]{--tone:#3f5f9e}body[data-p=write],body[data-p=pick]{--tone:#b4573f}body[data-p=vote]{--tone:#6a539d}body[data-p=over]{--tone:#1f2b3a}
+:root{--ink:#1f2b3a;--mute:#6a7788;--soft:#eef1f5;--tone:#5f9094}
+body[data-p=lobby],body[data-p=setup]{--tone:#6d82ad}body[data-p=write],body[data-p=pick]{--tone:#bd8373}body[data-p=vote]{--tone:#8879ab}body[data-p=over]{--tone:#525d78}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--tone);color:var(--ink);font:500 1.02rem/1.6 Rubik,Tahoma,sans-serif;text-align:center;transition:background-color .7s;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 main{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
@@ -41,7 +41,7 @@ input{width:100%;text-align:center;min-height:60px}button:focus-visible,input:fo
 .list{display:flex;flex-direction:column;gap:8px}.ans{background:var(--soft);border-radius:16px;padding:10px 14px;text-align:start}.ans.ok{background:#c9f0d4;text-align:center;font-size:1.4rem;padding:18px}.ans small{display:block;font-size:.8rem;color:var(--mute)}
 .chart{display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding:6px 2px}.col{flex:1;min-width:56px;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.5;overflow-wrap:anywhere}
 .bar{width:100%;max-width:54px;height:150px;display:flex;align-items:flex-end;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{width:100%;background:var(--tone);border-radius:99px;transition:height 1.2s;animation:grow 1.2s cubic-bezier(.2,.8,.2,1)}@keyframes grow{from{height:0}}
-.col em{font-style:normal;color:#2c8a57;min-height:1.2em}.col em.neg{color:#b4573f}
+.col em{font-style:normal;color:#2c8a57;min-height:1.2em}.col em.neg{color:#bd8373}
 .draw.go{width:100%;min-height:220px;border-radius:32px;font-size:1.8rem;background:var(--soft);color:var(--tone);border:3px dashed var(--tone)}
 .big{font-size:6rem;line-height:1.3;animation:bob 2s ease-in-out infinite alternate}@keyframes bob{to{translate:0 -8px}}
 .cheer,.note{background:#fff3cf;color:var(--ink);border-radius:16px;padding:10px}
@@ -107,18 +107,18 @@ body[data-p=vote] .tiles{flex:none;max-height:none}
 .tiles button:disabled{opacity:.6}
 .tiles button.sel{opacity:1;border:3px solid var(--tone)}
 .ans{border-radius:18px;border:2px solid #1f2b3a0f}
-.ans.ok{background:#e3f8ea;border-color:#46b877;font-size:1.2rem;padding:12px}
-.ans.ok::before{content:"";display:block;width:32px;height:32px;margin:0 auto 4px;border-radius:50%;background:#2fa766 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E") center/20px no-repeat}
+.ans.ok{background:#e3f8ea;border-color:#7fc29f;font-size:1.2rem;padding:12px}
+.ans.ok::before{content:"";display:block;width:32px;height:32px;margin:0 auto 4px;border-radius:50%;background:#55a981 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E") center/20px no-repeat}
 /* لوحة النقاط */
 .scores{display:flex;flex-direction:column;gap:8px}
 .scores h3{margin:0;font-size:1.1rem}
 .row{display:grid;grid-template-columns:30px 40px 1fr auto;align-items:center;gap:8px;background:var(--soft);border-radius:18px;padding:8px 10px;text-align:start}
-.row.first{background:linear-gradient(135deg,#fff1bd,#ffe08a)}
+.row.first{background:linear-gradient(135deg,#fbf1d4,#ffe08a)}
 .row.me{box-shadow:inset 0 0 0 2px var(--tone)}
 .rank{font-weight:700;text-align:center}
 .face{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.4rem}
 .who-bar{min-width:0;overflow-wrap:anywhere;line-height:1.4}.who-bar u{display:block;height:6px;margin-top:4px;border-radius:99px;background:#1f2b3a14;text-decoration:none;overflow:hidden}.who-bar u i{display:block;height:100%;background:var(--tone);border-radius:99px;transition:width 1.2s}
-.pts{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:44px}.pts b{font-size:1.25rem}.pts em{font-style:normal;font-size:.75rem;color:#2c8a57}.pts em.neg{color:#b4573f}
+.pts{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:44px}.pts b{font-size:1.25rem}.pts em{font-style:normal;font-size:.75rem;color:#2c8a57}.pts em.neg{color:#bd8373}
 .prize .reset{background:none;box-shadow:none!important;color:var(--mute);font-size:.75rem;padding:2px 8px;margin:auto;text-decoration:underline}
 /* بدون دوائر: مربعات ناعمة */
 .stage{background:linear-gradient(160deg,#ffffff24,transparent 60%)}
@@ -155,7 +155,7 @@ body.typing[data-p=write] .tray{flex:none}
 .turn small{color:var(--mute)}.turn h2{font-size:2.2rem;color:var(--tone);overflow-wrap:anywhere}
 /* حالة الإجابات */
 .ansd{display:flex;flex-direction:column;gap:8px;font-size:.85rem}
-.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:#2fa766;border-radius:9px;transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:#55a981;border-radius:9px;transition:width .7s cubic-bezier(.3,.7,.2,1)}
 .ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .ppl span{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:3px 10px;transition:background-color .5s}
 .ppl span.done{background:#d5f4df}.ppl b{color:#2a8f57;min-width:1.2em}
@@ -164,7 +164,7 @@ button{touch-action:manipulation;transition-duration:.15s}
 .tiles button{border-width:3px}
 /* صفحة الباقات */
 body[data-p=setup] .stage{flex:none;gap:10px}
-.slots{display:flex;justify-content:center;gap:8px}.slots i{width:44px;height:8px;border-radius:9px;background:#ffffff40;transition:background-color .3s}.slots i.on{background:#ffd766}
+.slots{display:flex;justify-content:center;gap:8px}.slots i{width:44px;height:8px;border-radius:9px;background:#ffffff40;transition:background-color .3s}.slots i.on{background:#f4dc9a}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .chips button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font-size:.75rem;border-radius:18px;line-height:1.4}
 .chips button i{font-style:normal;font-size:1.6rem}
@@ -221,9 +221,9 @@ body[data-p=reveal] .cheer{margin:0}
 .box{background:#fff;border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 20px #0002}
 .box h3{margin:0;font-size:1.05rem}
 .opt{display:flex;align-items:flex-start;gap:10px;text-align:start;padding:10px;border-radius:18px;background:var(--soft)}
-.opt.ok{background:#e3f8ea;box-shadow:inset 0 0 0 2px #46b877}
-.mark{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#e27762;color:#fff;font-weight:700}
-.ok .mark{background:#2fa766}
+.opt.ok{background:#e3f8ea;box-shadow:inset 0 0 0 2px #7fc29f}
+.mark{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#d99587;color:#fff;font-weight:700}
+.ok .mark{background:#55a981}
 .opt .body{flex:1;min-width:0;overflow-wrap:anywhere}.opt b{font-size:1.15rem}.opt small{display:block;color:var(--mute);font-size:.8rem}
 .picks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:.8rem}
 .picks em{font-style:normal;color:var(--mute)}.picks span{background:#fff;border-radius:9px;padding:0 8px}
@@ -232,7 +232,7 @@ body[data-p=reveal] .dock{background:#fff;margin:0;padding:10px;border-radius:22
 body[data-p=home] .stage{gap:6px;padding:0 18px 20px;justify-content:center}
 .logo{position:relative;width:116px;height:116px;margin:0 auto 6px}
 .logo i,.logo span{position:absolute;inset:0;border-radius:32px}
-.logo i{background:#ffd766;rotate:-12deg}.logo i+i{background:#ff8a75;rotate:10deg}
+.logo i{background:#f4dc9a;rotate:-12deg}.logo i+i{background:#eeab9e;rotate:10deg}
 .logo span{background:#fff;display:grid;place-items:center;font-size:4rem;box-shadow:0 12px 24px #0004}
 body[data-p=home] h1{font-size:3.6rem;text-shadow:0 5px 0 #0002}
 .steps{display:flex;gap:8px;margin-top:10px}
@@ -242,10 +242,10 @@ body[data-p=home] .tabs button{border-radius:14px;padding:9px}
 body[data-p=home] .tabs .sel{background:#fff;color:var(--tone);box-shadow:0 3px 10px #1f2b3a1f}
 body[data-p=home] input{border:2px solid #1f2b3a14}body[data-p=home] input:focus{border-color:var(--tone)}
 /* كشف الإجابة ثم لائحة النقاط */
-body[data-p=reveal]{--tone:#6a539d}
+body[data-p=reveal]{--tone:#8879ab}
 .tile{min-height:80px;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:20px;padding:10px;background:var(--soft);font-weight:600;font-size:1.15rem;overflow-wrap:anywhere;transition:background-color .4s}
 .tile small{font-size:.75rem}.tile:last-child:nth-child(odd){grid-column:1/-1}
-.tile.right{background:#22a45d;color:#fff;animation:win .6s .2s ease-out}.tile.wrong{background:#e8604c;color:#fff}.tile.dim{opacity:.45}
+.tile.right{background:#55a981;color:#fff;animation:win .6s .2s ease-out}.tile.wrong{background:#d98579;color:#fff}.tile.dim{opacity:.45}
 @keyframes win{50%{scale:1.07}}
 body[data-p=reveal] .tray .tiles{background:#fff;border-radius:26px;padding:12px}
 .cup{font-size:3.6rem;line-height:1.3}
@@ -253,7 +253,7 @@ body[data-p=reveal] .tray .tiles{background:#fff;border-radius:26px;padding:12px
 body[data-p=reveal] .scores{gap:10px}
 body[data-p=reveal] .scores h3{display:none}
 body[data-p=reveal] .row{background:#fff;grid-template-columns:38px 46px 1fr auto;padding:12px;border-radius:22px;box-shadow:0 6px 16px #0002;animation:rise .5s ease-out backwards}
-body[data-p=reveal] .row.first{background:linear-gradient(135deg,#fff1bd,#ffd766)}
+body[data-p=reveal] .row.first{background:linear-gradient(135deg,#fbf1d4,#f4dc9a)}
 body[data-p=reveal] .row.me{box-shadow:0 0 0 3px #fff,0 8px 18px #0003}
 body[data-p=reveal] .rank{width:38px;height:38px;border-radius:12px;background:#1f2b3a12;display:grid;place-items:center;font-size:1.2rem}
 body[data-p=reveal] .face{width:46px;height:46px;background:var(--soft)}
@@ -263,11 +263,33 @@ body[data-p=reveal] .row:nth-of-type(2){animation-delay:.08s}body[data-p=reveal]
 body[data-p=reveal] .dock{background:none;padding:6px 0;border-radius:0}
 body[data-p=reveal] .dock .go{background:#fff;color:var(--tone)}
 /* تلوين الإجابة بنفس صفحة التصويت */
-.tiles button.right,.tiles button.right:disabled{background:#22a45d;border-color:#22a45d;color:#fff;opacity:1;animation:win .6s ease-out}
-.tiles button.wrong,.tiles button.wrong:disabled{background:#e8604c;border-color:#e8604c;color:#fff;opacity:1}
+.tiles button.right,.tiles button.right:disabled{background:#55a981;border-color:#55a981;color:#fff;opacity:1;animation:win .6s ease-out}
+.tiles button.wrong,.tiles button.wrong:disabled{background:#d98579;border-color:#d98579;color:#fff;opacity:1}
 .tiles button.dim:disabled{opacity:.4}
 .top.game .round{min-height:44px;justify-content:center}
 .sheet .abox{margin-top:32px}
+/* ألوان ناعمة واختيار أسلس */
+.art{filter:saturate(.7) brightness(1.06)}
+.tiles button{touch-action:manipulation;transition:background-color .18s,box-shadow .18s,scale .12s,opacity .18s}
+.tiles button.sel{box-shadow:0 0 0 4px var(--tone);opacity:1}
+.tiles button:disabled:not(.sel,.right,.wrong){opacity:.6}
+body[data-p=vote] .ppl{display:none}
+/* لائحة النقاط */
+body[data-p=reveal] .scores{background:#ffffff1c;padding:12px;border-radius:28px}
+body[data-p=reveal] .row{border-radius:20px;box-shadow:0 4px 12px #2a20401f;gap:10px}
+body[data-p=reveal] .row.me{box-shadow:0 0 0 3px #f4dc9a,0 6px 14px #2a204026}
+body[data-p=reveal] .face{border-radius:50%;font-size:1.6rem}
+body[data-p=reveal] .who-bar{font-weight:700;text-align:start}
+body[data-p=reveal] .who-bar u{height:8px}
+body[data-p=reveal] .pts b{color:var(--tone)}
+/* شاشة الكتابة: مثبتة على المساحة الظاهرة فوق الكيبورد */
+body[data-p=write]{overflow:hidden}
+body[data-p=write] main{position:fixed;top:var(--vt,0px);left:0;right:0;height:var(--vh,100dvh);min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body[data-p=write] .stage.wr .sheet{gap:30px}
+body.typing[data-p=write] .stage.wr .sheet{gap:18px}
+body.typing[data-p=write] .wr .q{padding:10px 14px}
+body.typing[data-p=write] .wr .q h2{font-size:1.2rem}
+body.typing[data-p=write] .stage.wr>:not(.sheet){display:none}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -313,9 +335,11 @@ const cover=(cat,b,i,icon)=>{
 const tips=['الكذبة القصيرة تنطلي أكثر','اكتبها كأنك متأكد','شو ممكن يصدّق صاحبك؟','خلّي كذبتك قريبة من الحقيقة'];
 const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','تكلّم بالفصحى لحد نهاية اللعبة الجاية','قول أسماء ٥ دول خلال ١٠ ثواني'];
 const titles=['مبتدئ','محتال واعد','ثعلب','صياد الكذبات','داهية','عقل مدبّر','ملك الخداع','أستاذ الفطنة','أسطورة الفطنة'];
-const titleOf=n=>n<titles.length?titles[n]:titles[titles.length-1]+' '+(n-titles.length+2);
+const titleOf=n=>titles[n];
+const goals=[5,10,20,40,80,160,320,640];
+const level=w=>goals.filter(g=>w>=g).length;
 // تحويل النقاط القديمة
-if(t.xp===undefined)t.xp=(t.pts||0)*10;
+if(t.wins===undefined)t.wins=0;
 const watching=()=>V.tie&&!V.playing;
 const answered=all=>{const n=V.players.filter(p=>all===true||p.answered).length;return `<div class="ansd"><span>جاوب ${n} من ${V.players.length}</span><div class="prog"><i style="width:${n/V.players.length*100}%"></i></div><div class="ppl">${V.players.map((p,j)=>`<span id="st-${j}" class="${all===true||p.answered?'done':''}">${esc(p.character)} ${esc(p.name)} <b>${all===true||p.answered?'✓':'…'}</b></span>`).join('')}</div></div>`};
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
@@ -329,9 +353,20 @@ const board=(gain,from)=>{
   return `<div class="scores"><h3>لوحة النقاط</h3>${list.map(({p,j})=>{const g=gain?.[j]||0,r=list.findIndex(x=>x.p.score===p.score);return `<div id="row-${j}" class="row ${r===0&&p.score>0?'first':''} ${j===V.me?'me':''}"><span class="rank">${p.score>0&&r<3?['🥇','🥈','🥉'][r]:r+1}</span><span class="face">${esc(p.character)}</span><span class="who-bar">${esc(p.name)}<u><i style="width:${Math.max(0,p.score)/top*100}%"></i></u></span><span class="pts">${num((from===0?'end:':'')+p.name,p.score,from??p.score-g)}${g?`<em dir="ltr" class="${g<0?'neg':''}">${g>0?'+':''}${g}</em>`:''}</span></div>`}).join('')}</div>`;
 };
 const card=()=>{
-  const n=Math.floor(t.xp/100);
-  return `<div class="prize"><span>لقبك</span><b>${titleOf(n)}</b><div class="meter"><i style="width:${t.xp%100}%"></i></div><small>${t.xp} نقطة، باقي ${100-t.xp%100} للقب ${titleOf(n+1)}</small>${t.xp?btn('resetxp','تصفير نقاط الألقاب','','reset'):''}</div>`;
+  const n=level(t.wins),from=n?goals[n-1]:0,to=goals[n];
+  return `<div class="prize"><span>لقبك</span><b>${titleOf(n)}</b><div class="meter"><i style="width:${to?(t.wins-from)/(to-from)*100:100}%"></i></div><small>عدد مرات فوزك ${t.wins}${to?`، باقي ${to-t.wins} للقب ${titleOf(n+1)}`:''}</small>${t.wins?btn('resetxp','تصفير الألقاب','','reset'):''}</div>`;
 };
+// يحسب الفوز مرة وحدة لكل لعبة (لاعبين أو أكثر)
+function countWin(){
+  if(t.counted||watching()||V.players.length<2)return;
+  const mine=V.players[V.me]?.score,others=V.players.filter((p,j)=>j!==V.me).map(p=>p.score);
+  t.counted=1;
+  if(others.every(x=>mine>x)){
+    const before=level(t.wins);t.wins++;
+    if(level(t.wins)>before)say('🎉 لقب جديد: '+titleOf(level(t.wins)));
+  }
+  store('fitna-titles',t);
+}
 // إحصائيات الجولة ونقاط الخبرة للألقاب
 function track(){
   if(st.code!==V.code||V.round===1)st={code:V.code,rounds:{}};
@@ -341,22 +376,16 @@ function track(){
   if(t.code!==V.code||V.round<t.last){t.code=V.code;t.done={}}
   t.last=V.round;
   if(!t.done[V.round]&&!watching()){
-    const me=r[V.players[V.me]?.name];
-    if(me){
-      const before=Math.floor(t.xp/100);
-      t.xp+=10*(me.fool+me.right);
-      if(Math.floor(t.xp/100)>before)say('🎉 لقب جديد: '+titleOf(Math.floor(t.xp/100)));
-    }
     t.done[V.round]=1;store('fitna-titles',t);
   }
 }
 const views={
 home:()=>{
   const join=invite||mode==='join';
-  return scr(`<div class="logo"><i></i><i></i><span>🎭</span></div><h1>فِطنة</h1><p>اخدع أصحابك واكشف الصح</p><div class="steps"><span><b>✍️</b>اكتب كذبة</span><span><b>🕵️</b>اكشف الصح</span><span><b>🏆</b>اجمع نقاط</span></div>`,`${invite?'<h2>وصلتك دعوة</h2>':`<div class="tabs">${btn('mode','غرفة جديدة','create',join?'':'sel')}${btn('mode','عندي رمز','join',join?'sel':'')}</div>`}<input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك" value="${esc(nm)}">${join?`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite||codeIn)}">`:''}${join?btn('join','ادخل الغرفة'):btn('create','أنشئ الغرفة')}${t.xp?card():''}`);
+  return scr(`<div class="logo"><i></i><i></i><span>🎭</span></div><h1>فِطنة</h1><p>اخدع أصحابك واكشف الصح</p><div class="steps"><span><b>✍️</b>اكتب كذبة</span><span><b>🕵️</b>اكشف الصح</span><span><b>🏆</b>اجمع نقاط</span></div>`,`${invite?'<h2>وصلتك دعوة</h2>':`<div class="tabs">${btn('mode','غرفة جديدة','create',join?'':'sel')}${btn('mode','عندي رمز','join',join?'sel':'')}</div>`}<input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك" value="${esc(nm)}">${join?`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite||codeIn)}">`:''}${join?btn('join','ادخل الغرفة'):btn('create','أنشئ الغرفة')}${t.wins?card():''}`);
 },
 lobby:()=>{
-  t.done={};t.last=0;shown.clear();store('fitna-titles',t);
+  t.done={};t.last=0;t.counted=0;shown.clear();store('fitna-titles',t);
   return scr(`<div class="room"><small>رمز الغرفة</small><b>${esc(V.code)}</b>${btn('share','ادعُ أصحابك','','invite')}</div>${team(true)}`,`<h2>اختر شخصيتك</h2><div class="strip">${V.characters.map(c=>btn('character',esc(c),c,V.players[V.me].character===c?'sel':'')).join('')}</div>${card()}${dock(`<p>الجاهزين ${V.players.filter(p=>p.ready).length} من ${V.players.length}</p><div class="duo">`+btn('ready',V.players[V.me].ready?'إلغاء الاستعداد':'أنا جاهز')+(V.isHost?btn('start','ابدأ اللعبة','','go',!V.allReady):'')+'</div>')}`);
 },
 setup:()=>{
@@ -372,19 +401,18 @@ vote:()=>{
   const done=V.phase==='reveal';
   if(done)track();else voteOpts=V.options;
   const list=done&&!voteOpts.length?V.options:voteOpts;
-  const right=done&&V.options.some(o=>o.truth&&o.voters.includes(V.me));
   const tiles=list.map((o,i)=>{
     let cls='',off=o.own||V.mine!==null||watching(),sel=(V.mine??picked)===o.k;
     if(done){const x=V.options.find(y=>y.text===o.text);cls=x?.truth?'right':x?.voters.includes(V.me)?'wrong':'dim';off=true;sel=false}
     return btn('vote',esc(o.text)+(o.own?' (إجابتك)':''),o.k??i,(sel?'sel ':'')+cls,off).replace('<button ',`<button style="--c:${['#dce8ff','#ffe1d8','#d5f1de','#fff0c2','#eadfff','#d6eef0'][i%6]}" `)}).join('');
-  return scr(q(),`<h2>${done?(right?'🎯 عرفتها!':'الإجابة الصح بالأخضر'):'وين الإجابة الصح؟'}</h2><div class="tiles">${tiles}</div>${dock(answered(done))}`)},
+  return scr(q(),`<h2>${done?'الإجابة الصح بالأخضر':'وين الإجابة الصح؟'}</h2><div class="tiles">${tiles}</div>${dock(answered(done))}`)},
 reveal:()=>{
   track();
-  const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0),right=V.options.some(o=>o.truth&&o.voters.includes(V.me));
-  const msg=[right&&'🎯 عرفتها!',fooled&&`😈 وقع بفخّك: ${fooled}`].filter(Boolean).join(' ')||'🔥 الجولة الجاية إلك';
-  return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2><p class="pill">${msg}</p>`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">بانتظار المضيف</p>')}`);
+  const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0);
+  return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2>${fooled?`<p class="pill">😈 وقع بفخّك: ${fooled}</p>`:''}`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">بانتظار المضيف</p>')}`);
 },
 over:()=>{
+  countWin();
   const best=k=>{
     const sum={};
     Object.values(st.code===V.code?st.rounds:{}).forEach(r=>Object.entries(r).forEach(([n,x])=>sum[n]=(sum[n]||0)+x[k]));
@@ -499,7 +527,7 @@ app.addEventListener('click',async e=>{
   if(b.dataset.a==='mute'){muted=!muted;try{localStorage.setItem('fitna-mute',muted?'1':'0')}catch(x){}return redraw()}
   if(b.dataset.a==='resetxp'){
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';return}
-    t.xp=0;store('fitna-titles',t);say('تم تصفير نقاط الألقاب');return redraw();
+    t.wins=0;store('fitna-titles',t);say('تم تصفير الألقاب');return redraw();
   }
   if(busy)return;
   let a=b.dataset.a;const v=b.dataset.v,val=i=>document.getElementById(i).value;
@@ -530,6 +558,19 @@ app.addEventListener('click',async e=>{
   try{await call(a,extra[a]?.()||{})}finally{busy=false;if(a==='vote'){picked=null;redraw()}else b.disabled=false}
 });
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
+// تثبيت شاشة الكتابة مع ظهور الكيبورد
+let full=0;
+function fit(){
+  const v=window.visualViewport;if(!v)return;
+  full=Math.max(full,v.height);
+  const r=document.documentElement.style;
+  r.setProperty('--vh',v.height+'px');r.setProperty('--vt',v.offsetTop+'px');
+  document.body.classList.toggle('typing',full-v.height>150);
+}
+window.visualViewport?.addEventListener('resize',fit);
+window.visualViewport?.addEventListener('scroll',fit);
+addEventListener('orientationchange',()=>{full=0});
+fit();
 render();
 </script>
 </body></html>
