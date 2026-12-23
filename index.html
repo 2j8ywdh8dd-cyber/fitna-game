@@ -331,6 +331,9 @@ body[data-p=vote] .dock .ppl span{box-shadow:0 2px 8px #0002}
 @keyframes okring{0%{box-shadow:0 0 0 0 #f9e296}100%{box-shadow:0 0 0 16px #f9e29600}}
 body.typing .truth{padding:8px;font-size:1.05rem}
 @media (prefers-reduced-motion:reduce){.truth{animation:none}}
+/* غير متصل */
+.mate.off{opacity:.5;filter:grayscale(1)}
+.row.off .face{opacity:.45;filter:grayscale(1)}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -404,13 +407,13 @@ const answered=all=>{
 };
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
 const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2>${V.img?`<img class="qimg" src="${esc(V.img)}" alt="صورة السؤال">`:''}</div>`;
-const team=ready=>`<div class="team">${V.players.map((p,j)=>`<div id="pl-${j}" class="mate ${ready&&p.ready?'done':''}"><span>${esc(p.character)}</span><b>${esc(p.name)}</b>${ready?`<small>${p.ready?'جاهز':'مش جاهز'}</small>`:''}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`).join('')}</div>`;
+const team=ready=>`<div class="team">${V.players.map((p,j)=>`<div id="pl-${j}" class="mate ${p.online===false?'off':ready&&p.ready?'done':''}"><span>${esc(p.character)}</span><b>${esc(p.name)}</b>${p.online===false?'<small>غير متصل</small>':ready?`<small>${p.ready?'جاهز':'مش جاهز'}</small>`:''}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`).join('')}</div>`;
 const shown=new Map();let end=0;
 const num=(k,to,from=to)=>{if(!shown.has(k))shown.set(k,from);return `<b data-k="${esc(k)}" data-to="${+to||0}">${Math.round(shown.get(k))}</b>`};
 const board=(gain,from)=>{
   const top=Math.max(1,...V.players.map(p=>p.score));
   const list=V.players.map((p,j)=>({p,j})).sort((a,b)=>b.p.score-a.p.score);
-  return `<div class="scores"><h3>لوحة النقاط</h3>${list.map(({p,j})=>{const g=gain?.[j]||0,r=list.findIndex(x=>x.p.score===p.score);return `<div id="row-${j}" class="row ${r===0&&p.score>0?'first':''} ${j===V.me?'me':''}"><span class="rank">${p.score>0&&r<3?['🥇','🥈','🥉'][r]:r+1}</span><span class="face">${esc(p.character)}</span><span class="who-bar">${esc(p.name)}<u><i style="width:${Math.max(0,p.score)/top*100}%"></i></u></span><span class="pts">${num((from===0?'end:':'')+p.name,p.score,from??p.score-g)}${g?`<em dir="ltr" class="${g<0?'neg':''}">${g>0?'+':''}${g}</em>`:''}</span></div>`}).join('')}</div>`;
+  return `<div class="scores"><h3>لوحة النقاط</h3>${list.map(({p,j})=>{const g=gain?.[j]||0,r=list.findIndex(x=>x.p.score===p.score);return `<div id="row-${j}" class="row ${p.online===false?'off':''} ${r===0&&p.score>0?'first':''} ${j===V.me?'me':''}"><span class="rank">${p.score>0&&r<3?['🥇','🥈','🥉'][r]:r+1}</span><span class="face">${esc(p.character)}</span><span class="who-bar">${esc(p.name)}${p.online===false?' <small>(غير متصل)</small>':''}<u><i style="width:${Math.max(0,p.score)/top*100}%"></i></u></span><span class="pts">${num((from===0?'end:':'')+p.name,p.score,from??p.score-g)}${g?`<em dir="ltr" class="${g<0?'neg':''}">${g>0?'+':''}${g}</em>`:''}</span></div>`}).join('')}</div>`;
 };
 const card=()=>{
   const n=level(t.wins),from=n?goals[n-1]:0,to=goals[n];
