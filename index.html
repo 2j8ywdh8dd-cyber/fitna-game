@@ -134,13 +134,25 @@ app.addEventListener('click',async e=>{
   }
   if((a==='leave'&&v!=='new'||a==='kick')&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟';return}
   if(a==='leave'){busy=true;await call('leave');busy=false;return reset()}
-  busy=true;b.disabled=true;
+  busy=true;
+b.disabled=true;
+
+const extra={
+  create:()=>({name:nm}),
+  join:()=>({name:nm,code:val('code')}),
   kick:()=>({target:+v}),
-character:()=>({character:v}),
-selectPackage:()=>({bundleId:v}),
-lie:()=>({text:val('lie')}),
-vote:()=>({k:+v}),
-restart:()=>({})
+  character:()=>({character:v}),
+  selectPackage:()=>({bundleId:v}),
+  lie:()=>({text:val('lie')}),
+  vote:()=>({k:+v})
+};
+
+try{
+  await call(a,extra[a]?.()||{});
+}finally{
+  busy=false;
+  b.disabled=false;
+}
   b.disabled=false;busy=false;
 });
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
