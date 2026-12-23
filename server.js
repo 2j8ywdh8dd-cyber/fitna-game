@@ -284,8 +284,6 @@ function toVote(r){
 }
 
   }
-  r.opts=[...m.values()].map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  phase(r,'vote');
 }
 
 function reveal(r){
