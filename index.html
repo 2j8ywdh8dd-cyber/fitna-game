@@ -334,6 +334,11 @@ body.typing .truth{padding:8px;font-size:1.05rem}
 /* غير متصل */
 .mate.off{opacity:.5;filter:grayscale(1)}
 .row.off .face{opacity:.45;filter:grayscale(1)}
+.pack.taken .art,.pack.taken img{filter:grayscale(1) brightness(.6)}
+.pack.taken::before{content:"تم اختيارها";position:absolute;z-index:1;top:10px;inset-inline-end:10px;background:#fff;color:var(--ink);border-radius:10px;padding:1px 10px;font-size:.75rem}
+.picks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+.picks span{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:.8rem}
+.picks em{font-style:normal;font-size:1.1rem}.picks small{opacity:.75}.picks .done{background:#c9f0d4}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -500,7 +505,7 @@ lobby:()=>{
 setup:()=>{
   const c=V.cats.find(x=>String(x.id)===String(open))||V.cats[0],n=V.selectedBundles.length,pics=iconsFor(c?.name,c?.bundles||[]);
   const chips=V.cats.map(x=>{const m=x.bundles.filter(b=>V.selectedBundles.includes(b.id)).length;return btn('cat',`<i>${(icons[x.name]||['✨'])[0]}</i><span>${esc(x.name)}${m?' ('+m+')':''}</span>`,x.id,x===c?'sel':'')}).join('');
-  return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من ${V.maxBundles??3}</p><div class="slots">${Array.from({length:V.maxBundles??3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i,pics[i])+`<span>${esc(b.name)}</span>`,b.id,'pack'+(b.questions?'':' soon')+(V.selectedBundles.includes(b.id)?' sel':''),V.confirmed||!b.questions)).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'بطّلت، رجّعني':'ثبّت اختيارك','','go',!n))}`);
+  return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من ${V.maxBundles??3}</p><div class="slots">${Array.from({length:V.maxBundles??3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="picks">${V.players.map(p=>`<span class="${p.confirmed?'done':''}"><em>${esc(p.character)}</em><b>${esc(p.name)}</b><small>${p.confirmed?'خلص ✓':p.online===false?'غير متصل':p.selected?'اختار '+p.selected:'لسا بختار'}</small></span>`).join('')}</div><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i,pics[i])+`<span>${esc(b.name)}</span>`,b.id,'pack'+(b.questions?'':' soon')+(V.selectedBundles.includes(b.id)?' sel':'')+(V.takenBundles?.includes(b.id)?' taken':''),V.confirmed||!b.questions||V.takenBundles?.includes(b.id))).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'بطّلت، رجّعني':'ثبّت اختيارك','','go',!n))}`);
 },
 begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>عم نستنى المضيف</p>'}`),
 pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
