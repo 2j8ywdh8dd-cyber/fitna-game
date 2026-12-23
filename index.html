@@ -548,7 +548,7 @@ function celebrate(p){
 }
 function render(){
   const rk=V?.phase==='reveal'?V.code+'-'+V.round:'';
-  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},5000)}
+  if(rk!==revKey){revKey=rk;showScores=false;clearTimeout(revT);if(rk)revT=setTimeout(()=>{showScores=true;redraw()},6000)}
   const p=V?(rk&&!showScores?'vote':V.phase):'home';document.body.dataset.p=p;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--tone').trim();const k=V?JSON.stringify({...V,time:0}):'home',changed=p!==screen;
   if(k!==key){
     key=k;
@@ -652,6 +652,8 @@ render();
 document.head.insertAdjacentHTML('beforeend',`<style>
 .tiles .by{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
 .tiles .by i{font-style:normal;font-size:.8rem;background:#fff;color:var(--ink);border-radius:9px;padding:0 8px}
+.tiles .au{display:block;margin-top:4px;font-size:.8rem}
+.tiles .by em{font-style:normal;font-size:.8rem}
 .tiles button.had:disabled{opacity:1;background:var(--soft)}
 .tiles button.dim:disabled{background:var(--soft)}
 </style>`);
@@ -664,9 +666,11 @@ views.vote=()=>{
   const list=voteOpts.length?voteOpts:V.options;
   box.content.querySelectorAll('.tiles button').forEach((b,i)=>{
     const x=V.options.find(y=>y.text===list[i].text);
-    if(!x?.voters.length)return;
+    if(!x||!(x.voters.length||x.by?.length))return;
     if(b.classList.contains('dim'))b.classList.replace('dim','had');
-    b.insertAdjacentHTML('beforeend',`<span class="by">${x.voters.map(j=>`<i>${esc(V.players[j]?.name)}</i>`).join('')}</span>`);
+    const who=j=>esc(V.players[j]?.name);
+    if(!x.truth&&x.by?.length)b.insertAdjacentHTML('beforeend',`<small class="au">✍️ كتبها: ${x.by.map(who).join('، ')}</small>`);
+    if(x.voters.length)b.insertAdjacentHTML('beforeend',`<span class="by"><em>اختارها:</em>${x.voters.map(j=>`<i>${who(j)}</i>`).join('')}</span>`);
   });
   const voted=new Set(V.options.flatMap(o=>o.voters));
   const missed=V.players.filter((p,j)=>!voted.has(j)).map(p=>esc(p.name));
