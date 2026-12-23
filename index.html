@@ -307,6 +307,8 @@ body.typing[data-p=write] .stage.wr>:not(.sheet){display:none}
 #settings .opts{display:flex;gap:6px}
 #settings .opts button{margin:0;flex:1}
 #settings .opts button.sel{background:var(--tone);color:#fff}
+.q .qimg{display:block;max-width:100%;max-height:24vh;margin:8px auto 0;border-radius:14px;box-shadow:0 2px 10px #0003}
+body.typing .q .qimg{max-height:15vh}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -345,7 +347,7 @@ const keys=[[/قرآن|قران/,'📖'],[/سيرة/,'🐪'],[/أنبياء|ان
 [/فضاء|فلك/,'🪐'],[/جسم|طب|صحة/,'🫀'],[/حيوان/,'🦁'],[/نبات/,'🌿'],[/كيمياء/,'⚗️'],[/فيزياء/,'🧲'],[/رياضيات|حساب/,'🔢'],[/تقنية|تكنولوجيا|حاسوب/,'💻'],[/اختراع|مخترع/,'💡'],
 [/حرب|معار|فتوح|غزو/,'⚔️'],[/عثمان|أموي|عباس|دولة|خلافة|ملوك/,'👑'],[/قديم|حضار|فرعون/,'🏺'],[/شخصيات|مشاهير|علماء/,'🎩'],
 [/ألغاز|الغاز/,'🧩'],[/نكت|ضحك|مضحك/,'😂'],[/ذكاء/,'🧠'],[/أكل|اكل|طعام|طبخ/,'🍔'],[/أفلام|مسلسل|كرتون/,'🎬']];
-const pools={'مسلسلات':['🚪','🐎','📺','🎞️'],'إسلاميات':['🕌','📿','🕋','🏮','🕯️','⭐'],'ألغاز ومضحكات':['🤪','🕵️','🎭','🤔','🎈','🃏','🔮','🐒'],'رياضة':['🥇','🏐','🏓','🥋','🚴','🏇','⛳','🏹'],'تاريخ':['🏛️','📯','🗿','🛡️','⏳','🏰','📜'],'عربي':['📜','✒️','🗣️','📕','🖋️','🎙️'],'جغرافيا':['🌍','🧭','🌋','⛰️','🌆','⚓'],'علوم':['🔬','🧪','🧬','🔭','🤖','⚡','🦠']};
+const pools={'مسلسلات':['🚪','🐎','📺','🎞️'],'صور':['🚩','📷'],'إسلاميات':['🕌','📿','🕋','🏮','🕯️','⭐'],'ألغاز ومضحكات':['🤪','🕵️','🎭','🤔','🎈','🃏','🔮','🐒'],'رياضة':['🥇','🏐','🏓','🥋','🚴','🏇','⛳','🏹'],'تاريخ':['🏛️','📯','🗿','🛡️','⏳','🏰','📜'],'عربي':['📜','✒️','🗣️','📕','🖋️','🎙️'],'جغرافيا':['🌍','🧭','🌋','⛰️','🌆','⚓'],'علوم':['🔬','🧪','🧬','🔭','🤖','⚡','🦠']};
 const palette=[['#ff8a65','#d84366'],['#26c6b4','#0f7490'],['#7c83ff','#4338ca'],['#fbbf24','#e8710a'],['#4ade80','#15803d'],['#c084fc','#7e22ce'],['#38bdf8','#1d4ed8'],['#f472b6','#be185d'],['#a3b83a','#4d6b16'],['#b08968','#6f4518'],['#64748b','#1e293b'],['#f87171','#991b1b']];
 const iconsFor=(cat,list)=>{
   const used=new Set(),spare=[...(pools[cat]||[]),'✨','🎲','🎯','🔮','🎁','🚀','🌈','🔑'];
@@ -368,7 +370,7 @@ if(t.wins===undefined)t.wins=0;
 const watching=()=>V.tie&&!V.playing;
 const answered=all=>{const n=V.players.filter(p=>all===true||p.answered).length;return `<div class="ansd"><span>جاوب ${n} من ${V.players.length}</span><div class="prog"><i style="width:${n/V.players.length*100}%"></i></div><div class="ppl">${V.players.map((p,j)=>`<span id="st-${j}" class="${all===true||p.answered?'done':''}">${esc(p.character)} ${esc(p.name)} <b>${all===true||p.answered?'✓':'…'}</b></span>`).join('')}</div></div>`};
 const scr=(stage,tray)=>`<section class="stage">${stage}</section><section class="tray">${tray}</section>`;
-const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2></div>`;
+const q=()=>`<div class="q"><small>${esc(V.cat||'السؤال')}${V.bundleName?'، '+esc(V.bundleName):''}</small><h2>${esc(V.question)}</h2>${V.img?`<img class="qimg" src="${esc(V.img)}" alt="صورة السؤال">`:''}</div>`;
 const team=ready=>`<div class="team">${V.players.map((p,j)=>`<div id="pl-${j}" class="mate ${ready&&p.ready?'done':''}"><span>${esc(p.character)}</span><b>${esc(p.name)}</b>${ready?`<small>${p.ready?'جاهز':'مش جاهز'}</small>`:''}${ready&&V.isHost&&j?btn('kick','طرد',j,''):''}</div>`).join('')}</div>`;
 const shown=new Map();let end=0;
 const num=(k,to,from=to)=>{if(!shown.has(k))shown.set(k,from);return `<b data-k="${esc(k)}" data-to="${+to||0}">${Math.round(shown.get(k))}</b>`};
