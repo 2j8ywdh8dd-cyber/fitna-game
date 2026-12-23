@@ -76,6 +76,19 @@ button:not(.tabs button):not(.top button){box-shadow:0 3px 0 #1f2b3a1f}
 .pack.sel::after{position:absolute;top:10px;inset-inline-start:10px;margin:0;padding:0;width:30px;height:30px;border-radius:50%;background:var(--tone);color:#fff;font-size:1.1rem;line-height:30px}
 .prize{border-radius:18px}
 .meter{width:100%;height:8px;background:#fff;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--tone);border-radius:99px}
+/* شاشات اللعب: السؤال فوق حتى يبقى ظاهرًا مع الكيبورد */
+body:is([data-p=write],[data-p=vote],[data-p=pick],[data-p=reveal]) .stage{flex:none;justify-content:flex-start;padding:6px 14px 14px;gap:6px}
+body:is([data-p=write],[data-p=vote],[data-p=pick],[data-p=reveal]) .tray{flex:1}
+.q{background:#ffffff1f;border-radius:22px;padding:10px 14px 14px}.q h2{font-size:1.5rem;line-height:1.6}
+body[data-p=vote] .tiles{flex:1;max-height:420px}
+/* الشريط العلوي */
+.top.game{margin:6px 12px 2px;padding:8px 10px;min-height:0;top:calc(env(safe-area-inset-top) + 6px);border-radius:24px;background:linear-gradient(#ffffff26,#ffffff14),var(--tone);box-shadow:0 6px 18px #0003}
+.top.game button{width:44px;min-height:44px;padding:0;flex:none;font-size:1.1rem;border-radius:50%}
+.top.game button[data-sure]{width:auto;padding:0 10px;border-radius:99px;font-size:.85rem}
+.round{gap:2px;font-size:.8rem;line-height:1.4}
+#time:not(:empty){background:none;font-size:1.35rem;line-height:1.3;max-width:220px}
+#time:not(:empty)::after{content:"";display:block;height:8px;border-radius:99px;background:linear-gradient(to left,#fff var(--p,100%),#0004 0)}
+#time.hurry:not(:empty)::after{background:linear-gradient(to left,#ffe08a var(--p,100%),#0004 0)}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع الاتصال، نحاول من جديد…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -207,10 +220,13 @@ function topbar(){
   const sound=`<button data-a="mute" data-v="" aria-label="الصوت">${muted?'🔇':'🔊'}</button>`;
   if(!V)return `<div class="top"><span></span>${sound}</div>`;
   const inGame=!['lobby','setup','over'].includes(V.phase);
-  const label=V.round>V.rounds?'سؤال فاصل':V.round?`الجولة ${V.round} من ${V.rounds}`:`استعدوا، الجولات ${V.rounds}`;
-  const mid=inGame?`<div class="round">${label}<span id="time"></span></div>`:'<span></span>';
-  const exit=V.phase==='over'?'':inGame?btn('leave','🚪 خروج','','exit'):btn('back','←','','back');
-  return `<div class="top">${V.phase==='lobby'?'<span></span>':`<span class="code">${esc(V.code)}</span>`}${mid}<span class="side">${sound}${exit}</span></div>`;
+  if(inGame){
+    const n=V.round>V.rounds?'سؤال فاصل':V.round?`الجولة ${V.round} من ${V.rounds}`:`استعدوا، الجولات ${V.rounds}`;
+    return `<div class="top game">${sound}<div class="round">${n}<span id="time"></span></div>${btn('leave','✕','','exit')}</div>`;
+  }
+  const back=V.phase==='over'?'':btn('back','←','','back');
+  const code=V.phase==='setup'?`<span class="code">${esc(V.code)}</span>`:'<span></span>';
+  return `<div class="top">${code}<span class="side">${sound}${back}</span></div>`;
 }
 // تحديث بدون وميض
 const id=n=>n.nodeType!==1?'#'+n.nodeType:n.tagName+'|'+(n.dataset.a?n.dataset.a+n.dataset.v+n.hasAttribute('disabled'):n.id||n.classList[0]||'');
