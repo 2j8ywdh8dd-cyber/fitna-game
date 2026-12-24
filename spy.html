@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b8e93"><title>سطيف الأعمى</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#6b8e93;color:#1f2b3a;font:500 1.05rem/1.6 Rubik,Tahoma,sans-serif;text-align:center}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+h1{color:#fff;margin:10px 0}a{color:#fff}
+.box{background:#fff;border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 6px 16px #0002;overflow-wrap:anywhere}
+.big{font-size:2rem;font-weight:700}
+input,button{font:inherit;width:100%;margin-top:8px;padding:13px;border:0;border-radius:16px;background:#eef0f4;color:inherit;text-align:center;transition:scale .15s,background-color .3s}
+button{cursor:pointer;touch-action:manipulation}button:active{scale:.97}
+.go{background:#6b8e93;color:#fff}.sel{background:#c9f0d4}
+p{margin:6px 0}
+</style></head><body><main id="app"></main><p id="msg" class="box" role="alert" hidden></p>
+<script>
+const app=document.getElementById('app'),msg=document.getElementById('msg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S=null,V=null,last='',busy=false,invite=new URLSearchParams(location.search).get('code')||'';
+try{S=JSON.parse(localStorage.getItem('satif'))}catch(e){}
+if(invite&&S&&S.code!==invite)S=null;
+function keep(){try{localStorage.setItem('satif',JSON.stringify(S))}catch(e){}}
+let timer;function say(t){msg.textContent=t;msg.hidden=false;msg.style.cssText='position:fixed;bottom:12px;left:12px;right:12px';clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,3000)}
+async function call(path,extra={}){
+  try{
+    const res=await fetch('/api/s/'+path,{method:'POST',body:JSON.stringify({...S,...extra}),signal:AbortSignal.timeout(8000)});
+    const d=await res.json();
+    if(d.error){if(S&&(res.status===403||res.status===404)){S=V=null;keep()}say(d.error)}
+    else if(d.token){S={code:d.code,token:d.token};invite='';keep();await call('state')}
+    else V=d;
+  }catch(e){say('في مشكلة بالاتصال')}
+  render();
+}
+const btn=(a,label,v='',cls='go')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
+const nameOf=i=>esc(V.players[i]?.name);
+function view(){
+  if(!S||!V)return `<h1>🕶️ سطيف الأعمى</h1><div class="box">كل واحد بتوصله نفس الكلمة، إلا واحد بيطلعله «سطيف». اكتشفوه قبل ما يعرف الكلمة.</div>
+    <div class="box"><input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك">${invite?'':btn('create','أنشئ غرفة')}<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل الغرفة')}</div><a href="/">ارجع لفِطنة</a>`;
+  const list=`<div class="box">${V.players.map((p,i)=>`<p>${esc(p.name)}${i===V.me?' (إنت)':''}، ${p.score} نقطة${p.online?'':'، غير متصل'}${V.phase==='vote'&&p.voted?' ✓':''}</p>`).join('')}</div>`;
+  const card=V.phase==='lobby'?'':`<div class="box"><p>الفئة: ${esc(V.cat)}</p><div class="big">${V.spyMe&&V.phase!=='end'?'🕶️ إنت سطيف':esc(V.word)}</div><p>${V.spyMe&&V.phase!=='end'?'ما بتعرف الكلمة، مشّي حالك':''}</p></div>`;
+  const clues=V.clues.length?`<div class="box">${V.clues.map(c=>`<p><b>${nameOf(c.by)}:</b> ${esc(c.text)}</p>`).join('')}</div>`:'';
+  const skip=V.isHost?btn('skip','تخطي (للمضيف)','',''):'';
+  let body='';
+  if(V.phase==='lobby')body=`<div class="box"><p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ أصحابك')}</div>${list}${V.isHost?btn('start','ابدأ اللعبة'):'<div class="box">عم نستنى المضيف</div>'}`;
+  if(V.phase==='clue')body=`${card}${clues}<div class="box"><p>اللفة ${V.lap} من 2</p>${V.turn===V.me?`<input id="clue" maxlength="30" placeholder="اكتب تلميح قصير" aria-label="تلميح">${btn('clue','أرسل')}`:`<p>الدور على ${nameOf(V.turn)}</p>`}</div>${skip}`;
+  if(V.phase==='vote')body=`${card}${clues}<div class="box"><b>مين سطيف؟</b>${V.players.map((p,i)=>i===V.me?'':btn('vote',esc(p.name),i,V.myVote===i?'sel':'')).join('')}</div>${list}${skip}`;
+  if(V.phase==='guess')body=`${card}<div class="box"><b>انكشف! سطيف هو ${nameOf(V.spy)}</b>${V.choices?'<p>خمّن الكلمة وبتفوز</p>'+V.choices.map(w=>btn('guess',esc(w),w,'')).join(''):'<p>عم يخمّن الكلمة…</p>'}</div>${skip}`;
+  if(V.phase==='end')body=`<div class="box"><div class="big">${V.caught?'فاز اللاعبين 🎉':'فاز سطيف 🕶️'}</div><p>سطيف كان ${nameOf(V.spy)}</p><p>الكلمة: ${esc(V.word)}</p>${V.guess?`<p>تخمينه: ${esc(V.guess)}</p>`:''}</div>${list}${V.isHost?btn('start','جولة جديدة'):''}`;
+  return `<h1>🕶️ سطيف الأعمى</h1>${body}<p><a href="/">ارجع لفِطنة</a></p>`;
+}
+function render(){
+  const html=view();if(html===last)return;last=html;
+  const old=document.activeElement,id=old?.id,keepText={};
+  app.querySelectorAll('input').forEach(e=>keepText[e.id]=e.value);
+  app.innerHTML=html;
+  for(const k in keepText){const e=document.getElementById(k);if(e&&keepText[k])e.value=keepText[k]}
+  if(id)document.getElementById(id)?.focus();
+}
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;
+  const a=b.dataset.a,v=b.dataset.v,val=i=>document.getElementById(i)?.value||'';
+  if(a==='share'){const url=location.origin+'/spy?code='+V.code;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط')}}catch(x){}return}
+  busy=true;
+  if(a==='create'||a==='join'){S=null;V=null}
+  await call(a,{create:{name:val('name')},join:{name:val('name'),code:val('code')},clue:{text:val('clue')},vote:{k:+v},guess:{word:v}}[a]);
+  busy=false;
+});
+render();
+(async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
+</script></body></html>
