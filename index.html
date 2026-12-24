@@ -350,6 +350,8 @@ button:active{scale:.97}
 @keyframes soft{from{opacity:0;translate:0 10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .games{display:flex;gap:8px;margin:0 0 10px}.games>*{flex:1;padding:12px;border-radius:16px;background:#ffffff1f;color:#fff;text-decoration:none;font-weight:700}.games b{background:#fff;color:var(--ink)}
+.games{flex-wrap:wrap}.games>*{font-size:.9rem;white-space:nowrap}
+body[data-p=home] .top{position:static}
 </style>
 </head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
@@ -507,7 +509,7 @@ panel.addEventListener('click',async e=>{
 const views={
 home:()=>{
   const join=invite||mode==='join';
-  return scr(`<div class="logo"><i></i><i></i><span>🎭</span></div><h1>فِطنة</h1><p>اخدع أصحابك واكشف الصح</p><div class="games"><b>🎭 فِطنة</b><a href="/spy">🕶️ سطيف الأعمى</a></div><div class="steps"><span><b>✍️</b>اكتب كذبة</span><span><b>🕵️</b>اكشف الصح</span><span><b>🏆</b>اجمع نقاط</span></div>`,`${invite?'<h2>وصلتك دعوة</h2>':`<div class="tabs">${btn('mode','غرفة جديدة','create',join?'':'sel')}${btn('mode','عندي رمز','join',join?'sel':'')}</div>`}<input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك" value="${esc(nm)}">${join?`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite||codeIn)}">`:''}${join?btn('join','ادخل الغرفة'):btn('create','أنشئ الغرفة')}${t.wins?card():''}`);
+  return scr(`<div class="logo"><i></i><i></i><span>🎭</span></div><h1>فِطنة</h1><p>اخدع أصحابك واكشف الصح</p><div class="games"><b>🎭 فِطنة</b><a href="/spy">🕶️ سطيف الأعمى</a><a href="/who">🗣️ مين قالها؟</a></div><div class="steps"><span><b>✍️</b>اكتب كذبة</span><span><b>🕵️</b>اكشف الصح</span><span><b>🏆</b>اجمع نقاط</span></div>`,`${invite?'<h2>وصلتك دعوة</h2>':`<div class="tabs">${btn('mode','غرفة جديدة','create',join?'':'sel')}${btn('mode','عندي رمز','join',join?'sel':'')}</div>`}<input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك" value="${esc(nm)}">${join?`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite||codeIn)}">`:''}${join?btn('join','ادخل الغرفة'):btn('create','أنشئ الغرفة')}${t.wins?card():''}`);
 },
 lobby:()=>{
   t.done={};t.last=0;t.counted=0;t.logged=0;shown.clear();store('fitna-titles',t);
