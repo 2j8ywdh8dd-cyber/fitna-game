@@ -850,7 +850,8 @@ const gone=p=>Date.now()-p.seen>30000;
 function spyNext(r){
   r.turn++;
   while(r.turn<r.order.length*2&&gone(r.players[r.order[r.turn%r.order.length]]))r.turn++;
-  if(r.turn>=r.order.length*2)r.phase='vote';
+  // بلاعبين ما في تصويت: سطيف بخمّن على طول
+  if(r.turn>=r.order.length*2)r.phase=r.players.length===2?'guess':'vote';
 }
 function spyEnd(r,caught){
   r.caught=caught;
@@ -900,7 +901,7 @@ function spyApi(url,b){
   const turnOf=()=>r.order[r.turn%r.order.length];
   if(act==='start'){
     must(r.phase==='end'?'end':'lobby',true);
-    if(r.players.length<3)fail('لازم 3 لاعبين على الأقل');
+    if(r.players.length<2)fail('لازم لاعبين على الأقل');
     const cats=Object.keys(SPY_WORDS);
     r.cat=cats[crypto.randomInt(cats.length)];
     const words=SPY_WORDS[r.cat].split(',');
