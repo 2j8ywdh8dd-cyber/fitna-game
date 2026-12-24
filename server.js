@@ -945,6 +945,80 @@ function spyApi(url,b){
   };
 }
 
+// ===== لعبة مين قالها؟ =====
+const whoRooms=new Map();
+const WQ=['شو أغرب أكلة بتحبها؟','لو ربحت مليون، شو أول إشي بتشتريه؟','شو أكتر إشي بينرفزك؟','شو الموهبة اللي بتتمنى تكون عندك؟','وين أحلى مكان بتحب تسافر عليه؟','شو أغبى إشي عملته وإنت صغير؟','لو صرت رئيس ليوم، شو أول قرار؟','شو أكتر كلمة بتعيدها؟','شو الإشي اللي بتخاف منه وما بتحكيه؟','لو انحبست بجزيرة، شو الإشي الوحيد اللي بتاخده؟','شو آخر كذبة صغيرة حكيتها؟','شو الوظيفة اللي كنت تحلم فيها؟','شو أكلتك المفضلة بنص الليل؟','لو كنت حيوان، شو بتكون؟','شو أكتر إشي بتضيع وقتك عليه؟','شو أول إشي بتعمله لما تصحى؟'];
+const wOn=p=>Date.now()-p.seen<10000;
+const wGo=(r,p,sec)=>{r.phase=p;r.end=sec?Date.now()+sec*1000:0;};
+function wRound(r){
+  if(r.round>=3)return wGo(r,'over');
+  r.round++; r.ans={}; r.queue=[]; r.votes={};
+  let left=WQ.filter(q=>!r.used.includes(q)); if(!left.length){r.used=[];left=WQ;}
+  r.q=left[crypto.randomInt(left.length)]; r.used.push(r.q);
+  wGo(r,'write',60);
+}
+function wNext(r){
+  if(!r.queue.length)return wRound(r);
+  r.author=r.queue.shift(); r.votes={}; wGo(r,'guess',25);
+}
+function wTick(r){
+  const late=r.end&&Date.now()>r.end;
+  const all=(o,skip)=>r.players.every((p,i)=>i===skip||i in o||!wOn(p));
+  if(r.phase==='write'&&(late||all(r.ans))){
+    r.queue=Object.keys(r.ans).map(Number).sort(()=>crypto.randomInt(3)-1);
+    if(r.queue.length<2)r.queue=[];
+    wNext(r);
+  }else if(r.phase==='guess'&&(late||all(r.votes,r.author))){
+    for(const [i,t] of Object.entries(r.votes)) r.players[t===r.author?+i:r.author].score++;
+    wGo(r,'show',7);
+  }else if(r.phase==='show'&&late)wNext(r);
+}
+function whoApi(url,b){
+  const act=url.slice('/api/w/'.length), name=clean(b.name,16);
+  let r=whoRooms.get(clean(b.code,5));
+  if(act==='create'||act==='join'){
+    if(!name)fail('اكتب اسمك');
+    if(act==='create'){
+      for(const [k,x] of whoRooms)if(Date.now()-x.seen>6*36e5)whoRooms.delete(k);
+      if(whoRooms.size>=200)fail('الخادم ممتلئ',503);
+      let code; do{code=String(crypto.randomInt(10000,100000));}while(whoRooms.has(code));
+      r={code,players:[],phase:'lobby',round:0,end:0,used:[],seen:Date.now()}; whoRooms.set(code,r);
+    }else{
+      if(!r)fail('الغرفة غير موجودة',404);
+      if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
+      if(r.players.length>=8)fail('الغرفة ممتلئة');
+      if(r.players.some(p=>p.name===name))fail('الاسم مستخدم');
+    }
+    const token=uid(); r.players.push({name,token,score:0,seen:Date.now()});
+    return {code:r.code,token};
+  }
+  if(!r)fail('الغرفة غير موجودة',404);
+  const i=r.players.findIndex(p=>p.token===b.token);
+  if(i<0)fail('لم تعد داخل الغرفة',403);
+  r.seen=r.players[i].seen=Date.now();
+  wTick(r);
+  const host=r.players.findIndex(wOn);
+  if(act==='start'&&i===host&&(r.phase==='lobby'||r.phase==='over')){
+    if(r.players.filter(wOn).length<3)fail('بدها ٣ لاعبين على الأقل');
+    r.players.forEach(p=>p.score=0); r.round=0; wRound(r);
+  }else if(act==='answer'&&r.phase==='write'){
+    const t=clean(b.text,80); if(!t)fail('اكتب جوابك'); r.ans[i]=t;
+  }else if(act==='vote'&&r.phase==='guess'&&i!==r.author){
+    const t=Number(b.target);
+    if(Number.isInteger(t)&&r.players[t]&&t!==i&&!(i in r.votes))r.votes[i]=t;
+  }
+  wTick(r);
+  const p=r.phase;
+  return {code:r.code,phase:p,me:i,host:i===host,round:r.round,q:p==='lobby'?'':r.q,
+    players:r.players.map((x,j)=>({name:x.name,score:x.score,online:wOn(x),done:p==='write'&&j in r.ans})),
+    mine:p==='write'?r.ans[i]??null:null,
+    text:p==='guess'||p==='show'?r.ans[r.author]:'',
+    own:p==='guess'&&r.author===i, vote:r.votes?.[i]??null,
+    voted:Object.keys(r.votes||{}).length,
+    author:p==='show'?r.author:null, votes:p==='show'?r.votes:null,
+    time:r.end?Math.max(0,Math.ceil((r.end-Date.now())/1000)):0};
+}
+
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
 
@@ -964,7 +1038,7 @@ http.createServer((req,res)=>{
       try{ return send(200,fs.readFileSync(path.join(__dirname,'img',pic[1]+'.'+pic[2])),'image/'+pic[2].toLowerCase().replace('jpg','jpeg')); }
       catch(e){ return send(404,'404','text/plain'); }
     }
-    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html'}[url];
+    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html','/who':'who.html'}[url];
     try{
       return f
         ?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html')
@@ -987,6 +1061,7 @@ http.createServer((req,res)=>{
     let code='';
     try{
       const b=JSON.parse(Buffer.concat(chunks).toString()||'{}');
+      if(url.startsWith('/api/w/'))return send(200,JSON.stringify(whoApi(url,b)));
       if(url.startsWith('/api/s/'))return send(200,JSON.stringify(spyApi(url,b)));
       if(url!=='/api/admin'&&url!=='/api/create'){
         code=norm(b.code);
