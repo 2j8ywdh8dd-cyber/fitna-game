@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6b8e93"><title>سطيف الأعمى</title>
+<meta name="theme-color" content="#0e0a0b"><title>سطيف الأعمى</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -14,6 +14,25 @@ input,button{font:inherit;width:100%;margin-top:8px;padding:13px;border:0;border
 button{cursor:pointer;touch-action:manipulation}button:active{scale:.97}
 .go{background:#6b8e93;color:#fff}.sel{background:#c9f0d4}
 p{margin:6px 0}
+/* ليل هادي */
+:root{color-scheme:dark}
+body{color:#ecebf5;min-height:100vh;background:linear-gradient(#0e0a0b,#2a0f17) fixed #0e0a0b}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle 34px at 85% 8%,#6d2233 96%,transparent),radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(2px 2px at 68% 26%,#fff6,transparent),radial-gradient(2px 2px at 30% 70%,#fff5,transparent),radial-gradient(2px 2px at 90% 60%,#fff6,transparent)}
+main{position:relative}
+h1{color:#d9a7b0}
+a{color:#c99aa4}
+.box{background:#1c1215;border:1px solid #4a1f2a;box-shadow:0 8px 22px #0002;animation:soft .4s ease-out}
+input,button{background:#ffffff1c;color:#fff}
+input::placeholder{color:#c3c5dd}
+.go{background:#6d2233;color:#fff}
+.sel{background:#8a3045;color:#fff;outline:2px solid #d9a7b0}
+.big{color:#ecd3d8}
+.pl{display:flex;align-items:center;gap:10px;text-align:start;background:#ffffff12;border-radius:16px;padding:6px 10px;margin:6px 0}
+.pl i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:1.3rem;background:#ffffff22}
+.win{font-size:3.5rem;animation:float 2.5s ease-in-out infinite alternate}
+@keyframes soft{from{opacity:0;translate:0 8px}}
+@keyframes float{to{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"></main><p id="msg" class="box" role="alert" hidden></p>
 <script>
 const app=document.getElementById('app'),msg=document.getElementById('msg');
@@ -38,16 +57,16 @@ const nameOf=i=>esc(V.players[i]?.name);
 function view(){
   if(!S||!V)return `<h1>🕶️ سطيف الأعمى</h1><div class="box">كل واحد بتوصله نفس الكلمة، إلا واحد بيطلعله «سطيف». اكتشفوه قبل ما يعرف الكلمة.</div>
     <div class="box"><input id="name" maxlength="16" placeholder="اسمك" aria-label="اسمك">${invite?'':btn('create','أنشئ غرفة')}<input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل الغرفة')}</div><a href="/">ارجع لفِطنة</a>`;
-  const list=`<div class="box">${V.players.map((p,i)=>`<p>${esc(p.name)}${i===V.me?' (إنت)':''}، ${p.score} نقطة${p.online?'':'، غير متصل'}${V.phase==='vote'&&p.voted?' ✓':''}</p>`).join('')}</div>`;
-  const card=V.phase==='lobby'?'':`<div class="box"><p>الفئة: ${esc(V.cat)}</p><div class="big">${V.spyMe&&V.phase!=='end'?'🕶️ إنت سطيف':esc(V.word)}</div><p>${V.spyMe&&V.phase!=='end'?'ما بتعرف الكلمة، مشّي حالك':''}</p></div>`;
+  const list=`<div class="box">${V.players.map((p,i)=>`<div class="pl"><i>${['🦊','🐼','🦉','🐯','🐸','🐺','🐨','🦁','🐰','🐧'][i]||'🙂'}</i><span>${esc(p.name)}${i===V.me?' (إنت)':''}، ${p.score} نقطة${p.online?'':'، غير متصل'}${V.phase==='vote'&&p.voted?' ✓':''}</span></div>`).join('')}</div>`;
+  const card=V.phase==='lobby'?'':`<div class="box${V.spyMe&&V.phase!=='end'?' spy':''}"><p>الفئة: ${esc(V.cat)}</p><div class="big">${V.spyMe&&V.phase!=='end'?'🕶️ إنت سطيف':esc(V.word)}</div><p>${V.spyMe&&V.phase!=='end'?'اسمع التلميحات ومشّي حالك 😉':''}</p></div>`;
   const clues=V.clues.length?`<div class="box">${V.clues.map(c=>`<p><b>${nameOf(c.by)}:</b> ${esc(c.text)}</p>`).join('')}</div>`:'';
   const skip=V.isHost?btn('skip','تخطي (للمضيف)','',''):'';
   let body='';
   if(V.phase==='lobby')body=`<div class="box"><p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ أصحابك')}</div>${list}${V.isHost?btn('start','ابدأ اللعبة'):'<div class="box">عم نستنى المضيف</div>'}`;
   if(V.phase==='clue')body=`${card}${clues}<div class="box"><p>اللفة ${V.lap} من 2</p>${V.turn===V.me?`<input id="clue" maxlength="30" placeholder="اكتب تلميح قصير" aria-label="تلميح">${btn('clue','أرسل')}`:`<p>الدور على ${nameOf(V.turn)}</p>`}</div>${skip}`;
-  if(V.phase==='vote')body=`${card}${clues}<div class="box"><b>مين سطيف؟</b>${V.players.map((p,i)=>i===V.me?'':btn('vote',esc(p.name),i,V.myVote===i?'sel':'')).join('')}</div>${list}${skip}`;
+  if(V.phase==='vote')body=`${card}${clues}<div class="box"><b>🔎 مين سطيف؟</b>${V.players.map((p,i)=>i===V.me?'':btn('vote',esc(p.name),i,V.myVote===i?'sel':'')).join('')}</div>${list}${skip}`;
   if(V.phase==='guess')body=`${card}<div class="box"><b>انكشف! سطيف هو ${nameOf(V.spy)}</b>${V.choices?'<p>خمّن الكلمة وبتفوز</p>'+V.choices.map(w=>btn('guess',esc(w),w,'')).join(''):'<p>عم يخمّن الكلمة…</p>'}</div>${skip}`;
-  if(V.phase==='end')body=`<div class="box"><div class="big">${V.caught?'فاز اللاعبين 🎉':'فاز سطيف 🕶️'}</div><p>سطيف كان ${nameOf(V.spy)}</p><p>الكلمة: ${esc(V.word)}</p>${V.guess?`<p>تخمينه: ${esc(V.guess)}</p>`:''}</div>${list}${V.isHost?btn('start','جولة جديدة'):''}`;
+  if(V.phase==='end')body=`<div class="box"><div class="win">${V.caught?'🎉':'🕶️'}</div><div class="big">${V.caught?'فاز اللاعبين':'سطيف خدعكم كلكم'}</div><p>سطيف كان ${nameOf(V.spy)}</p><p>الكلمة: ${esc(V.word)}</p>${V.guess?`<p>تخمينه: ${esc(V.guess)}</p>`:''}</div>${list}${V.isHost?btn('start','جولة جديدة'):''}`;
   return `<h1>🕶️ سطيف الأعمى</h1>${body}<p><a href="/">ارجع لفِطنة</a></p>`;
 }
 function render(){
