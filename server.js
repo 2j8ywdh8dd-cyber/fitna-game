@@ -8,7 +8,7 @@ const PASS = process.env.ADMIN_PASSWORD || '';
 const DB = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
 const MIN = 1, MAX = 6, ROUNDS = 10, MAX_BUNDLES = 3, SPY_SCORE = 20;
-const T = { begin: 4, pick: 15, write: 60, vote: 30, reveal: 10 };
+const T = { begin: 4, pick: 15, write: 60, vote: 60, reveal: 10 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
 
 const rooms = new Map();
@@ -227,7 +227,7 @@ for(const c of cats){
 }
 
 // إعدادات الغرفة (يغيّرها المضيف)
-const OPTIONS={rounds:[5,10,15],write:[30,60,90],vote:[20,30,45],double:[true,false]};
+const OPTIONS={rounds:[5,10,15],write:[30,60,90],vote:[45,60,90],double:[true,false]};
 const defaults=()=>({rounds:ROUNDS,write:T.write,vote:T.vote,double:true});
 const cfg=r=>r.cfg||(r.cfg=defaults());
 const isDouble=r=>cfg(r).double&&r.round===cfg(r).rounds;
@@ -836,6 +836,114 @@ function admin(b,key){
   return {cats};
 }
 
+// ===== لعبة سطيف الأعمى =====
+const spyRooms=new Map();
+const SPY_WORDS={
+  'أكلات':'منسف,مقلوبة,فلافل,حمص,مسخن,كنافة,شاورما,ملوخية,ورق عنب,بيتزا',
+  'أماكن':'مدرسة,مستشفى,مطار,ملعب,مسجد,سوق,مطعم,بنك,البحر,المخيم',
+  'حيوانات':'جمل,أسد,قط,حصان,فيل,زرافة,ذيب,أرنب,قرد,تمساح',
+  'أغراض':'تلفون,مفتاح,ثلاجة,مخدة,ساعة,مراية,شمسية,ريموت,غسالة,صوبة',
+  'مهن':'دكتور,معلم,حلاق,نجار,طيار,خباز,شرطي,محامي,مهندس,سواق'
+};
+const online=p=>Date.now()-p.seen<10000;
+const gone=p=>Date.now()-p.seen>30000;
+function spyNext(r){
+  r.turn++;
+  while(r.turn<r.order.length*2&&gone(r.players[r.order[r.turn%r.order.length]]))r.turn++;
+  if(r.turn>=r.order.length*2)r.phase='vote';
+}
+function spyEnd(r,caught){
+  r.caught=caught;
+  r.players.forEach((p,i)=>{ if(caught&&i!==r.spy)p.score++; if(!caught&&i===r.spy)p.score+=2; });
+  r.phase='end';
+}
+function spyCount(r){
+  const n=r.players.map((_,i)=>Object.values(r.votes).filter(v=>v===i).length);
+  const top=Math.max(...n);
+  if(top&&n[r.spy]===top&&n.filter(x=>x===top).length===1)r.phase='guess';
+  else spyEnd(r,false);
+}
+function spyApi(url,b){
+  const act=url.slice('/api/s/'.length);
+  let r,me;
+  if(act==='create'||act==='join'){
+    const name=clean(b.name,16); if(!name)fail('اكتب اسمك');
+    if(act==='create'){
+      for(const [k,x] of spyRooms)if(x.players.every(p=>Date.now()-p.seen>36e5))spyRooms.delete(k);
+      if(spyRooms.size>=200)fail('الخادم ممتلئ',503);
+      let code; do{ code=String(crypto.randomInt(10000,100000)); }while(spyRooms.has(code));
+      r={code,players:[],phase:'lobby'}; spyRooms.set(code,r);
+    }else{
+      r=spyRooms.get(norm(b.code));
+      if(!r)fail('الغرفة غير موجودة',404);
+      if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
+      if(r.players.length>=10)fail('الغرفة ممتلئة');
+      if(r.players.some(p=>norm(p.name)===norm(name)))fail('الاسم مستخدم');
+    }
+    const token=uid();
+    r.players.push({name,token,score:0,seen:Date.now()});
+    return {code:r.code,token};
+  }
+  r=spyRooms.get(norm(b.code));
+  if(!r)fail('الغرفة غير موجودة',404);
+  me=r.players.find(p=>p.token===b.token);
+  if(!me)fail('لم تعد داخل الغرفة',403);
+  me.seen=Date.now();
+  if(r.phase==='lobby')r.players=r.players.filter(p=>!gone(p));
+  const i=r.players.indexOf(me);
+  // إذا المضيف انقطع بصير أول متصل مكانه
+  const host=r.players.findIndex(online);
+  const must=(phase,hostOnly)=>{
+    if(r.phase!==phase)fail('انتهت هذه المرحلة');
+    if(hostOnly&&i!==host)fail('هذا الإجراء للمضيف فقط',403);
+  };
+  const turnOf=()=>r.order[r.turn%r.order.length];
+  if(act==='start'){
+    must(r.phase==='end'?'end':'lobby',true);
+    if(r.players.length<3)fail('لازم 3 لاعبين على الأقل');
+    const cats=Object.keys(SPY_WORDS);
+    r.cat=cats[crypto.randomInt(cats.length)];
+    const words=SPY_WORDS[r.cat].split(',');
+    for(let k=words.length-1;k>0;k--){const j=crypto.randomInt(k+1);[words[k],words[j]]=[words[j],words[k]];}
+    r.choices=words.slice(0,8);
+    r.word=r.choices[crypto.randomInt(8)];
+    r.spy=crypto.randomInt(r.players.length);
+    const start=crypto.randomInt(r.players.length);
+    r.order=r.players.map((_,k)=>(start+k)%r.players.length);
+    Object.assign(r,{phase:'clue',turn:0,clues:[],votes:{},guess:null});
+  }else if(act==='clue'){
+    must('clue'); if(i!==turnOf())fail('مش دورك');
+    const t=clean(b.text,30); if(!t)fail('اكتب تلميح');
+    if(i!==r.spy&&norm(t).includes(norm(r.word)))fail('ما بصير تكتب الكلمة نفسها');
+    r.clues.push({by:i,text:t}); spyNext(r);
+  }else if(act==='vote'){
+    must('vote');
+    const k=Number(b.k);
+    if(!r.players[k]||k===i)fail('اختار لاعب ثاني');
+    r.votes[i]=k;
+    if(r.players.every((p,j)=>j in r.votes||gone(p)))spyCount(r);
+  }else if(act==='guess'){
+    must('guess'); if(i!==r.spy)fail('بس سطيف بيخمّن');
+    r.guess=String(b.word||''); spyEnd(r,r.guess!==r.word);
+  }else if(act==='skip'){
+    must(r.phase,true);
+    if(r.phase==='clue')spyNext(r);
+    else if(r.phase==='vote')spyCount(r);
+    else if(r.phase==='guess')spyEnd(r,true);
+  }else if(act!=='state')fail('غير موجود',404);
+
+  const inGame=r.phase!=='lobby', end=r.phase==='end', spy=inGame&&i===r.spy;
+  return {
+    code:r.code,phase:r.phase,me:i,isHost:i===host,
+    players:r.players.map((p,j)=>({name:p.name,score:p.score,online:online(p),voted:inGame&&j in r.votes})),
+    cat:r.cat,spyMe:spy,word:inGame&&(!spy||end)?r.word:null,
+    turn:r.phase==='clue'?turnOf():null,lap:r.phase==='clue'?Math.floor(r.turn/r.order.length)+1:null,
+    clues:r.clues||[],myVote:r.votes?.[i]??null,
+    choices:r.phase==='guess'&&spy?r.choices:null,
+    spy:end||r.phase==='guess'?r.spy:null,caught:end?r.caught:null,guess:end?r.guess:null
+  };
+}
+
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
 
@@ -855,7 +963,7 @@ http.createServer((req,res)=>{
       try{ return send(200,fs.readFileSync(path.join(__dirname,'img',pic[1]+'.'+pic[2])),'image/'+pic[2].toLowerCase().replace('jpg','jpeg')); }
       catch(e){ return send(404,'404','text/plain'); }
     }
-    const f={'/':'index.html','/admin':'admin.html'}[url];
+    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html'}[url];
     try{
       return f
         ?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html')
@@ -878,6 +986,7 @@ http.createServer((req,res)=>{
     let code='';
     try{
       const b=JSON.parse(Buffer.concat(chunks).toString()||'{}');
+      if(url.startsWith('/api/s/'))return send(200,JSON.stringify(spyApi(url,b)));
       if(url!=='/api/admin'&&url!=='/api/create'){
         code=norm(b.code);
         await restore(code);
