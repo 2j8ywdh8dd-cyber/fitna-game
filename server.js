@@ -951,11 +951,11 @@ const WQ=['شو أغرب أكلة بتحبها؟','لو ربحت مليون، ش
 const wOn=p=>Date.now()-p.seen<10000;
 const wGo=(r,p,sec)=>{r.phase=p;r.end=sec?Date.now()+sec*1000:0;};
 function wRound(r){
-  if(r.round>=3)return wGo(r,'over');
+  if(r.round>=r.rounds)return wGo(r,'over');
   r.round++; r.ans={}; r.queue=[]; r.votes={};
   let left=WQ.filter(q=>!r.used.includes(q)); if(!left.length){r.used=[];left=WQ;}
   r.q=left[crypto.randomInt(left.length)]; r.used.push(r.q);
-  wGo(r,'write',60);
+  wGo(r,'write',r.write);
 }
 function wNext(r){
   if(!r.queue.length)return wRound(r);
@@ -981,7 +981,7 @@ function whoApi(url,b){
       for(const [k,x] of whoRooms)if(Date.now()-x.seen>6*36e5)whoRooms.delete(k);
       if(whoRooms.size>=200)fail('الخادم ممتلئ',503);
       let code; do{code=String(crypto.randomInt(10000,100000));}while(whoRooms.has(code));
-      r={code,players:[],phase:'lobby',round:0,end:0,used:[],seen:Date.now()}; whoRooms.set(code,r);
+      r={code,players:[],phase:'lobby',round:0,end:0,used:[],rounds:10,write:60,seen:Date.now()}; whoRooms.set(code,r);
     }else{
       if(!r)fail('الغرفة غير موجودة',404);
       if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
@@ -995,10 +995,17 @@ function whoApi(url,b){
   const i=r.players.findIndex(p=>p.token===b.token);
   if(i<0)fail('لم تعد داخل الغرفة',403);
   r.seen=r.players[i].seen=Date.now();
+  if(act==='leave'){
+    if(r.phase==='lobby')r.players.splice(i,1); else r.players[i].seen=0;
+    if(!r.players.length)whoRooms.delete(r.code);
+    return {left:true};
+  }
   wTick(r);
   const host=r.players.findIndex(wOn);
   if(act==='start'&&i===host&&(r.phase==='lobby'||r.phase==='over')){
         r.players.forEach(p=>p.score=0); r.round=0; wRound(r);
+  }else if(act==='config'&&i===host&&(r.phase==='lobby'||r.phase==='over')){
+    if({rounds:[3,5,10,15],write:[30,60,90]}[b.opt]?.includes(b.val))r[b.opt]=b.val;
   }else if(act==='answer'&&r.phase==='write'){
     const t=clean(b.text,80); if(!t)fail('اكتب جوابك'); r.ans[i]=t;
   }else if(act==='vote'&&r.phase==='guess'&&i!==r.author){
@@ -1007,7 +1014,7 @@ function whoApi(url,b){
   }
   wTick(r);
   const p=r.phase;
-  return {code:r.code,phase:p,me:i,host:i===host,round:r.round,q:p==='lobby'?'':r.q,
+  return {code:r.code,phase:p,me:i,host:i===host,round:r.round,rounds:r.rounds,write:r.write,q:p==='lobby'?'':r.q,
     players:r.players.map((x,j)=>({name:x.name,score:x.score,online:wOn(x),done:p==='write'&&j in r.ans})),
     mine:p==='write'?r.ans[i]??null:null,
     text:p==='guess'||p==='show'?r.ans[r.author]:'',
