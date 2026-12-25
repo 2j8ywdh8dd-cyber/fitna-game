@@ -1,29 +1,65 @@
 const {spawn}=require('child_process'),assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
-const file=path.join(os.tmpdir(),'klk-test-'+Date.now()+'.json'),PORT=3999;
-const srv=spawn('node',[path.join(__dirname,'server.js')],{env:{...process.env,PORT,ADMIN_PASSWORD:'سر123',DATA_FILE:file}});
-const call=async(u,b,k)=>{const r=await fetch(`http://localhost:${PORT}/api/${u}`,{method:'POST',headers:k?{'x-key':encodeURIComponent(k)}:{},body:JSON.stringify(b)});return{s:r.status,...await r.json()}};
-srv.stdout.once('data',async()=>{try{
- assert.equal((await call('admin',{cats:[]},'خطأ')).s,401);
- let a=await call('admin',{cats:[{name:'اختبار',questions:[{q:'س1',a:'مكة'},{q:'س2',a:'جدة'}]}]},'سر123');assert.equal(a.cats[0].name,'اختبار');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'klk-')),PORT=3999;
+const start=file=>new Promise(res=>{const s=spawn('node',[path.join(__dirname,'server.js')],{env:{...process.env,PORT,ADMIN_PASSWORD:'سر123',DATA_FILE:path.join(dir,file),UPSTASH_REDIS_REST_URL:'http://localhost:3998',UPSTASH_REDIS_REST_TOKEN:'t'}});s.stdout.once('data',()=>res(s))});
+const call=async(u,b,k,ip='1')=>{const r=await fetch(`http://localhost:${PORT}/api/${u}`,{method:'POST',headers:{'x-forwarded-for':ip,'cf-connecting-ip':ip,...(k?{'x-key':encodeURIComponent(k)}:{})},body:JSON.stringify(b)});return{s:r.status,...await r.json()}};
+const stop=s=>new Promise(res=>{s.once('exit',res);s.kill()});
+
+// بديل مؤقت عن Upstash للاختبار
+const store=new Map();
+const fake=require('http').createServer((q,r)=>{let d='';q.on('data',c=>d+=c);q.on('end',()=>{const [op,k,v]=JSON.parse(d);if(op==='SET')store.set(k,v);if(op==='DEL')store.delete(k);r.end(JSON.stringify({result:op==='GET'?store.get(k)??null:'OK'}))})}).listen(3998);
+
+(async()=>{let srv;try{
+ // أرقام الباقات ثابتة بعد إعادة التشغيل
+ const ids=async()=>(await call('admin',{},'سر123')).cats.flatMap(c=>c.bundles.map(b=>b.id));
+ srv=await start('data.json');const before=await ids();await stop(srv);
+ srv=await start('data.json');assert.deepEqual(await ids(),before);
+
+ // لعبة كاملة
+ const bundles=[...Array(6)].map((_,n)=>({name:'ب'+n,questions:[{q:'سؤال '+n+'أ',a:'جواب'+n+'أ'},{q:'سؤال '+n+'ب',a:'جواب'+n+'ب'}]}));
+ const saved=await call('admin',{cats:[{name:'اختبار',bundles}]},'سر123');
  const P=[await call('create',{name:'ل0'})],code=P[0].code;
- for(let i=1;i<4;i++){if(i===3)assert.equal((await call('start',P[0])).s,400);P.push(await call('join',{name:'ل'+i,code}))}
- for(let i=4;i<6;i++)P.push(await call('join',{name:'ل'+i,code}));
+ for(let i=1;i<6;i++)P.push(await call('join',{name:'ل'+i,code}));
  assert.equal((await call('join',{name:'سابع',code})).s,400);
- let v=await call('start',P[0]);assert.equal(v.phase,'pick');
- assert.equal((await call('pick',{...P[1],id:v.cats[0].id})).s,403);
- for(let round=0;round<2;round++){
-  v=await call('pick',{...P[round],id:v.cats[0].id});const truth=v.question==='س1'?'مكة':'جدة';
+ assert.equal((await call('start',P[0])).s,400);
+ await call('config',{...P[0],opt:'rounds',val:5});
+ for(const p of P)await call('ready',p);
+ assert.equal((await call('start',P[0])).phase,'setup');
+ let v;
+ for(let i=0;i<6;i++){await call('selectPackage',{...P[i],bundleId:saved.cats[0].bundles[i].id});v=await call('confirmPackages',P[i])}
+ assert.equal(v.phase,'begin');
+ v=await call('begin',P[0]);
+ for(let round=1;round<=5;round++){
+  v=await call('pick',P[v.chooser]);assert.equal(v.phase,'write');
+  const truth=v.question.replace('سؤال ','جواب');
   assert.equal((await call('lie',{...P[0],text:truth})).s,400);
   for(let i=0;i<6;i++)v=await call('lie',{...P[i],text:'كذبة'+i});
-  assert.equal(v.phase,'vote');assert.equal(v.options.length,7);
-  const k=t=>v.options.find(o=>o.text===t).k,fooled=k('كذبة0'),right=k(truth);
-  assert.equal((await call('vote',{...P[0],k:fooled})).s,400);
-  for(let i=0;i<6;i++)v=await call('vote',{...P[i],k:i===1?fooled:i===0?k('كذبة1'):right});
+  const k=t=>v.options.find(o=>o.text===t).k,before=v.players.map(p=>p.score);
+  for(let i=0;i<6;i++)v=await call('vote',{...P[i],k:i===1?k('كذبة0'):i===0?k('كذبة1'):k(truth)});
   assert.equal(v.phase,'reveal');
-  if(round===0){assert.deepEqual(v.players.map(p=>p.score),[500,500,1000,1000,1000,1000]);
-   console.log('النقاط والترتيب صحيحة. انتظار الجولة التالية (20 ثانية)');await new Promise(r=>setTimeout(r,21000));v=await call('state',P[0]);assert.equal(v.phase,'pick')}
+  const x=round===5?2:1;
+  assert.deepEqual(v.players.map((p,i)=>p.score-before[i]),[0,0,4,4,4,4].map(n=>n*x));
+  v=await call('skip',P[0]);
  }
- await new Promise(r=>setTimeout(r,21000));assert.equal((await call('state',P[0])).phase,'over');
- assert.equal(JSON.parse(fs.readFileSync(file))[0].questions.length,2);
+ assert.equal(v.phase,'over');
+
+ // غرف سطيف ومين قالها بترجع بعد إعادة التشغيل
+ const made={};
+ for(const g of ['s','w']){
+  const h=await call(g+'/create',{name:'ا'},null,'r'),j=await call(g+'/join',{name:'ب',code:h.code});
+  made[g]=[h,j,(await call(g+'/start',h)).phase];
+ }
+ await stop(srv);srv=await start('data.json');
+ for(const g of ['s','w']){const [h,j,phase]=made[g];for(const p of [h,j]){const s=await call(g+'/state',{...p,code:h.code});assert.equal(s.s,200);assert.equal(s.phase,phase)}}
+
+ // حد إنشاء الغرف لكل جهاز
+ for(const u of ['create','s/create','w/create']){
+  const ip='new-'+u;
+  for(let i=0;i<20;i++)assert.equal((await call(u,{name:'ا'},null,ip)).s,200);
+  assert.equal((await call(u,{name:'ا'},null,ip)).s,429);
+ }
+ // حد محاولات كلمة السر
+ for(let i=0;i<10;i++)assert.equal((await call('admin',{},'غلط','bad')).s,401);
+ assert.equal((await call('admin',{},'سر123','bad')).s,429);
+ assert.equal((await call('admin',{},'سر123','good')).s,200);
  console.log('نجحت كل الاختبارات');
-}catch(e){console.error(e);process.exitCode=1}finally{srv.kill();fs.rmSync(file,{force:true})}});
+}catch(e){console.error(e);process.exitCode=1}finally{fake.close();fake.closeAllConnections();srv?.kill();fs.rmSync(dir,{recursive:true,force:true})}})();
