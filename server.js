@@ -966,7 +966,6 @@ function wTick(r){
   const all=(o,skip)=>r.players.every((p,i)=>i===skip||i in o||!wOn(p));
   if(r.phase==='write'&&(late||all(r.ans))){
     r.queue=Object.keys(r.ans).map(Number).sort(()=>crypto.randomInt(3)-1);
-    if(r.queue.length<2)r.queue=[];
     wNext(r);
   }else if(r.phase==='guess'&&(late||all(r.votes,r.author))){
     for(const [i,t] of Object.entries(r.votes)) r.players[t===r.author?+i:r.author].score++;
@@ -999,8 +998,7 @@ function whoApi(url,b){
   wTick(r);
   const host=r.players.findIndex(wOn);
   if(act==='start'&&i===host&&(r.phase==='lobby'||r.phase==='over')){
-    if(r.players.filter(wOn).length<3)fail('بدها ٣ لاعبين على الأقل');
-    r.players.forEach(p=>p.score=0); r.round=0; wRound(r);
+        r.players.forEach(p=>p.score=0); r.round=0; wRound(r);
   }else if(act==='answer'&&r.phase==='write'){
     const t=clean(b.text,80); if(!t)fail('اكتب جوابك'); r.ans[i]=t;
   }else if(act==='vote'&&r.phase==='guess'&&i!==r.author){
