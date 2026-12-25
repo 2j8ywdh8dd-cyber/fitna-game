@@ -12,6 +12,23 @@ const T = { begin: 4, pick: 15, write: 60, vote: 60, reveal: 10 };
 const CHARACTERS = ['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸','🐉','🦉','🐻','🐬'];
 
 const rooms = new Map();
+const MAX_ROOMS = 500;
+
+// أرقام ثابتة للقوائم والباقات حتى ما تتغير بعد إعادة التشغيل
+const sid = (...names) => crypto.createHash('sha1').update(names.join('/')).digest('hex').slice(0,32);
+
+// ===== حدود الاستخدام لكل جهاز (عنوان IP) =====
+// خلف بروكسي: على Render بنعتمد cf-connecting-ip، ولغيره ممكن تحدد IP_HEADER
+const IP_HEADER = process.env.IP_HEADER || (process.env.RENDER ? 'cf-connecting-ip' : 'x-forwarded-for');
+const clientIp = req => String(req.headers[IP_HEADER] || '').split(',').pop().trim() || req.socket.remoteAddress;
+const hits = new Map();
+function record(key,ms){
+  const h=hits.get(key);
+  if(h&&Date.now()<h.until)h.n++;
+  else hits.set(key,{n:1,until:Date.now()+ms});
+}
+const over=(key,max)=>{ const h=hits.get(key); return !!h&&Date.now()<h.until&&h.n>=max; };
+setInterval(()=>{ for(const [k,h] of hits)if(Date.now()>=h.until)hits.delete(k); },60000).unref();
 
 // الأسئلة المستخدمة: مشتركة بين كل الغرف ومحفوظة بملف حتى ما تتكرر
 const USED = path.join(path.dirname(DB), 'used.json');
@@ -45,8 +62,8 @@ const presets = [
 
 function makeDefaults(){
   return presets.map(([name,names])=>({
-    id:uid(), name,
-    bundles:names.map(n=>({id:uid(),name:n,image:'',questions:[]}))
+    id:sid(name), name,
+    bundles:names.map(n=>({id:sid(name,n),name:n,image:'',questions:[]}))
   }));
 }
 
@@ -54,10 +71,10 @@ let cats=[];
 try{
   const data=JSON.parse(fs.readFileSync(DB,'utf8'));
   cats=data.map(c=>({
-    id:c.id||uid(),
+    id:c.id||sid(c.name),
     name:c.name,
-    bundles:(c.bundles||[{id:uid(),name:'الباقة القديمة',questions:c.questions||[]}]).map(b=>({
-      id:b.id||uid(),
+    bundles:(c.bundles||[{id:sid(c.name,'الباقة القديمة'),name:'الباقة القديمة',questions:c.questions||[]}]).map(b=>({
+      id:b.id||sid(c.name,b.name),
       name:b.name||'باقة جديدة',
       image:clean(b.image,500),
       questions:(b.questions||[]).map(q=>({q:clean(q.q,500),a:clean(q.a,60)}))
@@ -188,10 +205,10 @@ const SERIES={
 'غليص ابن رماح':"من الممثل الذي أدى دور غليص؟|رشيد عساف;ما اسم والد غليص؟|رماح;من هو عم غليص شيخ العشيرة؟|أبو صايل;من الرجل الذي التجأ إلى بيت رماح فقُتل معه؟|مشعل;بماذا اتُّهم مشعل حتى هرب من قبيلته؟|التحرش بزوجة الشيخ;من المرأة التي اتهمت مشعل ظلماً؟|كمايل;من هو زوج كمايل شيخ القبيلة؟|مجحم;ما اسم ابن كمايل؟|رداد;من أدت دور كمايل؟|عبير عيسى;من أدى دور الشيخ مجحم؟|نبيل المشيني;من أدى دور رداد؟|ياسر المصري;من أدى دور زواد؟|منذر رياحنة;ما اسم والدة زواد؟|الهنوف;ما اسم شقيق كمايل الذي دفعته لقتل مشعل ورماح؟|صقر;من أدى دور صقر؟|عبد الكريم الجراح;من أدى دور مناع؟|زهير النوباني;من أدت دور حمدة؟|مرح جبر;من أدت دور نوفة؟|ناريمان عبد الكريم;ماذا أجبر غليص نوفة أن تنقل للأهالي مع الماء؟|الحطب;من أدت دور أم زيد (خزنة)؟|نادرة عمران;ما اسم أم زيد؟|خزنة;من أدى دور أبو عواد؟|هشام هنيدي;من أدت دور نزيلة؟|نادية عودة;من أدى دور مفلح أبو حمدة؟|عثمان الشمايلة;من أدى دور أبو صايل؟|حابس حسين;من أدى دور رماح؟|خضر بيضون;من أدى دور مشعل؟|محمد المجالي;من أدى دور غليص وهو طفل؟|محمد العضايلة;من أدت دور أم غليص؟|ديانا رحمة;من أدى دور عويد؟|علي الجراح;من أدت دور صيتة؟|نجلاء سحويل;من أدى دور مناور؟|داوود عفيشات;من أدى دور فلاح؟|محمد الإبراهيمي;من أدت دور أم ملوح؟|رفعت النجار;من أدت دور العنود؟|هيام جباعي;من أدت دور أم صايل؟|سحر بشارة;من أدت دور أم زواد؟|سهير عودة;من أدى دور زيد؟|خالد الغويري;من أدت دور رحمة؟|لارا الصفدي;من مخرج الجزء الأول من راس غليص؟|أحمد دعيبس;من كاتب سيناريو وحوار المسلسل؟|مصطفى صالح;من صاحبة الرواية الأصلية للمسلسل؟|مريم المشيني;من منتج المسلسل؟|عدنان العواملة;من المنتج التنفيذي للمسلسل؟|طلال العواملة;في أي سنة عُرض الجزء الأول؟|2006;في أي سنة عُرضت النسخة القديمة من راس غليص؟|1976;كم عدد حلقات الجزء الأول؟|30;في أي سنة عُرض الجزء الثاني؟|2008;من مخرج الجزء الثاني؟|شعلان الدباس;ما العنوان الفرعي المكتوب تحت اسم راس غليص؟|ثار ولد رماح"
 };
 let series=cats.find(c=>c.name==='مسلسلات');
-if(!series){series={id:uid(),name:'مسلسلات',bundles:[]};cats.push(series);}
+if(!series){series={id:sid('مسلسلات'),name:'مسلسلات',bundles:[]};cats.push(series);}
 SEED['مسلسلات']=SERIES;
 for(const name of Object.keys(SERIES))
-  if(!series.bundles.some(b=>b.name===name))series.bundles.push({id:uid(),name,image:'',questions:[]});
+  if(!series.bundles.some(b=>b.name===name))series.bundles.push({id:sid('مسلسلات',name),name,image:'',questions:[]});
 
 // ===== أسئلة بالصورة: حط رابط الصورة بآخر نص السؤال =====
 const FLAG_PICS={'أعلام بالصورة':"هذا علم أي دولة؟ https://flagcdn.com/w640/jp.png|اليابان;هذا علم أي دولة؟ https://flagcdn.com/w640/br.png|البرازيل;هذا علم أي دولة؟ https://flagcdn.com/w640/ca.png|كندا;هذا علم أي دولة؟ https://flagcdn.com/w640/ch.png|سويسرا;هذا علم أي دولة؟ https://flagcdn.com/w640/se.png|السويد;هذا علم أي دولة؟ https://flagcdn.com/w640/no.png|النرويج;هذا علم أي دولة؟ https://flagcdn.com/w640/fi.png|فنلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/dk.png|الدنمارك;هذا علم أي دولة؟ https://flagcdn.com/w640/gr.png|اليونان;هذا علم أي دولة؟ https://flagcdn.com/w640/pt.png|البرتغال;هذا علم أي دولة؟ https://flagcdn.com/w640/ar.png|الأرجنتين;هذا علم أي دولة؟ https://flagcdn.com/w640/uy.png|الأوروغواي;هذا علم أي دولة؟ https://flagcdn.com/w640/cl.png|تشيلي;هذا علم أي دولة؟ https://flagcdn.com/w640/pe.png|بيرو;هذا علم أي دولة؟ https://flagcdn.com/w640/co.png|كولومبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/mx.png|المكسيك;هذا علم أي دولة؟ https://flagcdn.com/w640/cu.png|كوبا;هذا علم أي دولة؟ https://flagcdn.com/w640/jm.png|جامايكا;هذا علم أي دولة؟ https://flagcdn.com/w640/za.png|جنوب أفريقيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ke.png|كينيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ng.png|نيجيريا;هذا علم أي دولة؟ https://flagcdn.com/w640/gh.png|غانا;هذا علم أي دولة؟ https://flagcdn.com/w640/et.png|إثيوبيا;هذا علم أي دولة؟ https://flagcdn.com/w640/in.png|الهند;هذا علم أي دولة؟ https://flagcdn.com/w640/pk.png|باكستان;هذا علم أي دولة؟ https://flagcdn.com/w640/bd.png|بنغلاديش;هذا علم أي دولة؟ https://flagcdn.com/w640/np.png|نيبال;هذا علم أي دولة؟ https://flagcdn.com/w640/lk.png|سريلانكا;هذا علم أي دولة؟ https://flagcdn.com/w640/th.png|تايلاند;هذا علم أي دولة؟ https://flagcdn.com/w640/vn.png|فيتنام;هذا علم أي دولة؟ https://flagcdn.com/w640/kr.png|كوريا الجنوبية;هذا علم أي دولة؟ https://flagcdn.com/w640/cn.png|الصين;هذا علم أي دولة؟ https://flagcdn.com/w640/mn.png|منغوليا;هذا علم أي دولة؟ https://flagcdn.com/w640/kz.png|كازاخستان;هذا علم أي دولة؟ https://flagcdn.com/w640/my.png|ماليزيا;هذا علم أي دولة؟ https://flagcdn.com/w640/id.png|إندونيسيا;هذا علم أي دولة؟ https://flagcdn.com/w640/ph.png|الفلبين;هذا علم أي دولة؟ https://flagcdn.com/w640/au.png|أستراليا;هذا علم أي دولة؟ https://flagcdn.com/w640/nz.png|نيوزيلندا;هذا علم أي دولة؟ https://flagcdn.com/w640/tr.png|تركيا"};
@@ -247,28 +264,30 @@ async function redis(cmd){
   if(!res.ok||d.error)throw new Error(d.error||res.status);
   return d.result;
 }
-async function restore(code){
-  if(!UP||!/^\d{5}$/.test(code)||rooms.has(code))return;
+// لكل لعبة خانة خاصة: fitna و spy و who
+async function restore(game,map,code){
+  if(!UP||!/^\d{5}$/.test(code)||map.has(code))return;
+  const key=game+':'+code;
   let v;
-  try{ await writing.get(code); v=await redis(['GET','fitna:'+code]); }
+  try{ await writing.get(key); v=await redis(['GET',key]); }
   catch(e){ console.error('restore',e.message); fail('لحظة، بنرجّع الغرفة',503); }
-  if(!v||rooms.has(code))return;
+  if(!v||map.has(code))return;
   const r=JSON.parse(v), now=Date.now();
   r.seen=now;
   r.players.forEach(p=>p.seen=now);
   if(r.end)r.end=Math.max(r.end,now+10000);
-  rooms.set(code,r);
+  map.set(code,r);
 }
-function persist(code){
+function persist(game,map,code){
   if(!UP||!/^\d{5}$/.test(code))return;
-  const r=rooms.get(code);
+  const key=game+':'+code, r=map.get(code);
   const json=r?JSON.stringify(r,(k,v)=>k==='seen'?undefined:v):null;
-  if(json===(saved.get(code)??null))return;
-  if(json)saved.set(code,json); else saved.delete(code);
-  const job=(writing.get(code)||Promise.resolve())
-    .then(()=>redis(json?['SET','fitna:'+code,json,'EX',21600]:['DEL','fitna:'+code]))
-    .catch(e=>{ saved.delete(code); console.error('save',e.message); });
-  writing.set(code,job);
+  if(json===(saved.get(key)??null))return;
+  if(json)saved.set(key,json); else saved.delete(key);
+  const job=(writing.get(key)||Promise.resolve())
+    .then(()=>redis(json?['SET',key,json,'EX',21600]:['DEL',key]))
+    .catch(e=>{ saved.delete(key); console.error('save',e.message); });
+  writing.set(key,job);
 }
 process.on('SIGTERM',()=>{
   Promise.all(writing.values()).finally(()=>process.exit(0));
@@ -624,6 +643,14 @@ function view(r,i){
   return v;
 }
 
+// غرفة فيها لاعب واحد بالانتظار بتنحذف بعد ربع ساعة خمول، والباقي بعد ساعتين
+function sweep(map,lastSeen){
+  for(const [k,x] of map){
+    const idle=Date.now()-lastSeen(x);
+    if(idle>(x.phase==='lobby'&&x.players.length<2?15*6e4:2*36e5))map.delete(k);
+  }
+}
+
 function api(url,b){
   if(url==='/api/create'||url==='/api/join'){
     const name=clean(b.name,16);
@@ -631,10 +658,8 @@ function api(url,b){
     let r;
 
     if(url==='/api/create'){
-      for(const [k,x] of rooms){
-        if(Date.now()-x.seen>6*36e5)rooms.delete(k);
-      }
-      if(rooms.size>=200)fail('السيرفر مليان',503);
+      sweep(rooms,x=>x.seen);
+      if(rooms.size>=MAX_ROOMS)fail('السيرفر مليان',503);
       let code;
       do{ code=String(crypto.randomInt(10000,100000)); }while(rooms.has(code));
       r={code,players:[],phase:'lobby',round:0,end:0,seen:Date.now()};
@@ -662,7 +687,8 @@ function api(url,b){
   // إزالة من انقطع أكثر من دقيقتين
   if(r.phase!=='over'){
     for(let j=r.players.length-1;j>=0;j--){
-      if(Date.now()-r.players[j].seen>120000)removePlayer(r,j);
+      const limit=r.phase==='lobby'||r.phase==='setup'?5*6e4:10*6e4;
+      if(Date.now()-r.players[j].seen>limit)removePlayer(r,j);
     }
   }
   const i=r.players.indexOf(me);
@@ -808,10 +834,11 @@ if(url==='/api/restart'){
   return view(r,r.players.indexOf(p));
 }
 
-function admin(b,key){
+function admin(b,key,ip){
   if(!PASS)fail('لم تُضبط ADMIN_PASSWORD على السيرفر',503);
   const h=s=>crypto.createHash('sha256').update(String(s)).digest();
-  if(!crypto.timingSafeEqual(h(key),h(PASS)))fail('كلمة السر غلط',401);
+  if(over('pw:'+ip,10))fail('محاولات كثيرة، جرّب بعد ربع ساعة',429);
+  if(!crypto.timingSafeEqual(h(key),h(PASS))){ record('pw:'+ip,15*6e4); fail('كلمة السر غلط',401); }
 
   if(b.cats){
     if(!Array.isArray(b.cats))fail('البيانات مش صح');
@@ -870,8 +897,8 @@ function spyApi(url,b){
   if(act==='create'||act==='join'){
     const name=clean(b.name,16); if(!name)fail('اكتب اسمك');
     if(act==='create'){
-      for(const [k,x] of spyRooms)if(x.players.every(p=>Date.now()-p.seen>36e5))spyRooms.delete(k);
-      if(spyRooms.size>=200)fail('السيرفر مليان',503);
+      sweep(spyRooms,x=>Math.max(0,...x.players.map(p=>p.seen)));
+      if(spyRooms.size>=MAX_ROOMS)fail('السيرفر مليان',503);
       let code; do{ code=String(crypto.randomInt(10000,100000)); }while(spyRooms.has(code));
       r={code,players:[],phase:'lobby'}; spyRooms.set(code,r);
     }else{
@@ -890,7 +917,7 @@ function spyApi(url,b){
   me=r.players.find(p=>p.token===b.token);
   if(!me)fail('ما عدت جوّا الغرفة',403);
   me.seen=Date.now();
-  if(r.phase==='lobby')r.players=r.players.filter(p=>!gone(p));
+  if(r.phase==='lobby')r.players=r.players.filter(p=>Date.now()-p.seen<5*6e4);
   const i=r.players.indexOf(me);
   // إذا المضيف انقطع بصير أول متصل مكانه
   const host=r.players.findIndex(online);
@@ -982,8 +1009,8 @@ function whoApi(url,b){
   if(act==='create'||act==='join'){
     if(!name)fail('اكتب اسمك');
     if(act==='create'){
-      for(const [k,x] of whoRooms)if(Date.now()-x.seen>6*36e5)whoRooms.delete(k);
-      if(whoRooms.size>=200)fail('السيرفر مليان',503);
+      sweep(whoRooms,x=>x.seen);
+      if(whoRooms.size>=MAX_ROOMS)fail('السيرفر مليان',503);
       let code; do{code=String(crypto.randomInt(10000,100000));}while(whoRooms.has(code));
       r={code,players:[],phase:'lobby',round:0,end:0,used:[],rounds:10,write:60,seen:Date.now()}; whoRooms.set(code,r);
     }else{
@@ -1068,22 +1095,28 @@ http.createServer((req,res)=>{
 
   req.on('end',async()=>{
     let code='';
+    const [game,map]=url.startsWith('/api/w/')?['who',whoRooms]
+      :url.startsWith('/api/s/')?['spy',spyRooms]:['fitna',rooms];
     try{
       const b=JSON.parse(Buffer.concat(chunks).toString()||'{}');
-      if(url.startsWith('/api/w/'))return send(200,JSON.stringify(whoApi(url,b)));
-      if(url.startsWith('/api/s/'))return send(200,JSON.stringify(spyApi(url,b)));
-      if(url!=='/api/admin'&&url!=='/api/create'){
+      const ip=clientIp(req);
+      const creating=/^\/api\/([sw]\/)?create$/.test(url);
+      if(creating&&over('new:'+ip,20))fail('عملت غرف كثيرة، استنى شوي',429);
+      if(creating)record('new:'+ip,10*6e4);
+      if(url!=='/api/admin'&&!creating){
         code=norm(b.code);
-        await restore(code);
+        await restore(game,map,code);
       }
       const out=url==='/api/admin'
-        ?admin(b,decodeURIComponent(req.headers['x-key']||''))
+        ?admin(b,decodeURIComponent(req.headers['x-key']||''),ip)
+        :game==='who'?whoApi(url,b)
+        :game==='spy'?spyApi(url,b)
         :api(url,b);
-      if(url==='/api/create')code=out.code;
-      persist(code);
+      if(creating)code=out.code;
+      persist(game,map,code);
       send(200,JSON.stringify(out));
     }catch(e){
-      if(e.s!==503)persist(code);
+      if(e.s!==503)persist(game,map,code);
       send(e.s||400,JSON.stringify({error:e.s?e.message:'الطلب مش صح: '+e.message}));
     }
   });
