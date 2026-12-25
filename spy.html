@@ -49,7 +49,7 @@ async function call(path,extra={}){
     if(d.error){if(S&&(res.status===403||res.status===404)){S=V=null;keep()}say(d.error)}
     else if(d.token){S={code:d.code,token:d.token};invite='';keep();await call('state')}
     else V=d;
-  }catch(e){say('في مشكلة بالاتصال')}
+  }catch(e){say('في مشكلة بالنت')}
   render();
 }
 const btn=(a,label,v='',cls='go')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
@@ -60,12 +60,12 @@ function view(){
   const list=`<div class="box">${V.players.map((p,i)=>`<div class="pl"><i>${['🦊','🐼','🦉','🐯','🐸','🐺','🐨','🦁','🐰','🐧'][i]||'🙂'}</i><span>${esc(p.name)}${i===V.me?' (إنت)':''}، ${p.score} نقطة${p.online?'':'، غير متصل'}${V.phase==='vote'&&p.voted?' ✓':''}</span></div>`).join('')}</div>`;
   const card=V.phase==='lobby'?'':`<div class="box${V.spyMe&&V.phase!=='end'?' spy':''}"><p>الفئة: ${esc(V.cat)}</p><div class="big">${V.spyMe&&V.phase!=='end'?'🕶️ إنت سطيف':esc(V.word)}</div><p>${V.spyMe&&V.phase!=='end'?'اسمع التلميحات ومشّي حالك 😉':''}</p></div>`;
   const clues=V.clues.length?`<div class="box">${V.clues.map(c=>`<p><b>${nameOf(c.by)}:</b> ${esc(c.text)}</p>`).join('')}</div>`:'';
-  const skip=V.isHost?btn('skip','تخطي (للمضيف)','',''):'';
+  const skip=V.isHost?btn('skip','تخطي (لصاحب الغرفة)','',''):'';
   let body='';
-  if(V.phase==='lobby')body=`<div class="box"><p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ أصحابك')}</div>${list}${V.isHost?btn('start','ابدأ اللعبة'):'<div class="box">عم نستنى المضيف</div>'}`;
+  if(V.phase==='lobby')body=`<div class="box"><p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ أصحابك')}</div>${list}${V.isHost?btn('start','ابدأ اللعبة'):'<div class="box">بنستنى صاحب الغرفة</div>'}`;
   if(V.phase==='clue')body=`${card}${clues}<div class="box"><p>اللفة ${V.lap} من 2</p>${V.turn===V.me?`<input id="clue" maxlength="30" placeholder="اكتب تلميح قصير" aria-label="تلميح">${btn('clue','أرسل')}`:`<p>الدور على ${nameOf(V.turn)}</p>`}</div>${skip}`;
   if(V.phase==='vote')body=`${card}${clues}<div class="box"><b>🔎 مين سطيف؟</b>${V.players.map((p,i)=>i===V.me?'':btn('vote',esc(p.name),i,V.myVote===i?'sel':'')).join('')}</div>${list}${skip}`;
-  if(V.phase==='guess')body=`${card}<div class="box"><b>${V.players.length===2?'دور التخمين، سطيف هو':'انكشف! سطيف هو'} ${nameOf(V.spy)}</b>${V.choices?'<p>خمّن الكلمة وبتفوز</p>'+V.choices.map(w=>btn('guess',esc(w),w,'')).join(''):'<p>عم يخمّن الكلمة…</p>'}</div>${skip}`;
+  if(V.phase==='guess')body=`${card}<div class="box"><b>${V.players.length===2?'دور التخمين، سطيف هو':'انكشف! سطيف هو'} ${nameOf(V.spy)}</b>${V.choices?'<p>خمّن الكلمة وبتفوز</p>'+V.choices.map(w=>btn('guess',esc(w),w,'')).join(''):'<p>بيخمّن الكلمة…</p>'}</div>${skip}`;
   if(V.phase==='end')body=`<div class="box"><div class="win">${V.caught?'🎉':'🕶️'}</div><div class="big">${V.caught?'فاز اللاعبين':'سطيف خدعكم كلكم'}</div><p>سطيف كان ${nameOf(V.spy)}</p><p>الكلمة: ${esc(V.word)}</p>${V.guess?`<p>تخمينه: ${esc(V.guess)}</p>`:''}</div>${list}${V.isHost?btn('start','جولة جديدة'):''}`;
   return `<h1>🕶️ سطيف الأعمى</h1>${body}<p><a href="/">ارجع لفِطنة</a></p>`;
 }
