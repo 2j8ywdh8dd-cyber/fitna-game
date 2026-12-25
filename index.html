@@ -353,7 +353,7 @@ button:active{scale:.97}
 .games{flex-wrap:wrap}.games>*{font-size:.9rem;white-space:nowrap}
 body[data-p=home] .top{position:static}
 </style>
-</head><body><div id="net" role="status" hidden>انقطع النت، عم نحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
+</head><body><div id="net" role="status" hidden>انقطع النت، بنحاول كمان مرة…</div><main id="app"></main><div id="msg" role="alert"></div>
 <script>
 let S=null,V=null,key='',screen='',draft='',busy=false,picked=null,showScores=false,revT,revKey='',voteOpts=[],nm='',mode='create',codeIn='',ready=false,open=null,max=0,ac,muted=false;
 // ترقيم الطلبات لتجاهل الردود المتأخرة
@@ -363,7 +363,7 @@ let spying=false;
 let truthAt='',truthN=0;
 // صندوق التجسّس: يظهر فقط أثناء التصويت
 const spyBox=()=>{
-  if(V.spy)return `<div class="spy"><p class="note">${V.spy.blocked?`🚫 لا يمكن التجسّس على ${esc(V.spy.name)}`:`🔍 إجابة ${esc(V.spy.name)}: <b>${esc(V.spy.text)}</b>`}</p></div>`;
+  if(V.spy)return `<div class="spy"><p class="note">${V.spy.blocked?`🚫 ما بتقدر تتجسّس على ${esc(V.spy.name)}`:`🔍 إجابة ${esc(V.spy.name)}: <b>${esc(V.spy.text)}</b>`}</p></div>`;
   if(!V.canSpy||V.mine!==null)return '';
   const names=V.spyTargets||[];
   return `<div class="spy">${btn('spyOpen',spying?'إلغاء التجسّس':'🔍 التجسّس','','')}${spying?`<div class="names">${names.length?names.map(n=>btn('spy',esc(n),n,'')).join(''):'<p>ما حدا كتب إجابة تتجسّس عليها</p>'}</div>`:''}</div>`;
@@ -405,7 +405,7 @@ const cover=(cat,b,i,icon)=>{
   return `<span class="art" style="--a:${x};--b:${y}" aria-hidden="true"><i>${icon}</i></span>`;
 };
 const tips=['الكذبة القصيرة تنطلي أكثر','اكتبها كأنك متأكد','شو ممكن يصدّق صاحبك؟','خلّي كذبتك قريبة من الحقيقة'];
-const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','احكي فصحى لحد نهاية اللعبة الجاية','عدّ ٥ دول بعشر ثواني'];
+const dares=['قلّد صوت حيوان يختاره الفائز','احكِ نكتة، ولازم حدا يضحك','امدح الفائز ٢٠ ثانية بدون توقف','احكي بالفصحى لحد نهاية اللعبة الجاية','عدّ ٥ دول بعشر ثواني'];
 const titles=['مبتدئ','محتال واعد','ثعلب','صياد الكذبات','داهية','عقل مدبّر','ملك الخداع','أستاذ الفطنة','أسطورة الفطنة'];
 const titleOf=n=>titles[n];
 const goals=[5,10,20,40,80,160,320,640];
@@ -479,11 +479,11 @@ function drawSettings(tab){
   if(tab==='room'&&V?.cfg){
     const c=V.cfg,can=V.isHost&&(V.phase==='lobby'||V.phase==='over');
     const row=(title,opt,list,label)=>`<h4>${title}</h4><div class="opts">${list.map(v=>`<button data-s="cfg" data-o="${opt}" data-v="${v}" class="${c[opt]===v?'sel':''}" ${can?'':'disabled'}>${label(v)}</button>`).join('')}</div>`;
-    panel.innerHTML=head('إعدادات الغرفة',true)+row('عدد الجولات','rounds',[5,10,15],v=>v)+row('وقت كتابة الكذبة','write',[30,60,90],v=>v+' ثانية')+row('وقت التصويت','vote',[45,60,90],v=>v+' ثانية')+row('الجولة الأخيرة بنقاط مضاعفة','double',[true,false],v=>v?'شغّالة':'مطفية')+(can?'':'<p>المضيف بس بيقدر يغيّرها، قبل بداية اللعبة</p>');
+    panel.innerHTML=head('إعدادات الغرفة',true)+row('عدد الجولات','rounds',[5,10,15],v=>v)+row('وقت كتابة الكذبة','write',[30,60,90],v=>v+' ثانية')+row('وقت التصويت','vote',[45,60,90],v=>v+' ثانية')+row('الجولة الأخيرة بنقاط مضاعفة','double',[true,false],v=>v?'شغّالة':'مطفية')+(can?'':'<p>بس صاحب الغرفة بيقدر يغيّرها، قبل بداية اللعبة</p>');
     return;
   }
   if(tab==='history'){
-    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">امسح السجل</button>':'<p>ما في مباريات لسا، خلّصوا لعبة وبتظهر هون</p>');
+    panel.innerHTML=head('سجل المباريات',true)+(list.length?list.map(m=>`<article><small>${esc(new Date(m.at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}))}</small>${m.players.map((p,i)=>`<div class="${p.me?'mine':''}"><span>${p.s===m.players[0].s?'👑':i+1} ${esc(p.c)} ${esc(p.n)}</span><b>${esc(p.s)}</b></div>`).join('')}</article>`).join('')+'<button data-s="clear">امسح السجل</button>':'<p>لسا ما في مباريات، خلّصوا لعبة وبتطلع هون</p>');
     return;
   }
   panel.innerHTML=head('الإعدادات')+`<button data-s="sound">${muted?'🔇 الصوت: مطفي':'🔊 الصوت: شغّال'}</button>${V?.cfg?'<button data-s="room">🎛️ إعدادات الغرفة</button>':''}<button data-s="history">📜 سجل المباريات (${list.length})</button><button data-s="titles">🏅 تصفير الألقاب</button>`;
@@ -520,8 +520,8 @@ setup:()=>{
   const chips=V.cats.map(x=>{const m=x.bundles.filter(b=>V.selectedBundles.includes(b.id)).length;return btn('cat',`<i>${(icons[x.name]||['✨'])[0]}</i><span>${esc(x.name)}${m?' ('+m+')':''}</span>`,x.id,x===c?'sel':'')}).join('');
   return scr(`<h2>اختاروا الباقات</h2><p>اخترت ${n} من ${V.maxBundles??3}</p><div class="slots">${Array.from({length:V.maxBundles??3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="picks">${V.players.map(p=>`<span class="${p.confirmed?'done':''}"><em>${esc(p.character)}</em><b>${esc(p.name)}</b><small>${p.confirmed?'خلص ✓':p.online===false?'غير متصل':p.selected?'اختار '+p.selected:'لسا بختار'}</small></span>`).join('')}</div><div class="chips">${chips}</div>`,`<div class="packs">${(c?.bundles||[]).map((b,i)=>btn('selectPackage',cover(c.name,b,i,pics[i])+`<span>${esc(b.name)}</span>`,b.id,'pack'+(b.questions?'':' soon')+(V.selectedBundles.includes(b.id)?' sel':'')+(V.takenBundles?.includes(b.id)?' taken':''),V.confirmed||!b.questions||V.takenBundles?.includes(b.id))).join('')}</div>${dock(btn('confirmPackages',V.confirmed?'بطّلت، رجّعني':'ثبّت اختيارك','','go',!n))}`);
 },
-begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>عم نستنى المضيف</p>'}`),
-pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>عم يسحب السؤال…</p>')},
+begin:()=>scr(`<h2>اللاعبين</h2>${team(false)}`,`<h2>جاهزين؟</h2>${V.isHost?btn('begin','ابدأ الجولة الأولى'):'<p>بنستنى صاحب الغرفة</p>'}`),
+pick:()=>{const p=V.players[V.chooser];return scr(`<div class="turn"><span>${esc(p?.character)}</span><small>الدور على</small><h2>${esc(p?.name)}</h2></div>`,V.me===V.chooser?btn('pick','🎲<br>اسحب سؤال','','go draw'):'<p>بيسحب السؤال…</p>')},
 write:()=>`<section class="stage wr"><div class="sheet">${q()}${truthAt===V.code+'-'+V.round&&V.mine===null?`<p class="truth" id="truth-${truthN}" role="alert">🎯 هاد هو الجواب الصح!<br>اكتب كذبة تانية</p>`:''}<div class="abox">${watching()?'<p>السؤال الفاصل، تابع معنا</p>':V.mine===null?`<input id="lie" maxlength="60" value="${esc(draft)}" placeholder="اكتب كذبتك هون" autocomplete="off" enterkeyhint="send">${btn('lie','أرسل')}`:`<p class="note">وصلت كذبتك: ${esc(V.mine)}</p>`}</div></div>${V.mine===null&&!watching()?`<p class="tip">💡 ${tips[V.round%tips.length]}</p>`:''}${V.shielded?'<p class="note">🛡️ إجابتك محمية بهاد السؤال</p>':V.canShield&&!watching()?btn('shield','🛡️ حماية من التجسّس (مرة وحدة)','',''):''}${answered()}</section>`,
 vote:()=>{
   // نفس الصفحة: لما الكل يصوّت بتتلوّن المربعات مكانها
@@ -540,7 +540,7 @@ vote:()=>{
 reveal:()=>{
   track();
   const fooled=V.options.filter(o=>!o.truth&&o.by.includes(V.me)).reduce((a,o)=>a+o.voters.length,0);
-  return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2>${fooled?`<p class="pill">😈 وقع بفخّك: ${fooled}</p>`:''}`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">عم نستنى المضيف</p>')}`);
+  return scr(`<div class="cup">🏆</div><h2>ترتيب النقاط</h2>${fooled?`<p class="pill">😈 وقع بفخّك: ${fooled}</p>`:''}`,`${board(V.gain)}${dock(V.isHost?btn('skip',V.round<V.rounds?'الجولة التالية':'النتيجة النهائية'):'<p class="pill">بنستنى صاحب الغرفة</p>')}`);
 },
 over:()=>{
   logMatch();countWin();
@@ -552,7 +552,7 @@ over:()=>{
   };
   const r=[...V.players].sort((a,b)=>b.score-a.score),low=r[r.length-1],fool=best('fool'),right=best('right');
   const total=r.reduce((a,p)=>a+p.score,0);
-  return scr(`<div class="big">${esc(r[0]?.character||'👑')}</div><p>الفائز</p><h2>👑 ${esc(r[0]?.name||'')}</h2>`,`${board(undefined,0)}${fool?`<p class="note">😈 ملك الخداع: ${fool}</p>`:''}${right?`<p class="note">🦅 عين الصقر: ${right}</p>`:''}${r.length>1&&low.score<r[r.length-2].score?`<p class="note">🎡 تحدي ${esc(low.name)}: ${dares[Math.abs(Number(V.code)+total)%dares.length]}</p>`:''}${card()}${V.isHost?btn('restart','العبوا من جديد'):'<p>عم نستنى المضيف</p>'}${btn('leave','خروج','new','')}`);
+  return scr(`<div class="big">${esc(r[0]?.character||'👑')}</div><p>الفائز</p><h2>👑 ${esc(r[0]?.name||'')}</h2>`,`${board(undefined,0)}${fool?`<p class="note">😈 ملك الخداع: ${fool}</p>`:''}${right?`<p class="note">🦅 عين الصقر: ${right}</p>`:''}${r.length>1&&low.score<r[r.length-2].score?`<p class="note">🎡 تحدي ${esc(low.name)}: ${dares[Math.abs(Number(V.code)+total)%dares.length]}</p>`:''}${card()}${V.isHost?btn('restart','العبوا من جديد'):'<p>بنستنى صاحب الغرفة</p>'}${btn('leave','خروج','new','')}`);
 }
 };
 function say(x){const m=document.getElementById('msg');m.textContent=x;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',3000)}
