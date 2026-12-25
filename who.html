@@ -1,55 +1,59 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b98552"><title>مين قالها؟</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2b2a6e"><title>مين قالها؟</title>
 <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--ink:#2b211a;--paper:#fbf3df;--red:#c8372d}
-body{margin:0;min-height:100dvh;color:var(--ink);font:600 1.05rem/1.7 Cairo,Tahoma,sans-serif;text-align:center;background:#b98552}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(#0002 1.5px,transparent 2px) 0 0/13px 13px,radial-gradient(#fff2 1px,transparent 2px) 5px 7px/19px 19px,radial-gradient(circle at 50% 30%,transparent 40%,#0006),#b98552;box-shadow:inset 0 0 0 10px #5b3a20}
-main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 28px)}
-header{display:flex;justify-content:space-between;align-items:center;color:#fff}
-header button{width:auto;margin:0;padding:4px 16px;background:var(--paper);border-radius:4px;box-shadow:2px 3px 0 #0004}
-#round:not(:empty){background:var(--ink);padding:2px 12px;border-radius:4px}
-h1{display:inline-block;font:700 2.2rem/1.7 Marhey,Cairo,sans-serif;background:var(--paper);color:var(--red);padding:0 22px;margin:18px 0 8px;rotate:-3deg;box-shadow:4px 5px 0 #0004}
-input,button{font:800 1.05rem Cairo,Tahoma,sans-serif;width:100%;margin-top:12px;padding:12px;border:2px solid var(--ink);border-radius:6px;background:#fffdf6;color:var(--ink);text-align:center}
-button{cursor:pointer;box-shadow:3px 4px 0 var(--ink)}button:active{translate:3px 4px;box-shadow:none}button:disabled{opacity:.5}
-.go{background:var(--red);color:#fff}.sel{background:#ffe16b}
-.card,.bubble{position:relative;background:var(--paper);padding:20px 14px;margin:24px 0;box-shadow:5px 7px 0 #0004;overflow-wrap:anywhere}
-.bubble{background:repeating-linear-gradient(var(--paper) 0 37px,#9bb7cf88 37px 38px);font:700 1.55rem/38px Marhey,Cairo,sans-serif;rotate:1deg;min-height:114px}
-.card::before,.bubble::before{content:"📌";position:absolute;top:-20px;left:50%;translate:-50% 0;font-size:1.8rem;line-height:1.3}
-#time{display:none;position:relative;height:26px;margin:8px 0;border:2px solid var(--ink);background:var(--paper);border-radius:20px;overflow:hidden;font:800 .95rem/22px Cairo,sans-serif}
-#time.on{display:block;background:linear-gradient(to left,#f2a93b var(--p),var(--paper) 0)}
-#time.hurry{background:linear-gradient(to left,#e5484d var(--p),var(--paper) 0);animation:shake .3s infinite alternate}@keyframes shake{to{translate:4px 0;rotate:.6deg}}
-.people{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-.p,.sus{background:#fff;padding:6px 6px 4px;width:84px;font-size:.78rem;line-height:1.5;box-shadow:3px 4px 0 #0004;rotate:-3deg;overflow-wrap:anywhere}.p:nth-child(even),.sus:nth-child(even){rotate:3deg}
-.p i,.sus i{display:block;font-style:normal;font-size:2.1rem;line-height:1.7;background:#d9d2c3}.p.done i{background:#bfe8b5}.p.off{background:#111;color:#fff}.p.off i{background:#000;filter:grayscale(1)}
-.suspects{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
-.suspects .sus{width:auto;margin:0;border:0;border-radius:0;font-size:1rem;padding:8px}.suspects i{font-size:3rem}.suspects .sel{background:#ffe16b;outline:4px solid var(--red)}
-.stamp{display:inline-block;border:4px double var(--red);color:var(--red);font:700 1.7rem/1.8 Marhey,Cairo,sans-serif;padding:0 16px;rotate:-8deg;animation:stamp .45s .25s backwards cubic-bezier(.2,1.4,.4,1)}@keyframes stamp{from{scale:3;opacity:0}}
-.pop{animation:drop .5s cubic-bezier(.2,1.3,.4,1)}@keyframes drop{from{translate:0 -40px;opacity:0}}
-dialog{width:100%;max-width:480px;margin:auto auto 0;border:0;border-top:6px solid var(--red);border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);text-align:center;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000b}
-.row{display:flex;gap:10px}#msg{display:inline-block;background:var(--ink);color:#fff;padding:2px 14px;border-radius:4px}#msg:empty{display:none}
+:root{--ink:#25244f;--a:#ff6b6b;--b:#ffd166;--g:#2ec4a0}
+html{background:#2b2a6e}
+body{margin:0;min-height:100dvh;color:#fff;font:600 1.05rem/1.7 Cairo,Tahoma,sans-serif;text-align:center;background:linear-gradient(165deg,#2b2a6e,#5a3d9a 55%,#c2548a) fixed}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vw;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.45;animation:float 9s ease-in-out infinite alternate}
+body::before{top:-10vw;right:-20vw;background:#4cc9f0}body::after{bottom:-10vw;left:-20vw;background:#ffb347;animation-delay:-4s}@keyframes float{to{translate:6vw 8vh}}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+header{display:flex;justify-content:space-between;align-items:center}header button{width:46px;height:46px;margin:0;padding:0;border-radius:16px;background:#ffffff24;color:#fff}
+#round:not(:empty){background:#ffffff24;border-radius:99px;padding:3px 16px}
+h1{margin:6px 0;font:700 2.1rem/1.7 Marhey,Cairo,sans-serif}
+input,button{font:800 1.05rem Cairo,Tahoma,sans-serif;width:100%;margin-top:12px;padding:13px;border:2px solid transparent;border-radius:18px;background:#f0effa;color:var(--ink);text-align:center;transition:scale .15s,background-color .25s,border-color .25s}
+button{cursor:pointer;touch-action:manipulation}button:active{scale:.95}button:disabled{opacity:.5}input:focus{outline:0;border-color:#8b7ae6}
+.go{background:linear-gradient(135deg,var(--a),#ff8e53);color:#fff;box-shadow:0 8px 20px #ff6b6b66}.sel{background:var(--g);color:#fff}
+.card,.bubble{background:#fff;color:var(--ink);border-radius:28px;padding:18px 16px;margin:16px 0;box-shadow:0 14px 34px #1a174066;overflow-wrap:anywhere}
+.bubble{font:700 1.55rem/1.8 Marhey,Cairo,sans-serif}.card h1{color:#5a3d9a}
+#time{display:none;position:relative;width:112px;height:112px;margin:12px auto 4px}#time.on{display:block}
+#time svg{width:100%;height:100%;overflow:visible}#hand,#arc{transform-origin:50px 54px;transition:rotate 1s linear,stroke-dashoffset 1s linear,stroke .3s}
+#time b{position:absolute;inset:60% 0 auto;color:var(--ink);font-size:1.15rem}
+#time.hurry{animation:ring .25s infinite alternate}#time.hurry #arc{stroke:#e5383b}@keyframes ring{from{rotate:-7deg}to{rotate:7deg}}
+.people{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.p{width:76px;font-size:.78rem;line-height:1.5;overflow-wrap:anywhere}.p i,.sus i{display:block;font-style:normal;font-size:1.9rem}
+.p i{width:58px;height:58px;margin:auto;line-height:58px;background:#fff;border-radius:20px;border:4px solid #fff;transition:border-color .3s,scale .3s}
+.p.done i{border-color:var(--g);background:#d9fff4;scale:1.08}.p.off i{background:#000;border-color:#000;filter:grayscale(1)}
+.suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px}.suspects .sus{margin:0;background:#fff;box-shadow:0 8px 20px #1a174055}.suspects i{font-size:2.8rem}.suspects .sel{background:var(--b);border-color:#fff;scale:1.04}
+.stamp{display:inline-block;background:var(--a);color:#fff;border-radius:99px;padding:0 20px;font:700 1.3rem/2 Marhey,Cairo,sans-serif}
+.enter>*{animation:in .5s cubic-bezier(.2,.9,.3,1.2) backwards}.enter>:nth-child(2){animation-delay:.08s}.enter>:nth-child(3){animation-delay:.16s}@keyframes in{from{opacity:0;translate:0 26px;scale:.95}}
+dialog{width:100%;max-width:480px;margin:auto auto 0;border:0;border-radius:30px 30px 0 0;background:#fff;color:var(--ink);text-align:center;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}dialog[open]{animation:sheet .35s cubic-bezier(.2,.9,.3,1)}@keyframes sheet{from{translate:0 100%}}dialog::backdrop{background:#0009}
+.row{display:flex;gap:10px}#msg{display:inline-block;background:#fff;color:var(--ink);padding:2px 16px;border-radius:99px}#msg:empty{display:none}
+.conf{position:fixed;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall 3.2s linear forwards}@keyframes fall{to{translate:0 110vh;rotate:720deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 </style></head><body><main>
 <header><button id="back" aria-label="رجوع">→</button><span id="round"></span><button id="gear" aria-label="الإعدادات">⚙️</button></header>
-<h1>مين قالها؟</h1><div id="time"></div><div id="app"></div><p id="msg"></p></main><dialog id="dlg"></dialog>
+<h1>مين قالها؟</h1><div id="time"><svg viewBox="0 0 100 100"><path d="M20 20L34 8M80 20L66 8" stroke="#ffd166" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="54" r="44" fill="#fff" stroke="#ffd166" stroke-width="6"/><circle id="arc" cx="50" cy="54" r="36" fill="none" stroke="#2ec4a0" stroke-width="7" stroke-dasharray="226.2" transform="rotate(-90 50 54)"/><path d="M50 22v5M82 54h-5M18 54h5" stroke="#25244f" stroke-width="3" stroke-linecap="round"/><line id="hand" x1="50" y1="54" x2="50" y2="28" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="54" r="4" fill="#25244f"/></svg><b></b></div><div id="app"></div><p id="msg"></p></main><dialog id="dlg"></dialog>
 <script>
 const E=['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸'];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S=null,V=null,key='',phase='',max=0,sec=0,sure=0,ac,mute=get('who-mute')==='1';
+let draft='',sent=0,shown='',S=null,V=null,key='',phase='',max=0,sec=0,sure=0,ac,mute=get('who-mute')==='1';
 try{S=JSON.parse(get('fitna-who'))}catch(e){}
 const invite=new URLSearchParams(location.search).get('code')||'';
 if(invite&&S&&S.code!==invite)S=null;
-const tone=(f,at,len,type='sine',vol=.18)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len)};
-const hiss=(at,len,freq,vol)=>{const b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start(at)};
-const play=n=>{if(!ac||mute)return;const t=ac.currentTime;
-  if(n==='tap')hiss(t,.05,5000,.5);
-  if(n==='tick')tone(1900,t,.04,'square',.08);
-  if(n==='write')[392,330,494].forEach((f,i)=>tone(f,t+i*.16,.4));
-  if(n==='guess')[147,156,147].forEach((f,i)=>tone(f,t+i*.22,.3,'sawtooth',.1));
-  if(n==='show'){hiss(t+.3,.3,500,1.2);tone(80,t+.3,.35,'sine',.6)}
-  if(n==='over')[262,330,392,523,392,523].forEach((f,i)=>tone(f,t+i*.14,.35,'square',.07));
+const note=(f,at,len,vol=.16)=>{[[1,1],[4,.18]].forEach(([m,k])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol*k,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+len/m);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len)})};
+const play=n=>{if(!ac||mute)return;const t=ac.currentTime,seq=(l,gap,len)=>l.forEach((f,i)=>note(f,t+i*gap,len));
+  if(n==='tap')note(880,t,.12,.1);
+  if(n==='tick')note(sec%2?1568:1175,t,.09,.14);
+  if(n==='lobby')seq([523,659],.12,.5);
+  if(n==='write')seq([523,659,784,988],.09,.6);
+  if(n==='guess')seq([440,523,440,622],.14,.45);
+  if(n==='show')seq([392,523,659,1047],.07,.8);
+  if(n==='over')seq([523,523,523,698,880,1047],.13,.9);
 };
+const confetti=()=>{for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}%;background:${['#ff6b6b','#ffd166','#2ec4a0','#4cc9f0'][i%4]};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4500)}};
 addEventListener('pointerdown',()=>{const A=window.AudioContext||window.webkitAudioContext;if(A){ac=ac||new A();ac.resume()}});
 const say=x=>{$('msg').textContent=x;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3000)};
 const out=()=>{S=V=null;try{localStorage.removeItem('fitna-who')}catch(e){}draw()};
@@ -73,9 +77,11 @@ function draw(){
   const t=V?.time||0;
   if(V?.phase!==phase){phase=V?.phase;max=t;if(phase)play(phase)}
   max=Math.max(max,t);
-  $('time').textContent=t;$('time').className=t?(t<=5?'on hurry':'on'):'';$('time').style.setProperty('--p',(max?t/max*100:0)+'%');
+  const left=max?t/max:0;$('time').className=t?(t<=5?'on hurry':'on'):'';$('time').querySelector('b').textContent=t||'';
+  $('hand').style.rotate=(1-left)*360+'deg';$('arc').style.strokeDashoffset=226.2*(1-left);
   if(t!==sec){sec=t;if(t&&t<=5&&(phase==='write'||phase==='guess'))play('tick')}
   $('round').textContent=V&&V.round?`الجولة ${V.round} من ${V.rounds}`:'';
+  if(phase==='write'&&t===1&&V.mine===null&&draft.trim()&&sent!==V.round){sent=V.round;call('answer',{text:draft})}
   const k=JSON.stringify(V&&{...V,time:0});if(k===key)return;key=k;
   if($('dlg').open)settings();
   if(!V){$('app').innerHTML=`<div class="card">🗂️ افتح ملف تحقيق<input id="name" maxlength="16" placeholder="اسمك الحركي">${btn('create','ملف جديد')}</div><div class="card">معك رقم ملف؟<input id="code" inputmode="numeric" placeholder="رقم الملف" value="${esc(invite)}">${btn('join','انضم للتحقيق','','')}</div>`;return}
@@ -87,11 +93,16 @@ function draw(){
   if(V.phase==='write')h=q+(V.mine===null?`<div class="card">✍️ إفادتك السرية<input id="text" maxlength="80" placeholder="اكتب هون">${btn('answer','سلّم الإفادة')}</div>`:`<div class="card"><span class="stamp">استلمنا</span><p>${esc(V.mine)}</p></div>`);
   if(V.phase==='guess')h=said+(V.own?'<div class="card">🤫 هاي إفادتك، خليك طبيعي</div>':`<h1>مين المشتبه؟</h1><div class="suspects">${P.map((p,j)=>j===V.me?'':`<button class="sus ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
   if(V.phase==='show'){const right=Object.keys(V.votes).filter(j=>V.votes[j]===V.author).map(Number);
-    h=said+`<div class="card pop"><span class="stamp">انكشف!</span><p><b>${name(V.author)}</b></p>${right.length?'🕵️ كشفه: '+right.map(name).join('، '):'فلت من التحقيق 😎'}</div>`}
+    h=said+`<div class="card"><span class="stamp">${V.me===V.author?'إفادتك':V.votes[V.me]===V.author?'🎯 خمنت صح':V.me in V.votes?'😅 انخدعت':'انكشف!'}</span><p><b>${name(V.author)}</b></p>${right.length?'🕵️ كشفه: '+right.map(name).join('، '):'فلت من التحقيق 😎'}</div>`}
   if(V.phase==='over'){const list=P.map((p,j)=>j).sort((a,b)=>P[b].score-P[a].score);
     h=`<div class="card pop"><span class="stamp">أُغلق الملف</span>${list.map((j,n)=>`<p>${['🥇','🥈','🥉'][n]||n+1} ${name(j)} : ${P[j].score}</p>`).join('')}</div>`+(V.host?btn('start','افتح تحقيق جديد'):'')}
+  const typing=document.activeElement?.id==='text',fresh=shown!==V.phase+V.round+V.text;
+  if(fresh){shown=V.phase+V.round+V.text;if(V.phase==='write')draft='';if(V.phase==='over')confetti();if(V.phase==='show'&&V.votes[V.me]===V.author){confetti();navigator.vibrate?.(120)}}
+  $('app').className=fresh?'enter':'';
   $('app').innerHTML=h+people;
+  const box=$('text');if(box){box.value=draft;if(typing)box.focus()}
 }
+$('app').oninput=e=>{if(e.target.id==='text')draft=e.target.value};
 $('gear').onclick=()=>{settings();$('dlg').showModal()};
 $('back').onclick=()=>{
   if(!S){location.href='/';return}
