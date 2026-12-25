@@ -12,8 +12,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 header button{width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#ffffff26;color:#fff}
 h1{margin:10px 0;color:#fff;font-size:2.3rem;text-shadow:0 4px 0 #0002}h1 br{display:none}
 #time{display:none;width:96px;margin:0 auto 6px}#time.on{display:block}#time svg{display:block;width:100%;filter:drop-shadow(0 8px 10px #0003)}
-#time svg path,#time svg [stroke="#111"]{stroke:#fff}#time svg circle[r="42"]{fill:#fff}#hand{stroke:var(--ink)!important;transform-origin:50px 54px;transition:rotate 1s linear}#time svg circle[r="5"]{fill:var(--ink);stroke:none}
-#pie{stroke:#f4dc9a;transition:stroke-dashoffset 1s linear,stroke .3s}#time b{display:block;color:#fff;font-size:1.4rem}
+#time svg path,#time svg [stroke="#111"]{stroke:#fff}#time svg circle[r="42"]{fill:#fff}#hand{stroke:var(--ink)!important;transform-origin:50px 54px; }#time svg circle[r="5"]{fill:var(--ink);stroke:none}
+#pie{stroke:#f4dc9a;transition:stroke .3s}#time b{display:block;color:#fff;font-size:1.4rem}
 #time.hurry{animation:beat .5s infinite alternate}#time.hurry #pie{stroke:#d98579}#time.hurry b{color:#ffe08a}@keyframes beat{to{scale:1.12}}
 #app{flex:1;margin-top:10px;background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -10px 30px #0002;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
 input,button{font:600 1.05rem Rubik,Tahoma,sans-serif;width:100%;margin-top:10px;padding:14px;border:3px solid transparent;border-radius:18px;background:var(--soft);color:var(--ink);text-align:center}
@@ -36,7 +36,7 @@ dialog{width:min(92vw,420px);border:0;border-radius:24px;padding:16px;background
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 </style></head><body><main>
 <header><button id="back" aria-label="رجوع">→</button><span id="round">قعدة صحاب</span><button id="gear" aria-label="الإعدادات">⚙️</button></header>
-<h1>مين<br>قالها؟</h1>
+<h1>مين قالها؟</h1>
 <div id="time"><svg viewBox="0 0 100 100"><path d="M43 4h14M50 4v10M80 20l8 8" stroke="#111" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="54" r="42" fill="#fff" stroke="#111" stroke-width="6"/><g transform="rotate(-90 50 54)"><circle id="pie" cx="50" cy="54" r="18" fill="none" stroke="#4d7cff" stroke-width="36" stroke-dasharray="113.1"/></g><line id="hand" x1="50" y1="54" x2="50" y2="18" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="5" fill="#111"/></svg><b></b></div>
 <div id="app"></div></main><div id="msg" role="alert"></div><dialog id="dlg"></dialog>
 <script>
@@ -62,13 +62,13 @@ async function call(a,extra={}){
     if(d.error){say(d.error);if(S&&(res.status===403||res.status===404))out();return}
     if(d.token){S=d;put('fitna-who',JSON.stringify(d));return call('state')}
     V=d;draw();
-  }catch(e){say('النت فصل، عم نحاول…')}
+  }catch(e){say('النت فصل، استنى شوي…')}
 }
 const btn=(a,label,v='',c='go')=>`<button class="${c}" data-a="${a}" data-v="${v}">${label}</button>`;
 function settings(){
   const can=V&&V.host&&(V.phase==='lobby'||V.phase==='over');
   const row=(title,o,list)=>`<p>${title}</p><div class="row">${list.map(v=>`<button data-a="config" data-o="${o}" data-v="${v}" class="${V[o]===v?'sel':''}" ${can?'':'disabled'}>${v}</button>`).join('')}</div>`;
-  $('dlg').innerHTML=`<div class="big">ظبّط القعدة</div>${btn('mute',mute?'🔇 ساكتة':'🔊 فيها صوت','','')}${V?row('كم جولة؟','rounds',[3,5,10,15])+row('كم ثانية للكتابة؟','write',[30,60,90])+(can?'':'<p>بس صاحب القعدة بيغيّرها قبل اللعب</p>'):'<p>افتح قعدة لتختار عدد الجولات</p>'}${btn('close','خلص، تمام')}`;
+  $('dlg').innerHTML=`<div class="big">عدّل القعدة</div>${btn('mute',mute?'🔇 ساكتة':'🔊 فيها صوت','','')}${V?row('كم جولة بدك؟','rounds',[3,5,10,15])+row('كم ثانية للكتابة؟','write',[30,60,90])+(can?'':'<p>بس صاحب القعدة بيغيّرها قبل اللعب</p>'):'<p>افتح قعدة وبعدين اختار الجولات</p>'}${btn('close','خلص، تمام')}`;
 }
 function draw(){
   const t=V?.time||0;
@@ -76,35 +76,36 @@ function draw(){
   max=Math.max(max,t);
   document.body.dataset.p=phase||'home';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
   const left=max?t/max:0;$('time').className=t?(t<=5?'on hurry':'on'):'';$('time').querySelector('b').textContent=t||'';
-  $('hand').style.rotate=(1-left)*360+'deg';$('pie').style.strokeDashoffset=113.1*(1-left);
+  if(!t)end=0;else if(!end||Math.abs((end-performance.now())/1000-t)>1.2)end=performance.now()+t*1000;
   if(t!==sec){sec=t;if(t&&t<=5&&(phase==='write'||phase==='guess'))play('tick')}
   $('round').textContent=V&&V.round?`جولة ${V.round} / ${V.rounds}`:'قعدة صحاب';
   if(phase==='write'&&t===1&&V.mine===null&&draft.trim()&&sent!==V.round){sent=V.round;call('answer',{text:draft})}
   const k=JSON.stringify(V&&{...V,time:0});if(k===key)return;key=k;
   if($('dlg').open)settings();
-  if(!V){$('app').className='enter';$('app').innerHTML=`<div class="box"><span class="tag">مين إنت؟</span><input id="name" maxlength="16" placeholder="لقبك بالقعدة">${btn('create','افتح قعدة جديدة 🚀')}</div><div class="box"><span class="tag">صحابك سبقوك؟</span><input id="code" inputmode="numeric" placeholder="رمز القعدة" value="${esc(invite)}">${btn('join','فوت عليهم','','')}</div>`;return}
+  if(!V){$('app').className='enter';$('app').innerHTML=`<div class="box"><span class="tag">شو اسمك؟</span><input id="name" maxlength="16" placeholder="لقبك بين صحابك">${btn('create','افتح قعدة جديدة 🚀')}</div><div class="box"><span class="tag">صحابك سبقوك؟</span><input id="code" inputmode="numeric" placeholder="رمز القعدة" value="${esc(invite)}">${btn('join','فوت عليهم','','')}</div>`;return}
   const P=V.players,name=j=>`${E[j]} ${esc(P[j].name)}`;
   const people=`<div class="list">${P.map((p,j)=>`<div class="p ${!p.online?'off':p.done?'done':''}"><i>${E[j]}</i><span>${esc(p.name)}${!p.online?' (غير متصل)':''}</span><b>${p.done?'✓':p.score}</b></div>`).join('')}</div>`;
-  const q=`<div class="box big">${esc(V.q)}</div>`,said=`<div class="box big"><span class="tag">انقال بالقعدة</span><br>${esc(V.text)}</div>`;
+  const q=`<div class="box big">${esc(V.q)}</div>`,said=`<div class="box big"><span class="tag">انحكى بالقعدة</span><br>${esc(V.text)}</div>`;
   let h='';
   if(V.phase==='lobby')h=`<div class="box"><span class="tag">رمز القعدة</span><div class="code">${V.code}</div>${btn('share','ابعته للشلّة 📲','','')}</div>${V.host?btn('start',`يلا نبلّش (${V.rounds} جولات)`):'<div class="box">استنى صاحب القعدة يبلّش ☕</div>'}`;
-  if(V.phase==='write')h=q+(V.mine===null?`<div><input id="text" maxlength="80" placeholder="احكي سرّك…">${btn('answer','ارميها بالقعدة 🤫')}</div>`:`<div class="box"><span class="tag">وصلت</span><br>${esc(V.mine)}<br>هلأ استنى الباقي</div>`);
-  if(V.phase==='guess')h=said+(V.own?'<div class="box big">هاد حكيك! اعمل حالك مش إنت 😶</div>':`<div><div class="big">لمين هالحكي؟</div>${P.map((p,j)=>j===V.me?'':`<button class="opt ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
+  if(V.phase==='write')h=q+(V.mine===null?`<div><input id="text" maxlength="80" placeholder="اكتب جوابك…">${btn('answer','ارمها بالقعدة 🤫')}</div>`:`<div class="box"><span class="tag">وصل جوابك</span><br>${esc(V.mine)}<br>هلأ استنى الباقي</div>`);
+  if(V.phase==='guess')h=said+(V.own?'<div class="box big">هاد حكيك! اعمل حالك مش عارف 😶</div>':`<div><div class="big">مين حكى هالحكي؟</div>${P.map((p,j)=>j===V.me?'':`<button class="opt ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
   if(V.phase==='show'){const right=Object.keys(V.votes).filter(j=>V.votes[j]===V.author).map(Number);
-    h=said+`<div class="box"><span class="tag">${V.me===V.author?'انفضحت':V.votes[V.me]===V.author?'جبتها صح':V.me in V.votes?'ضحكوا عليك':'طلع صاحبها'}</span><div class="big">${name(V.author)}</div>${right.length?'اللي صادوه: '+right.map(name).join('، '):'ما حدا صاده 😏'}</div>`}
+    h=said+`<div class="box"><span class="tag">${V.me===V.author?'انكشفت يا زلمة':V.votes[V.me]===V.author?'يسلم راسك، جبتها':V.me in V.votes?'لعبوا عليك':'طلع صاحبها'}</span><div class="big">${name(V.author)}</div>${right.length?'اللي كشفوه: '+right.map(name).join('، '):'ما حدا كشفه 😏'}</div>`}
   if(V.phase==='over'){const list=P.map((p,j)=>j).sort((a,b)=>P[b].score-P[a].score);
-    h=`<div class="box"><span class="tag">نجم القعدة</span><div class="big">👑 ${name(list[0])}</div>${list.map((j,n)=>`<div>${n+1}. ${name(j)} : ${P[j].score}</div>`).join('')}</div>`+(V.host?btn('start','كمان قعدة 🔁'):'')}
+    h=`<div class="box"><span class="tag">نجم القعدة</span><div class="big">👑 ${name(list[0])}</div>${list.map((j,n)=>`<div>${n+1}. ${name(j)} : ${P[j].score}</div>`).join('')}</div>`+(V.host?btn('start','كمان دور؟ 🔁'):'')}
   const typing=document.activeElement?.id==='text',id=V.phase+V.round+V.text,fresh=shown!==id;
   if(fresh){shown=id;if(V.phase==='write')draft='';if(V.phase==='over')confetti();if(V.phase==='show'&&V.votes[V.me]===V.author){confetti();navigator.vibrate?.(120)}}
   $('app').className=fresh?'enter':'';
   $('app').innerHTML=h+(V.phase==='over'?'':people);
   const box=$('text');if(box){box.value=draft;if(typing)box.focus()}
 }
+let end=0;
+(function frame(){const left=end&&max?Math.min(1,Math.max(0,(end-performance.now())/1000/max)):0;$('hand').style.rotate=(1-left)*360+'deg';$('pie').style.strokeDashoffset=113.1*(1-left);requestAnimationFrame(frame)})();
 $('app').oninput=e=>{if(e.target.id==='text')draft=e.target.value};
 $('gear').onclick=()=>{settings();$('dlg').showModal()};
 $('back').onclick=()=>{
   if(!S){location.href='/';return}
-  if(Date.now()-sure>3000){sure=Date.now();return say('اكبس السهم كمان مرة لتطلع من القعدة')}
   call('leave');out();
 };
 document.body.onclick=async e=>{
