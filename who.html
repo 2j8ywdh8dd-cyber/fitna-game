@@ -1,60 +1,57 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2b2a6e"><title>مين قالها؟</title>
-<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5f9094"><title>مين قالها؟</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--ink:#25244f;--a:#ff6b6b;--b:#ffd166;--g:#2ec4a0}
-html{background:#2b2a6e}
-body{margin:0;min-height:100dvh;color:#fff;font:600 1.05rem/1.7 Cairo,Tahoma,sans-serif;text-align:center;background:linear-gradient(165deg,#2b2a6e,#5a3d9a 55%,#c2548a) fixed}
-body::before,body::after{content:"";position:fixed;z-index:-1;width:70vw;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.45;animation:float 9s ease-in-out infinite alternate}
-body::before{top:-10vw;right:-20vw;background:#4cc9f0}body::after{bottom:-10vw;left:-20vw;background:#ffb347;animation-delay:-4s}@keyframes float{to{translate:6vw 8vh}}
-main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px)}
-header{display:flex;justify-content:space-between;align-items:center}header button{width:46px;height:46px;margin:0;padding:0;border-radius:16px;background:#ffffff24;color:#fff}
-#round:not(:empty){background:#ffffff24;border-radius:99px;padding:3px 16px}
-h1{margin:6px 0;font:700 2.1rem/1.7 Marhey,Cairo,sans-serif}
-input,button{font:800 1.05rem Cairo,Tahoma,sans-serif;width:100%;margin-top:12px;padding:13px;border:2px solid transparent;border-radius:18px;background:#f0effa;color:var(--ink);text-align:center;transition:scale .15s,background-color .25s,border-color .25s}
-button{cursor:pointer;touch-action:manipulation}button:active{scale:.95}button:disabled{opacity:.5}input:focus{outline:0;border-color:#8b7ae6}
-.go{background:linear-gradient(135deg,var(--a),#ff8e53);color:#fff;box-shadow:0 8px 20px #ff6b6b66}.sel{background:var(--g);color:#fff}
-.card,.bubble{background:#fff;color:var(--ink);border-radius:28px;padding:18px 16px;margin:16px 0;box-shadow:0 14px 34px #1a174066;overflow-wrap:anywhere}
-.bubble{font:700 1.55rem/1.8 Marhey,Cairo,sans-serif}.card h1{color:#5a3d9a}
-#time{display:none;position:relative;width:112px;height:112px;margin:12px auto 4px}#time.on{display:block}
-#time svg{width:100%;height:100%;overflow:visible}#hand,#arc{transform-origin:50px 54px;transition:rotate 1s linear,stroke-dashoffset 1s linear,stroke .3s}
-#time b{position:absolute;inset:60% 0 auto;color:var(--ink);font-size:1.15rem}
-#time.hurry{animation:ring .25s infinite alternate}#time.hurry #arc{stroke:#e5383b}@keyframes ring{from{rotate:-7deg}to{rotate:7deg}}
-.people{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
-.p{width:76px;font-size:.78rem;line-height:1.5;overflow-wrap:anywhere}.p i,.sus i{display:block;font-style:normal;font-size:1.9rem}
-.p i{width:58px;height:58px;margin:auto;line-height:58px;background:#fff;border-radius:20px;border:4px solid #fff;transition:border-color .3s,scale .3s}
-.p.done i{border-color:var(--g);background:#d9fff4;scale:1.08}.p.off i{background:#000;border-color:#000;filter:grayscale(1)}
-.suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px}.suspects .sus{margin:0;background:#fff;box-shadow:0 8px 20px #1a174055}.suspects i{font-size:2.8rem}.suspects .sel{background:var(--b);border-color:#fff;scale:1.04}
-.stamp{display:inline-block;background:var(--a);color:#fff;border-radius:99px;padding:0 20px;font:700 1.3rem/2 Marhey,Cairo,sans-serif}
-.enter>*{animation:in .5s cubic-bezier(.2,.9,.3,1.2) backwards}.enter>:nth-child(2){animation-delay:.08s}.enter>:nth-child(3){animation-delay:.16s}@keyframes in{from{opacity:0;translate:0 26px;scale:.95}}
-dialog{width:100%;max-width:480px;margin:auto auto 0;border:0;border-radius:30px 30px 0 0;background:#fff;color:var(--ink);text-align:center;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}dialog[open]{animation:sheet .35s cubic-bezier(.2,.9,.3,1)}@keyframes sheet{from{translate:0 100%}}dialog::backdrop{background:#0009}
-.row{display:flex;gap:10px}#msg{display:inline-block;background:#fff;color:var(--ink);padding:2px 16px;border-radius:99px}#msg:empty{display:none}
-.conf{position:fixed;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall 3.2s linear forwards}@keyframes fall{to{translate:0 110vh;rotate:720deg}}
+:root{--ink:#1f2b3a;--soft:#eef1f5;--bg:#5f9094}
+body[data-p=lobby]{--bg:#6d82ad}body[data-p=write]{--bg:#bd8373}body[data-p=guess]{--bg:#8879ab}body[data-p=show]{--bg:#5f9094}body[data-p=over]{--bg:#525d78}
+html,body{background:var(--bg);transition:background-color .7s}
+body{margin:0;color:var(--ink);font:500 1.05rem/1.6 Rubik,Tahoma,sans-serif;text-align:center}
+main{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 14px;padding:6px 8px;border-radius:18px;background:#ffffff24;color:#fff;box-shadow:0 6px 18px #0002}
+header button{width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#ffffff26;color:#fff}
+h1{margin:10px 0;color:#fff;font-size:2.3rem;text-shadow:0 4px 0 #0002}h1 br{display:none}
+#time{display:none;width:96px;margin:0 auto 6px}#time.on{display:block}#time svg{display:block;width:100%;filter:drop-shadow(0 8px 10px #0003)}
+#time svg path,#time svg [stroke="#111"]{stroke:#fff}#time svg circle[r="42"]{fill:#fff}#hand{stroke:var(--ink)!important;transform-origin:50px 54px;transition:rotate 1s linear}#time svg circle[r="5"]{fill:var(--ink);stroke:none}
+#pie{stroke:#f4dc9a;transition:stroke-dashoffset 1s linear,stroke .3s}#time b{display:block;color:#fff;font-size:1.4rem}
+#time.hurry{animation:beat .5s infinite alternate}#time.hurry #pie{stroke:#d98579}#time.hurry b{color:#ffe08a}@keyframes beat{to{scale:1.12}}
+#app{flex:1;margin-top:10px;background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -10px 30px #0002;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+input,button{font:600 1.05rem Rubik,Tahoma,sans-serif;width:100%;margin-top:10px;padding:14px;border:3px solid transparent;border-radius:18px;background:var(--soft);color:var(--ink);text-align:center}
+button{cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #1f2b3a1f;transition:scale .15s,background-color .25s,border-color .25s}button:active{scale:.96}button:disabled{opacity:.5}
+input:focus{outline:0;border-color:var(--bg)}.go{background:var(--bg);color:#fff}.sel{border-color:var(--bg);background:#fff;box-shadow:0 0 0 3px var(--bg)}
+.box{background:var(--soft);border-radius:24px;padding:16px;margin:4px 0 14px;overflow-wrap:anywhere}
+.big{font-size:1.5rem;font-weight:700}.tag{display:inline-block;background:var(--bg);color:#fff;border-radius:10px;padding:1px 14px;font-size:.85rem;margin-bottom:6px}
+.box.big{position:relative;margin-bottom:24px;background:#fff;border:3px solid var(--bg)}
+.box.big::after{content:"";position:absolute;bottom:-12px;right:34px;width:18px;height:18px;background:#fff;border:solid var(--bg);border-width:0 3px 3px 0;rotate:45deg}
+.code{font-size:2.8rem;font-weight:700;letter-spacing:6px;direction:ltr;color:var(--bg)}
+.list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.p{width:82px;display:flex;flex-direction:column;align-items:center;background:var(--soft);border:2px solid transparent;border-radius:20px;padding:8px 4px;font-size:.8rem;line-height:1.4;overflow-wrap:anywhere;transition:background-color .4s,border-color .4s}
+.p i,.opt i{font-style:normal;font-size:1.8rem}.p b{color:var(--bg)}.p.done{background:#e3f8ea;border-color:#7fc29f}.p.off{background:#1f2b3a;color:#fff}.p.off i{filter:grayscale(1)}
+.opt{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:calc(50% - 6px);margin:8px 3px 0;min-height:96px;vertical-align:top;overflow-wrap:anywhere}
+.opt:nth-of-type(6n+1){background:#dce8ff}.opt:nth-of-type(6n+2){background:#ffe1d8}.opt:nth-of-type(6n+3){background:#d5f1de}.opt:nth-of-type(6n+4){background:#fff0c2}.opt:nth-of-type(6n+5){background:#eadfff}.opt:nth-of-type(6n){background:#d6eef0}
+.enter>*{animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}.enter>:nth-child(2){animation-delay:.07s}.enter>:nth-child(3){animation-delay:.14s}@keyframes up{from{opacity:0;translate:0 30px}}
+dialog{width:min(92vw,420px);border:0;border-radius:24px;padding:16px;background:#fff;color:var(--ink)}dialog::backdrop{background:#0008}.row{display:flex;gap:8px}
+#msg{position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline:16px;background:#ffe08a;border-radius:16px;padding:10px}#msg:empty{display:none}
+.conf{position:fixed;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall 3.5s linear forwards}@keyframes fall{to{translate:0 110vh;rotate:720deg}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 </style></head><body><main>
-<header><button id="back" aria-label="رجوع">→</button><span id="round"></span><button id="gear" aria-label="الإعدادات">⚙️</button></header>
-<h1>مين قالها؟</h1><div id="time"><svg viewBox="0 0 100 100"><path d="M20 20L34 8M80 20L66 8" stroke="#ffd166" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="54" r="44" fill="#fff" stroke="#ffd166" stroke-width="6"/><circle id="arc" cx="50" cy="54" r="36" fill="none" stroke="#2ec4a0" stroke-width="7" stroke-dasharray="226.2" transform="rotate(-90 50 54)"/><path d="M50 22v5M82 54h-5M18 54h5" stroke="#25244f" stroke-width="3" stroke-linecap="round"/><line id="hand" x1="50" y1="54" x2="50" y2="28" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="54" r="4" fill="#25244f"/></svg><b></b></div><div id="app"></div><p id="msg"></p></main><dialog id="dlg"></dialog>
+<header><button id="back" aria-label="رجوع">→</button><span id="round">قعدة صحاب</span><button id="gear" aria-label="الإعدادات">⚙️</button></header>
+<h1>مين<br>قالها؟</h1>
+<div id="time"><svg viewBox="0 0 100 100"><path d="M43 4h14M50 4v10M80 20l8 8" stroke="#111" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="54" r="42" fill="#fff" stroke="#111" stroke-width="6"/><g transform="rotate(-90 50 54)"><circle id="pie" cx="50" cy="54" r="18" fill="none" stroke="#4d7cff" stroke-width="36" stroke-dasharray="113.1"/></g><line id="hand" x1="50" y1="54" x2="50" y2="18" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="5" fill="#111"/></svg><b></b></div>
+<div id="app"></div></main><div id="msg" role="alert"></div><dialog id="dlg"></dialog>
 <script>
 const E=['🦅','🐺','🦁','🐎','🦊','🐼','🐯','🐸'];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let draft='',sent=0,shown='',S=null,V=null,key='',phase='',max=0,sec=0,sure=0,ac,mute=get('who-mute')==='1';
+let S=null,V=null,key='',phase='',shown='',draft='',sent=0,max=0,sec=0,sure=0,ac,mute=get('who-mute')==='1';
 try{S=JSON.parse(get('fitna-who'))}catch(e){}
 const invite=new URLSearchParams(location.search).get('code')||'';
 if(invite&&S&&S.code!==invite)S=null;
-const note=(f,at,len,vol=.16)=>{[[1,1],[4,.18]].forEach(([m,k])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol*k,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+len/m);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len)})};
-const play=n=>{if(!ac||mute)return;const t=ac.currentTime,seq=(l,gap,len)=>l.forEach((f,i)=>note(f,t+i*gap,len));
-  if(n==='tap')note(880,t,.12,.1);
-  if(n==='tick')note(sec%2?1568:1175,t,.09,.14);
-  if(n==='lobby')seq([523,659],.12,.5);
-  if(n==='write')seq([523,659,784,988],.09,.6);
-  if(n==='guess')seq([440,523,440,622],.14,.45);
-  if(n==='show')seq([392,523,659,1047],.07,.8);
-  if(n==='over')seq([523,523,523,698,880,1047],.13,.9);
-};
-const confetti=()=>{for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}%;background:${['#ff6b6b','#ffd166','#2ec4a0','#4cc9f0'][i%4]};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4500)}};
+// نفس صوت فِطنة
+const tones=f=>{if(!ac||mute)return;f.forEach((v,i)=>{const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+i*.13;o.frequency.value=v;g.gain.setValueAtTime(.08,at);g.gain.exponentialRampToValueAtTime(.001,at+.25);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.26)})};
+const play=n=>tones({tick:[950],write:[660,880],guess:[660,880],show:[440,660,880],over:[523,659,784,1047]}[n]||[]);
 addEventListener('pointerdown',()=>{const A=window.AudioContext||window.webkitAudioContext;if(A){ac=ac||new A();ac.resume()}});
+const confetti=()=>{for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}%;background:${['#8fd9c4','#ffb59e','#6c66b8','#f4dc9a'][i%4]};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4500)}};
 const say=x=>{$('msg').textContent=x;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3000)};
 const out=()=>{S=V=null;try{localStorage.removeItem('fitna-who')}catch(e){}draw()};
 async function call(a,extra={}){
@@ -65,56 +62,57 @@ async function call(a,extra={}){
     if(d.error){say(d.error);if(S&&(res.status===403||res.status===404))out();return}
     if(d.token){S=d;put('fitna-who',JSON.stringify(d));return call('state')}
     V=d;draw();
-  }catch(e){say('انقطع الاتصال…')}
+  }catch(e){say('النت فصل، عم نحاول…')}
 }
 const btn=(a,label,v='',c='go')=>`<button class="${c}" data-a="${a}" data-v="${v}">${label}</button>`;
 function settings(){
   const can=V&&V.host&&(V.phase==='lobby'||V.phase==='over');
-  const row=(title,o,list,unit)=>`<p>${title}</p><div class="row">${list.map(v=>`<button data-a="config" data-o="${o}" data-v="${v}" class="${V[o]===v?'sel':''}" ${can?'':'disabled'}>${v}${unit}</button>`).join('')}</div>`;
-  $('dlg').innerHTML=`<h3>الإعدادات</h3>${btn('mute',mute?'🔇 الصوت مطفي':'🔊 الصوت شغّال','','')}${V?row('عدد الجولات','rounds',[3,5,10,15],'')+row('وقت الإجابة','write',[30,60,90],'ث')+(can?'':'<p>المضيف بس بيغيّرها قبل اللعبة</p>'):'<p>عدد الجولات بتختاره بعد ما تعمل غرفة</p>'}${btn('close','تم')}`;
+  const row=(title,o,list)=>`<p>${title}</p><div class="row">${list.map(v=>`<button data-a="config" data-o="${o}" data-v="${v}" class="${V[o]===v?'sel':''}" ${can?'':'disabled'}>${v}</button>`).join('')}</div>`;
+  $('dlg').innerHTML=`<div class="big">ظبّط القعدة</div>${btn('mute',mute?'🔇 ساكتة':'🔊 فيها صوت','','')}${V?row('كم جولة؟','rounds',[3,5,10,15])+row('كم ثانية للكتابة؟','write',[30,60,90])+(can?'':'<p>بس صاحب القعدة بيغيّرها قبل اللعب</p>'):'<p>افتح قعدة لتختار عدد الجولات</p>'}${btn('close','خلص، تمام')}`;
 }
 function draw(){
   const t=V?.time||0;
   if(V?.phase!==phase){phase=V?.phase;max=t;if(phase)play(phase)}
   max=Math.max(max,t);
+  document.body.dataset.p=phase||'home';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
   const left=max?t/max:0;$('time').className=t?(t<=5?'on hurry':'on'):'';$('time').querySelector('b').textContent=t||'';
-  $('hand').style.rotate=(1-left)*360+'deg';$('arc').style.strokeDashoffset=226.2*(1-left);
+  $('hand').style.rotate=(1-left)*360+'deg';$('pie').style.strokeDashoffset=113.1*(1-left);
   if(t!==sec){sec=t;if(t&&t<=5&&(phase==='write'||phase==='guess'))play('tick')}
-  $('round').textContent=V&&V.round?`الجولة ${V.round} من ${V.rounds}`:'';
+  $('round').textContent=V&&V.round?`جولة ${V.round} / ${V.rounds}`:'قعدة صحاب';
   if(phase==='write'&&t===1&&V.mine===null&&draft.trim()&&sent!==V.round){sent=V.round;call('answer',{text:draft})}
   const k=JSON.stringify(V&&{...V,time:0});if(k===key)return;key=k;
   if($('dlg').open)settings();
-  if(!V){$('app').innerHTML=`<div class="card">🗂️ افتح ملف تحقيق<input id="name" maxlength="16" placeholder="اسمك الحركي">${btn('create','ملف جديد')}</div><div class="card">معك رقم ملف؟<input id="code" inputmode="numeric" placeholder="رقم الملف" value="${esc(invite)}">${btn('join','انضم للتحقيق','','')}</div>`;return}
+  if(!V){$('app').className='enter';$('app').innerHTML=`<div class="box"><span class="tag">مين إنت؟</span><input id="name" maxlength="16" placeholder="لقبك بالقعدة">${btn('create','افتح قعدة جديدة 🚀')}</div><div class="box"><span class="tag">صحابك سبقوك؟</span><input id="code" inputmode="numeric" placeholder="رمز القعدة" value="${esc(invite)}">${btn('join','فوت عليهم','','')}</div>`;return}
   const P=V.players,name=j=>`${E[j]} ${esc(P[j].name)}`;
-  const people=`<div class="people">${P.map((p,j)=>`<div class="p ${!p.online?'off':p.done?'done':''}"><i>${E[j]}</i>${esc(p.name)}<br>${!p.online?'غير متصل':p.done?'✓':'⭐ '+p.score}</div>`).join('')}</div>`;
-  const q=`<div class="bubble">${esc(V.q)}</div>`,said=`<div class="bubble pop">«${esc(V.text)}»</div>`;
+  const people=`<div class="list">${P.map((p,j)=>`<div class="p ${!p.online?'off':p.done?'done':''}"><i>${E[j]}</i><span>${esc(p.name)}${!p.online?' (غير متصل)':''}</span><b>${p.done?'✓':p.score}</b></div>`).join('')}</div>`;
+  const q=`<div class="box big">${esc(V.q)}</div>`,said=`<div class="box big"><span class="tag">انقال بالقعدة</span><br>${esc(V.text)}</div>`;
   let h='';
-  if(V.phase==='lobby')h=`<div class="card">رقم الملف<br><h1>${V.code}</h1>${btn('share','📨 استدعِ المشتبه فيهم','','')}<p>${V.rounds} جولات</p></div>${V.host?btn('start','🔍 ابدأ التحقيق'):'<div class="card">بانتظار المحقق الرئيسي…</div>'}`;
-  if(V.phase==='write')h=q+(V.mine===null?`<div class="card">✍️ إفادتك السرية<input id="text" maxlength="80" placeholder="اكتب هون">${btn('answer','سلّم الإفادة')}</div>`:`<div class="card"><span class="stamp">استلمنا</span><p>${esc(V.mine)}</p></div>`);
-  if(V.phase==='guess')h=said+(V.own?'<div class="card">🤫 هاي إفادتك، خليك طبيعي</div>':`<h1>مين المشتبه؟</h1><div class="suspects">${P.map((p,j)=>j===V.me?'':`<button class="sus ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
+  if(V.phase==='lobby')h=`<div class="box"><span class="tag">رمز القعدة</span><div class="code">${V.code}</div>${btn('share','ابعته للشلّة 📲','','')}</div>${V.host?btn('start',`يلا نبلّش (${V.rounds} جولات)`):'<div class="box">استنى صاحب القعدة يبلّش ☕</div>'}`;
+  if(V.phase==='write')h=q+(V.mine===null?`<div><input id="text" maxlength="80" placeholder="احكي سرّك…">${btn('answer','ارميها بالقعدة 🤫')}</div>`:`<div class="box"><span class="tag">وصلت</span><br>${esc(V.mine)}<br>هلأ استنى الباقي</div>`);
+  if(V.phase==='guess')h=said+(V.own?'<div class="box big">هاد حكيك! اعمل حالك مش إنت 😶</div>':`<div><div class="big">لمين هالحكي؟</div>${P.map((p,j)=>j===V.me?'':`<button class="opt ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
   if(V.phase==='show'){const right=Object.keys(V.votes).filter(j=>V.votes[j]===V.author).map(Number);
-    h=said+`<div class="card"><span class="stamp">${V.me===V.author?'إفادتك':V.votes[V.me]===V.author?'🎯 خمنت صح':V.me in V.votes?'😅 انخدعت':'انكشف!'}</span><p><b>${name(V.author)}</b></p>${right.length?'🕵️ كشفه: '+right.map(name).join('، '):'فلت من التحقيق 😎'}</div>`}
+    h=said+`<div class="box"><span class="tag">${V.me===V.author?'انفضحت':V.votes[V.me]===V.author?'جبتها صح':V.me in V.votes?'ضحكوا عليك':'طلع صاحبها'}</span><div class="big">${name(V.author)}</div>${right.length?'اللي صادوه: '+right.map(name).join('، '):'ما حدا صاده 😏'}</div>`}
   if(V.phase==='over'){const list=P.map((p,j)=>j).sort((a,b)=>P[b].score-P[a].score);
-    h=`<div class="card pop"><span class="stamp">أُغلق الملف</span>${list.map((j,n)=>`<p>${['🥇','🥈','🥉'][n]||n+1} ${name(j)} : ${P[j].score}</p>`).join('')}</div>`+(V.host?btn('start','افتح تحقيق جديد'):'')}
-  const typing=document.activeElement?.id==='text',fresh=shown!==V.phase+V.round+V.text;
-  if(fresh){shown=V.phase+V.round+V.text;if(V.phase==='write')draft='';if(V.phase==='over')confetti();if(V.phase==='show'&&V.votes[V.me]===V.author){confetti();navigator.vibrate?.(120)}}
+    h=`<div class="box"><span class="tag">نجم القعدة</span><div class="big">👑 ${name(list[0])}</div>${list.map((j,n)=>`<div>${n+1}. ${name(j)} : ${P[j].score}</div>`).join('')}</div>`+(V.host?btn('start','كمان قعدة 🔁'):'')}
+  const typing=document.activeElement?.id==='text',id=V.phase+V.round+V.text,fresh=shown!==id;
+  if(fresh){shown=id;if(V.phase==='write')draft='';if(V.phase==='over')confetti();if(V.phase==='show'&&V.votes[V.me]===V.author){confetti();navigator.vibrate?.(120)}}
   $('app').className=fresh?'enter':'';
-  $('app').innerHTML=h+people;
+  $('app').innerHTML=h+(V.phase==='over'?'':people);
   const box=$('text');if(box){box.value=draft;if(typing)box.focus()}
 }
 $('app').oninput=e=>{if(e.target.id==='text')draft=e.target.value};
 $('gear').onclick=()=>{settings();$('dlg').showModal()};
 $('back').onclick=()=>{
   if(!S){location.href='/';return}
-  if(Date.now()-sure>3000){sure=Date.now();return say('اضغط السهم كمان مرة للخروج من الغرفة')}
+  if(Date.now()-sure>3000){sure=Date.now();return say('اكبس السهم كمان مرة لتطلع من القعدة')}
   call('leave');out();
 };
 document.body.onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return $('dlg').close();
-  if(a==='mute'){mute=!mute;put('who-mute',mute?'1':'0');play('tap');return settings()}
+  if(a==='mute'){mute=!mute;put('who-mute',mute?'1':'0');return settings()}
   if(a==='config'){await call('config',{opt:b.dataset.o,val:+b.dataset.v});return settings()}
-  play('tap');
+  
   if(a==='share'){const url=location.origin+'/who?code='+V.code;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط')}}catch(x){}return}
   if(a==='create'||a==='join')return call(a,{name:$('name').value,code:$('code').value.trim()});
   if(a==='answer')return call(a,{text:$('text').value});
