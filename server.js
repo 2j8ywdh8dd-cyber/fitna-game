@@ -251,7 +251,7 @@ async function restore(code){
   if(!UP||!/^\d{5}$/.test(code)||rooms.has(code))return;
   let v;
   try{ await writing.get(code); v=await redis(['GET','fitna:'+code]); }
-  catch(e){ console.error('restore',e.message); fail('لحظة، عم نسترجع الغرفة',503); }
+  catch(e){ console.error('restore',e.message); fail('لحظة، بنرجّع الغرفة',503); }
   if(!v||rooms.has(code))return;
   const r=JSON.parse(v), now=Date.now();
   r.seen=now;
@@ -288,9 +288,9 @@ function pick(r){
   // الأسئلة من باقات كل اللاعبين مش بس صاحب الدور
   const ids=new Set(r.players.flatMap(p=>p.bundleIds));
   let pool=allBundles().filter(b=>ids.has(b.id)&&b.questions.length);
-  // لو انحذفت الباقات أثناء اللعب لا تعلق الغرفة
+  // لو انحذفت الباقات وقت اللعب لا تعلق الغرفة
   if(!pool.length)pool=allBundles().filter(b=>b.questions.length);
-  if(!pool.length)fail('لا توجد أسئلة');
+  if(!pool.length)fail('ما في أسئلة');
 
   if(r.round===1||!r.packCount){ r.packCount={}; r.lastPack=null; }
 
@@ -517,7 +517,7 @@ function beginIfConfirmed(r){
 }
 
 function kick(r,target){
-  if(!Number.isInteger(target)||target<1||target>=r.players.length)fail('لا يمكن طرد هذا اللاعب');
+  if(!Number.isInteger(target)||target<1||target>=r.players.length)fail('ما بتقدر تطرد هاد اللاعب');
   removePlayer(r,target);
 }
 
@@ -634,16 +634,16 @@ function api(url,b){
       for(const [k,x] of rooms){
         if(Date.now()-x.seen>6*36e5)rooms.delete(k);
       }
-      if(rooms.size>=200)fail('الخادم ممتلئ',503);
+      if(rooms.size>=200)fail('السيرفر مليان',503);
       let code;
       do{ code=String(crypto.randomInt(10000,100000)); }while(rooms.has(code));
       r={code,players:[],phase:'lobby',round:0,end:0,seen:Date.now()};
       rooms.set(code,r);
     }else{
       r=rooms.get(norm(b.code));
-      if(!r)fail('الغرفة غير موجودة',404);
-      if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
-      if(r.players.length>=MAX)fail('الغرفة ممتلئة');
+      if(!r)fail('الغرفة مش موجودة',404);
+      if(r.phase!=='lobby')fail('اللعبة بلّشت');
+      if(r.players.length>=MAX)fail('الغرفة مليانة');
       if(r.players.some(p=>norm(p.name)===norm(name)))fail('الاسم مستخدم');
     }
 
@@ -655,9 +655,9 @@ function api(url,b){
   }
 
   const r=rooms.get(norm(b.code));
-  if(!r)fail('الغرفة غير موجودة',404);
+  if(!r)fail('الغرفة مش موجودة',404);
   const me=r.players.find(x=>x.token===b.token);
-  if(!me)fail('لم تعد داخل الغرفة',403);
+  if(!me)fail('ما عدت جوّا الغرفة',403);
   r.seen=me.seen=Date.now();
   // إزالة من انقطع أكثر من دقيقتين
   if(r.phase!=='over'){
@@ -674,8 +674,8 @@ function api(url,b){
   }
   tick(r);
 
-  const need=p=>{ if(r.phase!==p)fail('انتهت هذه المرحلة'); };
-  const host=()=>{ if(i!==0)fail('هذا الإجراء للمضيف فقط',403); };
+  const need=p=>{ if(r.phase!==p)fail('خلصت هاي المرحلة'); };
+  const host=()=>{ if(i!==0)fail('بس صاحب الغرفة بيقدر يعمل هيك',403); };
   const p=r.players[i];
 
 if(url==='/api/restart'){
@@ -720,28 +720,28 @@ if(url==='/api/restart'){
 
   }else if(url==='/api/character'){
     const ch=String(b.character||'');
-    if(!CHARACTERS.includes(ch))fail('الشخصية غير متاحة');
-    if(r.players.some((x,j)=>j!==i&&x.character===ch))fail('هذه الشخصية اختارها لاعب آخر');
+    if(!CHARACTERS.includes(ch))fail('الشخصية مش متاحة');
+    if(r.players.some((x,j)=>j!==i&&x.character===ch))fail('هاي الشخصية أخدها لاعب تاني');
     p.character=ch;
 
   }else if(url==='/api/start'){
     host();
-    if(r.phase!=='lobby')fail('اللعبة جارية');
-    if(r.players.length<MIN)fail('لا يوجد لاعبون');
-    if(!r.players.every(x=>x.ready))fail('لازم كل اللاعبين يعلنوا استعدادهم أولاً');
+    if(r.phase!=='lobby')fail('اللعبة شغّالة');
+    if(r.players.length<MIN)fail('ما في لاعبين');
+    if(!r.players.every(x=>x.ready))fail('لازم الكل يكبس جاهز أول');
     phase(r,'setup');
 
   }else if(url==='/api/selectPackage'){
     need('setup');
-    if(p.confirmed)fail('ألغِ التأكيد أولاً لتعديل اختياراتك');
+    if(p.confirmed)fail('الغي التأكيد أول عشان تعدّل اختيارك');
     const id=String(b.bundleId||'');
     const bundle=allBundles().find(x=>x.id===id);
-    if(!bundle)fail('الباقة غير موجودة');
+    if(!bundle)fail('الباقة مش موجودة');
     if(p.bundleIds.includes(id)){
       p.bundleIds=p.bundleIds.filter(x=>x!==id);
     }else{
-      if(r.players.some((x,j)=>j!==i&&x.bundleIds.includes(id)))fail('تم اختيار هاي الباقة من لاعب ثاني');
-      if(!bundle.questions.length)fail('هذه الباقة لا تحتوي على أسئلة بعد');
+      if(r.players.some((x,j)=>j!==i&&x.bundleIds.includes(id)))fail('لاعب تاني أخد هاي الباقة');
+      if(!bundle.questions.length)fail('هاي الباقة لسا ما فيها أسئلة');
       if(p.bundleIds.length>=MAX_BUNDLES)fail('تقدر تختار '+MAX_BUNDLES+' باقات فقط');
       p.bundleIds.push(id);
     }
@@ -749,50 +749,50 @@ if(url==='/api/restart'){
  }else if(url==='/api/confirmPackages'){
     need('setup');
     if(p.bundleIds.length<1||p.bundleIds.length>MAX_BUNDLES)
-      fail('اختَر من باقة إلى 3 باقات');
+      fail('اختار من باقة لـ 3 باقات');
     p.confirmed=!p.confirmed;
     beginIfConfirmed(r);
 
   }else if(url==='/api/pick'){
     need('pick');
-    if(i!==r.chooser)fail('ليس دورك',403);
+    if(i!==r.chooser)fail('مش دورك',403);
     pick(r);
 
   }else if(url==='/api/lie'){
     need('write');
     const t=clean(b.text,60);
-    if(!t)fail('اكتب إجابة');
-    if(norm(t)===norm(r.q.a))fail('هذه هي الإجابة الصحيحة! اكتب إجابة مضللة');
-    if(r.lies[i]!==undefined)fail('أرسلت إجابتك من قبل');
+    if(!t)fail('اكتب جواب');
+    if(norm(t)===norm(r.q.a))fail('هاد هو الجواب الصح! اكتب كذبة');
+    if(r.lies[i]!==undefined)fail('بعتت جوابك من قبل');
     r.lies[i]=t;
 
   }else if(url==='/api/vote'){
     need('vote');
     const k=Number(b.k);
     const o=Number.isInteger(k)?r.opts[k]:undefined;
-    if(!o||o.by.includes(i))fail('لا يمكنك اختيار هذا');
-    if(r.votes[i]!==undefined)fail('صوّت بالفعل');
+    if(!o||o.by.includes(i))fail('ما بتقدر تختار هاد');
+    if(r.votes[i]!==undefined)fail('إنت صوّتت خلص');
     r.votes[i]=k;
 
   }else if(url==='/api/config'){
     host();
-    if(r.phase!=='lobby'&&r.phase!=='over')fail('ما بتقدر تغيّر الإعدادات أثناء اللعب');
-    if(!OPTIONS[b.opt]?.includes(b.val))fail('قيمة غير صالحة');
+    if(r.phase!=='lobby'&&r.phase!=='over')fail('ما بتقدر تغيّر الإعدادات وقت اللعب');
+    if(!OPTIONS[b.opt]?.includes(b.val))fail('القيمة مش صح');
     cfg(r)[b.opt]=b.val;
 
   }else if(url==='/api/shield'){
     need('write');
-    if(p.shieldUsed)fail('استخدمت الحماية من قبل');
+    if(p.shieldUsed)fail('استعملت الحماية من قبل');
     p.shieldUsed=true;
     p.shield=r.round;
 
   }else if(url==='/api/spy'){
     need('vote');
-    if(p.score<SPY_SCORE)fail('التجسس يتفعل عند '+SPY_SCORE+' نقطة',403);
-    if(p.spyUsed)fail('استخدمت التجسس من قبل');
+    if(p.score<SPY_SCORE)fail('التجسّس بيشتغل لما توصل '+SPY_SCORE+' نقطة',403);
+    if(p.spyUsed)fail('استعملت التجسّس من قبل');
     const j=r.players.findIndex(x=>x.name===b.target);
-    if(j<0||j===i)fail('اختر لاعباً آخر');
-    if(r.lies[j]===undefined)fail('هذا اللاعب لم يكتب إجابة، اختر غيره');
+    if(j<0||j===i)fail('اختار لاعب تاني');
+    if(r.lies[j]===undefined)fail('هاد اللاعب ما كتب جواب، اختار غيره');
     p.spyUsed=true;
     const target=r.players[j];
     p.spy=target.shield===r.round
@@ -809,12 +809,12 @@ if(url==='/api/restart'){
 }
 
 function admin(b,key){
-  if(!PASS)fail('لم تُضبط ADMIN_PASSWORD على الخادم',503);
+  if(!PASS)fail('لم تُضبط ADMIN_PASSWORD على السيرفر',503);
   const h=s=>crypto.createHash('sha256').update(String(s)).digest();
-  if(!crypto.timingSafeEqual(h(key),h(PASS)))fail('كلمة المرور خاطئة',401);
+  if(!crypto.timingSafeEqual(h(key),h(PASS)))fail('كلمة السر غلط',401);
 
   if(b.cats){
-    if(!Array.isArray(b.cats))fail('بيانات غير صالحة');
+    if(!Array.isArray(b.cats))fail('البيانات مش صح');
     const next=b.cats.map(c=>({
       id:clean(c.id,40)||uid(),
       name:clean(c.name,30)||fail('اسم القائمة مطلوب'),
@@ -823,8 +823,8 @@ function admin(b,key){
         name:clean(x.name,50)||fail('اسم الباقة مطلوب'),
         image:clean(x.image,500),
         questions:(x.questions||[]).map(q=>({
-          q:clean(q.q,500)||fail('السؤال فارغ'),
-          a:clean(q.a,60)||fail('الإجابة فارغة')
+          q:clean(q.q,500)||fail('السؤال فاضي'),
+          a:clean(q.a,60)||fail('الجواب فاضي')
         }))
       }))
     }));
@@ -871,14 +871,14 @@ function spyApi(url,b){
     const name=clean(b.name,16); if(!name)fail('اكتب اسمك');
     if(act==='create'){
       for(const [k,x] of spyRooms)if(x.players.every(p=>Date.now()-p.seen>36e5))spyRooms.delete(k);
-      if(spyRooms.size>=200)fail('الخادم ممتلئ',503);
+      if(spyRooms.size>=200)fail('السيرفر مليان',503);
       let code; do{ code=String(crypto.randomInt(10000,100000)); }while(spyRooms.has(code));
       r={code,players:[],phase:'lobby'}; spyRooms.set(code,r);
     }else{
       r=spyRooms.get(norm(b.code));
-      if(!r)fail('الغرفة غير موجودة',404);
-      if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
-      if(r.players.length>=10)fail('الغرفة ممتلئة');
+      if(!r)fail('الغرفة مش موجودة',404);
+      if(r.phase!=='lobby')fail('اللعبة بلّشت');
+      if(r.players.length>=10)fail('الغرفة مليانة');
       if(r.players.some(p=>norm(p.name)===norm(name)))fail('الاسم مستخدم');
     }
     const token=uid();
@@ -886,17 +886,17 @@ function spyApi(url,b){
     return {code:r.code,token};
   }
   r=spyRooms.get(norm(b.code));
-  if(!r)fail('الغرفة غير موجودة',404);
+  if(!r)fail('الغرفة مش موجودة',404);
   me=r.players.find(p=>p.token===b.token);
-  if(!me)fail('لم تعد داخل الغرفة',403);
+  if(!me)fail('ما عدت جوّا الغرفة',403);
   me.seen=Date.now();
   if(r.phase==='lobby')r.players=r.players.filter(p=>!gone(p));
   const i=r.players.indexOf(me);
   // إذا المضيف انقطع بصير أول متصل مكانه
   const host=r.players.findIndex(online);
   const must=(phase,hostOnly)=>{
-    if(r.phase!==phase)fail('انتهت هذه المرحلة');
-    if(hostOnly&&i!==host)fail('هذا الإجراء للمضيف فقط',403);
+    if(r.phase!==phase)fail('خلصت هاي المرحلة');
+    if(hostOnly&&i!==host)fail('بس صاحب الغرفة بيقدر يعمل هيك',403);
   };
   const turnOf=()=>r.order[r.turn%r.order.length];
   if(act==='start'){
@@ -947,14 +947,18 @@ function spyApi(url,b){
 
 // ===== لعبة مين قالها؟ =====
 const whoRooms=new Map();
-const WQ=['شو أغرب أكلة بتحبها؟','لو ربحت مليون، شو أول إشي بتشتريه؟','شو أكتر إشي بينرفزك؟','شو الموهبة اللي بتتمنى تكون عندك؟','وين أحلى مكان بتحب تسافر عليه؟','شو أغبى إشي عملته وإنت صغير؟','لو صرت رئيس ليوم، شو أول قرار؟','شو أكتر كلمة بتعيدها؟','شو الإشي اللي بتخاف منه وما بتحكيه؟','لو انحبست بجزيرة، شو الإشي الوحيد اللي بتاخده؟','شو آخر كذبة صغيرة حكيتها؟','شو الوظيفة اللي كنت تحلم فيها؟','شو أكلتك المفضلة بنص الليل؟','لو كنت حيوان، شو بتكون؟','شو أكتر إشي بتضيع وقتك عليه؟','شو أول إشي بتعمله لما تصحى؟'];
+const WQ=['شو أقوى موقف تبهدلت فيه قدام صحابك؟', 'لو صرت رئيس بلدية ليوم، شو أول قرار بتاخده؟', 'شو أغرب كذبة مشّيتها على أهلك؟', 'شو الإشي اللي بتعمله بالسر وبتستحي منه؟', 'لو معك مليون ليرة، شو أغبى إشي بتشتريه؟', 'شو أقسى عقاب أكلته وإنت صغير؟', 'شو الأكلة اللي بتبيع الدنيا عشانها؟', 'شو أكتر جملة بتحكيلك ياها إمك؟', 'لو بدك تنام ليلة بالبر، شو بتاخد معك؟', 'شو أكبر مقلب عملته بواحد من صحابك؟', 'شو الموهبة اللي بتدّعيها وإنت ما بتعرفها؟', 'شو آخر إشي بحثت عنه بتلفونك؟', 'لو صحيت بكرا حيوان، شو بتكون؟', 'شو الإشي اللي بينرفزك بثانية؟', 'شو حجتك المشهورة لما تتأخر؟', 'شو لقبك اللي ما بدك حدا يعرفه؟', 'لو فتحت مشروع فاشل، شو بيكون؟', 'شو أغرب حلم شفته؟', 'شو الإشي اللي مستحيل تعيره لحدا؟', 'شو أول إشي بتعمله لو صرت مشهور؟', 'شو أسوأ هدية إجتك؟', 'شو السولافة اللي بتعيدها بكل قعدة؟', 'لو بدك تغني بعرس، شو بتغني؟', 'شو أكتر إشي بيخوفك بالليل؟', 'شو بتحكي لو مسكك أبوك راجع الفجر؟', 'شو أكبر غلطة عملتها بالمدرسة؟', 'لو رجعت عشر سنين، شو بتحكي لحالك؟', 'شو الإشي اللي عامل حالك فاهم فيه أكتر من الكل؟', 'شو أغرب إشي أكلته؟', 'شو بتعمل لو انقطع النت أسبوع؟', 'شو أكتر كذبة بتحكيها؟', 'لو كتبوا عنك سطر واحد، شو بيكتبوا؟', 'شو الإشي اللي اشتريته وندمت عليه؟', 'شو أقوى عذر لتفلت من عزومة؟', 'شو أسخف إشي بكّاك؟', 'لو صرت مدير، شو أغرب قانون بتحطه؟', 'شو الإشي اللي بتغار منه عند صحابك؟', 'شو أول إشي بيخطر ببالك لما تجوع بنص الليل؟', 'لو عملوا عنك مسلسل، شو اسمه؟', 'شو أغرب اسم مخزنه بتلفونك؟', 'شو الإشي اللي بتأجله من سنة؟', 'لو بتقدر تمحي يوم من حياتك، شو صار فيه؟', 'شو بتطلب لو طلعلك مارد المصباح؟', 'شو أكتر مرة ضحكت فيها بمكان ما بينضحك فيه؟', 'شو الطبخة اللي لو عملتها بتحرق البيت؟', 'شو أغلى إشي ضيعته؟', 'شو نصيحتك لواحد بده يتجوز؟', 'شو بتعمل لما تكون لحالك بالسيارة؟', 'لو صار معك طاقية الإخفاء يوم، وين بتروح؟', 'شو أقوى طوشة صارت على إشي تافه؟', 'شو الكلمة اللي دايمًا بتلفظها غلط؟', 'شو أغرب إشي لقيته بجيبتك؟', 'لو بدك تعزم شخصية تاريخية على منسف، مين هي؟', 'شو أول شغلة تمنيت تصيرها وإنت صغير؟', 'شو الإشي اللي بيثبت إنك كبرت؟', 'شو بتعمل لو إجاك ضيف وما عندك إشي؟', 'شو أسرع إشي بينعسك؟', 'شو أكتر تطبيق بيضيع وقتك؟', 'شو الإشي اللي ما بتقدر تطلع من البيت بدونه؟', 'شو أغبى إشي عملته عشان تلفت النظر؟'];
+// الأسئلة المطروحة محفوظة بملف، وما تنعاد إلا لما تخلص كلها
+const WUSED=path.join(path.dirname(DB),'who-used.json');
+let whoUsed=new Set();
+try{whoUsed=new Set(JSON.parse(fs.readFileSync(WUSED,'utf8')));}catch(e){}
 const wOn=p=>Date.now()-p.seen<10000;
 const wGo=(r,p,sec)=>{r.phase=p;r.end=sec?Date.now()+sec*1000:0;};
 function wRound(r){
   if(r.round>=r.rounds)return wGo(r,'over');
   r.round++; r.ans={}; r.queue=[]; r.votes={};
-  let left=WQ.filter(q=>!r.used.includes(q)); if(!left.length){r.used=[];left=WQ;}
-  r.q=left[crypto.randomInt(left.length)]; r.used.push(r.q);
+  let left=WQ.filter(q=>!whoUsed.has(q)); if(!left.length){whoUsed.clear();left=WQ.filter(q=>q!==r.q);}
+  r.q=left[crypto.randomInt(left.length)]; whoUsed.add(r.q); try{fs.writeFileSync(WUSED,JSON.stringify([...whoUsed]));}catch(e){}
   wGo(r,'write',r.write);
 }
 function wNext(r){
@@ -979,21 +983,21 @@ function whoApi(url,b){
     if(!name)fail('اكتب اسمك');
     if(act==='create'){
       for(const [k,x] of whoRooms)if(Date.now()-x.seen>6*36e5)whoRooms.delete(k);
-      if(whoRooms.size>=200)fail('الخادم ممتلئ',503);
+      if(whoRooms.size>=200)fail('السيرفر مليان',503);
       let code; do{code=String(crypto.randomInt(10000,100000));}while(whoRooms.has(code));
       r={code,players:[],phase:'lobby',round:0,end:0,used:[],rounds:10,write:60,seen:Date.now()}; whoRooms.set(code,r);
     }else{
-      if(!r)fail('الغرفة غير موجودة',404);
-      if(r.phase!=='lobby')fail('بدأت اللعبة بالفعل');
-      if(r.players.length>=8)fail('الغرفة ممتلئة');
+      if(!r)fail('الغرفة مش موجودة',404);
+      if(r.phase!=='lobby')fail('اللعبة بلّشت');
+      if(r.players.length>=8)fail('الغرفة مليانة');
       if(r.players.some(p=>p.name===name))fail('الاسم مستخدم');
     }
     const token=uid(); r.players.push({name,token,score:0,seen:Date.now()});
     return {code:r.code,token};
   }
-  if(!r)fail('الغرفة غير موجودة',404);
+  if(!r)fail('الغرفة مش موجودة',404);
   const i=r.players.findIndex(p=>p.token===b.token);
-  if(i<0)fail('لم تعد داخل الغرفة',403);
+  if(i<0)fail('ما عدت جوّا الغرفة',403);
   r.seen=r.players[i].seen=Date.now();
   if(act==='leave'){
     if(r.phase==='lobby')r.players.splice(i,1); else r.players[i].seen=0;
@@ -1049,7 +1053,7 @@ http.createServer((req,res)=>{
         ?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html')
         :send(404,'404','text/plain');
     }catch(e){
-      return send(500,'تعذر تحميل الصفحة','text/plain');
+      return send(500,'ما قدرنا نحمّل الصفحة','text/plain');
     }
   }
 
@@ -1080,7 +1084,7 @@ http.createServer((req,res)=>{
       send(200,JSON.stringify(out));
     }catch(e){
       if(e.s!==503)persist(code);
-      send(e.s||400,JSON.stringify({error:e.s?e.message:'طلب غير صالح: '+e.message}));
+      send(e.s||400,JSON.stringify({error:e.s?e.message:'الطلب مش صح: '+e.message}));
     }
   });
 
