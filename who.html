@@ -88,7 +88,7 @@ function draw(){
   const q=`<div class="box big">${esc(V.q)}</div>`,said=`<div class="box big"><span class="tag">انحكى بالقعدة</span><br>${esc(V.text)}</div>`;
   let h='';
   if(V.phase==='lobby')h=`<div class="box"><span class="tag">رمز القعدة</span><div class="code">${V.code}</div>${btn('share','ابعته للشلّة 📲','','')}</div>${V.host?btn('start',`يلا نبلّش (${V.rounds} جولات)`):'<div class="box">استنى صاحب القعدة يبلّش ☕</div>'}`;
-  if(V.phase==='write')h=q+(V.mine===null?`<div><input id="text" maxlength="80" placeholder="اكتب جوابك…">${btn('answer','ارمها بالقعدة 🤫')}</div>`:`<div class="box"><span class="tag">وصل جوابك</span><br>${esc(V.mine)}<br>هلأ استنى الباقي</div>`);
+  if(V.phase==='write')h=q+(V.mine===null?`<div><input id="text" maxlength="80" placeholder="اكتب جوابك…">${btn('answer','أرسل')}</div>`:`<div class="box"><span class="tag">وصل جوابك</span><br>${esc(V.mine)}<br>هلأ استنى الباقي</div>`);
   if(V.phase==='guess')h=said+(V.own?'<div class="box big">هاد حكيك! اعمل حالك مش عارف 😶</div>':`<div><div class="big">مين حكى هالحكي؟</div>${P.map((p,j)=>j===V.me?'':`<button class="opt ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
   if(V.phase==='show'){const right=Object.keys(V.votes).filter(j=>V.votes[j]===V.author).map(Number);
     h=said+`<div class="box"><span class="tag">${V.me===V.author?'انكشفت يا زلمة':V.votes[V.me]===V.author?'يسلم راسك، جبتها':V.me in V.votes?'لعبوا عليك':'طلع صاحبها'}</span><div class="big">${name(V.author)}</div>${right.length?'اللي كشفوه: '+right.map(name).join('، '):'ما حدا كشفه 😏'}</div>`}
@@ -101,7 +101,7 @@ function draw(){
   const box=$('text');if(box){box.value=draft;if(typing)box.focus()}
 }
 let end=0;
-(function frame(){const left=end&&max?Math.min(1,Math.max(0,(end-performance.now())/1000/max)):0;$('hand').style.rotate=(1-left)*360+'deg';$('pie').style.strokeDashoffset=113.1*(1-left);requestAnimationFrame(frame)})();
+(function frame(){const left=end&&max?Math.min(1,Math.max(0,(end-performance.now())/1000/max)):0;$('hand').style.rotate=(1-left)*360+'deg';$('pie').style.strokeDashoffset=-113.1*(1-left);requestAnimationFrame(frame)})();
 $('app').oninput=e=>{if(e.target.id==='text')draft=e.target.value};
 $('gear').onclick=()=>{settings();$('dlg').showModal()};
 $('back').onclick=()=>{
