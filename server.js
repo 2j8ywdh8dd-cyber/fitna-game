@@ -967,10 +967,9 @@ function spyApi(url,b){
     r.order=r.players.map((_,k)=>(start+k)%r.players.length);
     Object.assign(r,{phase:'clue',turn:0,clues:[],votes:{},guess:null});
   }else if(act==='clue'){
-    must('clue'); if(i!==turnOf())fail('مش دورك');
-    const t=clean(b.text,30); if(!t)fail('اكتب تلميح');
-    if(i!==r.spy&&norm(t).includes(norm(r.word)))fail('ما بصير تكتب الكلمة نفسها');
-    r.clues.push({by:i,text:t}); spyNext(r);
+    must('clue'); if(i!==turnOf()&&i!==host)fail('مش دورك');
+    // الكلام بصوت، والضغطة المكررة ما بتقفز دورين
+    if(Number(b.t)===r.turn)spyNext(r);
   }else if(act==='vote'){
     must('vote');
     const k=Number(b.k);
@@ -992,7 +991,7 @@ function spyApi(url,b){
     code:r.code,phase:r.phase,me:i,isHost:i===host,
     players:r.players.map((p,j)=>({name:p.name,score:p.score,online:online(p),voted:inGame&&j in r.votes})),
     cat:r.cat,spyMe:spy,word:inGame&&(!spy||end)?r.word:null,
-    turn:r.phase==='clue'?turnOf():null,lap:r.phase==='clue'?Math.floor(r.turn/r.order.length)+1:null,
+    turn:r.phase==='clue'?turnOf():null,step:r.turn,order:r.order||[],lap:r.phase==='clue'?Math.floor(r.turn/r.order.length)+1:null,
     clues:r.clues||[],myVote:r.votes?.[i]??null,
     choices:r.phase==='guess'&&spy?r.choices:null,
     spy:end||r.phase==='guess'?r.spy:null,caught:end?r.caught:null,guess:end?r.guess:null
