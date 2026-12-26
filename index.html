@@ -552,7 +552,7 @@ over:()=>{
   };
   const r=[...V.players].sort((a,b)=>b.score-a.score),low=r[r.length-1],fool=best('fool'),right=best('right');
   const total=r.reduce((a,p)=>a+p.score,0);
-  return scr(`<div class="big">${esc(r[0]?.character||'👑')}</div><p>الفائز</p><h2>👑 ${esc(r[0]?.name||'')}</h2>`,`${board(undefined,0)}${fool?`<p class="note">😈 ملك الخداع: ${fool}</p>`:''}${right?`<p class="note">🦅 عين الصقر: ${right}</p>`:''}${r.length>1&&low.score<r[r.length-2].score?`<p class="note">🎡 تحدي ${esc(low.name)}: ${dares[Math.abs(Number(V.code)+total)%dares.length]}</p>`:''}${card()}${V.isHost?btn('restart','العبوا من جديد'):'<p>بنستنى صاحب الغرفة</p>'}${btn('leave','خروج','new','')}`);
+  return scr(`<div class="big">${esc(r[0]?.character||'👑')}</div><p>الفائز</p><h2>👑 ${esc(r[0]?.name||'')}</h2>`,`${board(undefined,0)}${fool?`<p class="note">😈 ملك الخداع: ${fool}</p>`:''}${right?`<p class="note">🦅 عين الصقر: ${right}</p>`:''}${r.length>1&&low.score<r[r.length-2].score?`<p class="note">🎡 تحدي ${esc(low.name)}: ${dares[Math.abs(Number(V.code)+total)%dares.length]}</p>`:''}${card()}${V.isHost?btn('restart','اختاروا باقات جديدة','packs')+btn('restart','العبوا بنفس الباقات'):'<p>بنستنى صاحب الغرفة</p>'}${btn('leave','خروج','new','')}`);
 }
 };
 function say(x){const m=document.getElementById('msg');m.textContent=x;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',3000)}
@@ -683,6 +683,7 @@ app.addEventListener('click',async e=>{
     create:()=>({name:nm}),
     join:()=>({name:nm,code:val('code')}),
     kick:()=>({target:+v}),
+    restart:()=>({packs:v==='packs'}),
     character:()=>({character:v}),
     selectPackage:()=>({bundleId:v}),
     lie:()=>({text:val('lie')}),
