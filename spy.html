@@ -48,22 +48,22 @@ async function call(path,extra={}){
 const btn=(a,label,v='',cls='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const nameOf=i=>esc(V.players[i]?.name);
 function view(){
-  if(!S||!V)return `<h1>سطيف الأعمى</h1><p>كلكم عارفين الكلمة إلا واحد. اكشفوه.</p><div class="card">
+  if(!S||!V)return `<h1>سطيف الأعمى</h1><p>كلكم بتعرفوا الكلمة إلا واحد. اكمشوه!</p><div class="card">
     <input id="name" maxlength="16" placeholder="اسمك" value="${esc(get('fitna-name'))}">${invite?'':btn('create','أنشئ غرفة')}
     <input id="code" inputmode="numeric" placeholder="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل الغرفة','','alt')}</div>`;
   const P=V.players,list=`<div class="card">${P.map((p,i)=>`<div class="pl"><span>${esc(p.name)}${i===V.me?' (إنت)':''}${p.online?'':'، غير متصل'}</span><b>${p.score}</b></div>`).join('')}</div>`;
-  if(V.phase==='lobby')return `<p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ ربعك','','alt')}${list}${V.isHost?
-    `<div class="card"><p>اختاروا الفئات (بدون اختيار = الكل)</p><div class="grid">${V.cats.map(c=>btn('cat',esc(c),c,sel.includes(c)?'sel':'alt')).join('')}</div></div>${btn('start','ابدأ الجولة')}`:'<p>بنستنى صاحب الغرفة</p>'}`;
+  if(V.phase==='lobby')return `<p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','اعزم صحابك','','alt')}${list}${V.isHost?
+    `<div class="card"><p>اختاروا الفئات (إذا ما اخترتوا إشي بتيجي كلها)</p><div class="grid">${V.cats.map(c=>btn('cat',esc(c),c,sel.includes(c)?'sel':'alt')).join('')}</div></div>${btn('start','ابدأ الجولة')}`:'<p>بنستنى صاحب الغرفة</p>'}`;
   const hide=V.spyMe&&V.phase!=='end';
   const card=`<div class="card${hide?' spy':''}"><small>${esc(V.cat)}</small><div class="big">${hide?'إنت سطيف':esc(V.word)}</div></div>`;
   if(V.phase==='clue')return `<div class="clock" id="clock"></div>${card}<div class="who">${nameOf(V.turn)}</div><p class="big">احكي كلمتك</p>
-    ${V.turn===V.me||V.isHost?btn('clue','التالي',V.step):''}${V.isHost?btn('tovote','يلا نصوّت','','alt'):''}
+    ${V.turn===V.me?btn('clue','حكيتها',V.step):V.isHost&&!P[V.turn].online?btn('clue','مش متصل، نطّوا دوره',V.step,'alt'):`<p>استنى ${nameOf(V.turn)} يخلّص</p>`}${V.isHost?btn('tovote','يلا نصوّت','','alt'):''}
     <p>${V.order.map(k=>`<span class="${k===V.turn?'on':''}">${nameOf(k)}</span>`).join('، ')}</p>`;
-  if(V.phase==='vote')return `${card}<h1>مين سطيف؟</h1><p>${V.only?'تعادل! صوّتوا بين المتعادلين':'اللي ياخذ أكثر أصوات يطلع'}</p><div class="grid">${
+  if(V.phase==='vote')return `${card}<h1>مين سطيف؟</h1><p>${V.only?'تعادل! صوّتوا بين المتعادلين':'اللي بوخذ أكتر أصوات بطلع'}</p><div class="grid">${
     P.map((p,i)=>i===V.me||(V.only&&!V.only.includes(i))?'':btn('vote',`${esc(p.name)}<br><small>${V.tally[i]} صوت</small>`,i,V.myVote===i?'sel':'alt')).join('')}</div>
     ${btn('vote',`ما بعرف، لفّة كمان (${V.none})`,-1,V.myVote===-1?'sel':'alt')}<p>صوّت ${P.filter(p=>p.voted).length} من ${P.length}</p>${V.isHost?btn('skip','اقفل التصويت'):''}`;
-  if(V.phase==='guess')return `${card}<h1>سطيف هو ${nameOf(V.spy)}</h1>${V.choices?'<p>خمّن الكلمة وبتفوز</p><div class="grid">'+V.choices.map(w=>btn('guess',esc(w),w,'alt')).join('')+'</div>':'<p>بيخمّن الكلمة…</p>'}${V.isHost?btn('skip','تخطّى التخمين'):''}`;
-  return `${V.out===null?'':`<p>طلع بالتصويت: ${nameOf(V.out)}</p>`}<h1>${V.caught?'فزتوا عليه':'سطيف خدعكم'}</h1><p>سطيف كان ${nameOf(V.spy)}${V.guess?`، وخمّن: ${esc(V.guess)}`:''}</p>${card}${list}${V.isHost?btn('start','جولة جديدة'):''}`;
+  if(V.phase==='guess')return `${card}<h1>سطيف هو ${nameOf(V.spy)}</h1>${V.choices?'<p>احزر الكلمة وبتربح</p><div class="grid">'+V.choices.map(w=>btn('guess',esc(w),w,'alt')).join('')+'</div>':'<p>قاعد بحزر الكلمة…</p>'}${V.isHost?btn('skip','طنّش الحزر'):''}`;
+  return `${V.out===null?'':`<p>طلع بالتصويت: ${nameOf(V.out)}</p>`}<h1>${V.caught?'كمشتوه!':'سطيف ضحك عليكم'}</h1><p>سطيف كان ${nameOf(V.spy)}${V.guess?`، وحزر: ${esc(V.guess)}`:''}</p>${card}${list}${V.isHost?btn('start','جولة جديدة'):''}`;
 }
 function render(){
   const html=view();if(html!==last){last=html;app.innerHTML=html}
