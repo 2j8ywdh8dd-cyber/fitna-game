@@ -897,26 +897,32 @@ const SPY_WORDS={
   'أماكن':'مدرسة,مستشفى,مطار,ملعب,مسجد,سوق,مطعم,بنك,البحر,المخيم',
   'حيوانات':'جمل,أسد,قط,حصان,فيل,زرافة,ذيب,أرنب,قرد,تمساح',
   'أغراض':'تلفون,مفتاح,ثلاجة,مخدة,ساعة,مراية,شمسية,ريموت,غسالة,صوبة',
+  'رياضة':'كرة قدم,سلة,سباحة,تنس,ملاكمة,كاراتيه,ركض,رماية,دراجات,شطرنج',
+  'دول':'الأردن,السعودية,مصر,فلسطين,تركيا,اليابان,البرازيل,فرنسا,المغرب,الصين',
+  'مشروبات':'قهوة,شاي,سحلب,عصير برتقال,لبن,تمر هندي,عرق سوس,مي,كولا,يانسون',
   'مهن':'دكتور,معلم,حلاق,نجار,طيار,خباز,شرطي,محامي,مهندس,سواق'
 };
 const online=p=>Date.now()-p.seen<10000;
 const gone=p=>Date.now()-p.seen>30000;
 function spyNext(r){
-  r.turn++;
-  while(r.turn<r.order.length*2&&gone(r.players[r.order[r.turn%r.order.length]]))r.turn++;
-  // بلاعبين ما في تصويت: سطيف بخمّن على طول
-  if(r.turn>=r.order.length*2)r.phase=r.players.length===2?'guess':'vote';
+  for(let k=0;k<r.order.length;k++){ r.turn++; if(!gone(r.players[r.order[r.turn%r.order.length]]))break; }
 }
+// بلاعبين ما في تصويت: سطيف بخمّن على طول
+function spyVote(r){ r.votes={}; r.only=null; r.phase=r.players.length===2?'guess':'vote'; }
 function spyEnd(r,caught){
   r.caught=caught;
   r.players.forEach((p,i)=>{ if(caught&&i!==r.spy)p.score++; if(!caught&&i===r.spy)p.score+=2; });
   r.phase='end';
 }
+// -1 معناها «ما حدا، لفّة كمان»
 function spyCount(r){
-  const n=r.players.map((_,i)=>Object.values(r.votes).filter(v=>v===i).length);
-  const top=Math.max(...n);
-  if(top&&n[r.spy]===top&&n.filter(x=>x===top).length===1)r.phase='guess';
-  else spyEnd(r,false);
+  const n={}; Object.values(r.votes).forEach(v=>n[v]=(n[v]||0)+1);
+  const top=Math.max(0,...Object.values(n)), best=Object.keys(n).map(Number).filter(k=>n[k]===top);
+  if(!best.length){ spyEnd(r,false); return; }
+  if(best.length>1){ r.votes={}; r.only=best; return; }
+  if(best[0]===-1){ r.votes={}; r.only=null; r.phase='clue'; r.end=Date.now()+60000; return; }
+  r.out=best[0];
+  if(r.out===r.spy)r.phase='guess'; else spyEnd(r,false);
 }
 function spyApi(url,b){
   const act=url.slice('/api/s/'.length);
@@ -953,10 +959,12 @@ function spyApi(url,b){
     if(hostOnly&&i!==host)fail('بس صاحب الغرفة بيقدر يعمل هيك',403);
   };
   const turnOf=()=>r.order[r.turn%r.order.length];
+  if(r.phase==='clue'&&Date.now()>=r.end)spyVote(r);
   if(act==='start'){
     must(r.phase==='end'?'end':'lobby',true);
     if(r.players.length<2)fail('لازم لاعبين على الأقل');
-    const cats=Object.keys(SPY_WORDS);
+    const picked=[].concat(b.cats||[]).filter(c=>Object.hasOwn(SPY_WORDS,c));
+    const cats=picked.length?picked:Object.keys(SPY_WORDS);
     r.cat=cats[crypto.randomInt(cats.length)];
     const words=SPY_WORDS[r.cat].split(',');
     for(let k=words.length-1;k>0;k--){const j=crypto.randomInt(k+1);[words[k],words[j]]=[words[j],words[k]];}
@@ -965,7 +973,7 @@ function spyApi(url,b){
     r.spy=crypto.randomInt(r.players.length);
     const start=crypto.randomInt(r.players.length);
     r.order=r.players.map((_,k)=>(start+k)%r.players.length);
-    Object.assign(r,{phase:'clue',turn:0,clues:[],votes:{},guess:null});
+    Object.assign(r,{phase:'clue',turn:0,votes:{},guess:null,out:null,only:null,end:Date.now()+5*60000});
   }else if(act==='clue'){
     must('clue'); if(i!==turnOf()&&i!==host)fail('مش دورك');
     // الكلام بصوت، والضغطة المكررة ما بتقفز دورين
@@ -973,17 +981,23 @@ function spyApi(url,b){
   }else if(act==='vote'){
     must('vote');
     const k=Number(b.k);
-    if(!r.players[k]||k===i)fail('اختار لاعب ثاني');
+    if(k!==-1&&(!r.players[k]||k===i||(r.only&&!r.only.includes(k))))fail('اختار خيار ثاني');
     r.votes[i]=k;
     if(r.players.every((p,j)=>j in r.votes||gone(p)))spyCount(r);
   }else if(act==='guess'){
     must('guess'); if(i!==r.spy)fail('بس سطيف بيخمّن');
     r.guess=String(b.word||''); spyEnd(r,r.guess!==r.word);
+  }else if(act==='tovote'){
+    must('clue',true); spyVote(r);
   }else if(act==='skip'){
     must(r.phase,true);
-    if(r.phase==='clue')spyNext(r);
-    else if(r.phase==='vote')spyCount(r);
+    if(r.phase==='vote')spyCount(r);
     else if(r.phase==='guess')spyEnd(r,true);
+  }else if(act==='back'){
+    must(String(b.from),true);
+    if(r.phase==='vote'){ r.phase='clue'; r.votes={}; r.end=Math.max(r.end,Date.now()+60000); }
+    else if(r.phase==='guess'&&r.players.length>2){ r.phase='vote'; r.votes={}; r.only=null; }
+    else r.phase='lobby';
   }else if(act!=='state')fail('غير موجود',404);
 
   const inGame=r.phase!=='lobby', end=r.phase==='end', spy=inGame&&i===r.spy;
@@ -991,8 +1005,11 @@ function spyApi(url,b){
     code:r.code,phase:r.phase,me:i,isHost:i===host,
     players:r.players.map((p,j)=>({name:p.name,score:p.score,online:online(p),voted:inGame&&j in r.votes})),
     cat:r.cat,spyMe:spy,word:inGame&&(!spy||end)?r.word:null,
-    turn:r.phase==='clue'?turnOf():null,step:r.turn,order:r.order||[],lap:r.phase==='clue'?Math.floor(r.turn/r.order.length)+1:null,
-    clues:r.clues||[],myVote:r.votes?.[i]??null,
+    turn:r.phase==='clue'?turnOf():null,step:r.turn,order:r.order||[],
+    left:r.phase==='clue'?Math.ceil((r.end-Date.now())/1000):null,only:r.only||null,out:r.out??null,
+    cats:Object.keys(SPY_WORDS),tally:r.players.map((_,j)=>Object.values(r.votes||{}).filter(v=>v===j).length),
+    none:Object.values(r.votes||{}).filter(v=>v===-1).length,lap:r.phase==='clue'?Math.floor(r.turn/r.order.length)+1:null,
+    myVote:r.votes?.[i]??null,
     choices:r.phase==='guess'&&spy?r.choices:null,
     spy:end||r.phase==='guess'?r.spy:null,caught:end?r.caught:null,guess:end?r.guess:null
   };
