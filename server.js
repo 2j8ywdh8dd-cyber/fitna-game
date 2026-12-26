@@ -975,7 +975,7 @@ function spyApi(url,b){
     r.order=r.players.map((_,k)=>(start+k)%r.players.length);
     Object.assign(r,{phase:'clue',turn:0,votes:{},guess:null,out:null,only:null,end:Date.now()+5*60000});
   }else if(act==='clue'){
-    must('clue'); if(i!==turnOf()&&i!==host)fail('مش دورك');
+    must('clue'); if(i!==turnOf()&&!(i===host&&!online(r.players[turnOf()])))fail('مش دورك');
     // الكلام بصوت، والضغطة المكررة ما بتقفز دورين
     if(Number(b.t)===r.turn)spyNext(r);
   }else if(act==='vote'){
