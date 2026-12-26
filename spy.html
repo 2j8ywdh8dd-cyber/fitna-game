@@ -1,88 +1,641 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>سطيف الأعمى</title>
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#090d20">
+<title>سطيف الأعمى | Ultimate</title>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
 <style>
+:root{
+  --ink:#f8f7ff;
+  --muted:#c7c5dd;
+  --night:#090d20;
+  --pink:#ff668c;
+  --gold:#ffd166;
+  --cyan:#75e3e8;
+  --line:rgba(255,255,255,.13);
+  --shadow:0 24px 70px rgba(0,0,0,.34);
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#10142b;color:#fff;font:500 1.05rem/1.6 Tajawal,sans-serif;text-align:center}
-main{max-width:440px;margin:auto;padding:76px 18px 40px}
-h1,.big,.who{font-family:Lalezar,sans-serif;font-weight:400;margin:6px 0;line-height:1.4}
-h1{font-size:3.2rem}.big{font-size:2.8rem}.who{font-size:3.6rem;color:#ff6b6b}
-button,input{font:inherit;border:0;border-radius:18px;padding:14px;width:100%}
-button{background:#ff6b6b;color:#10142b;font-weight:800;margin-top:10px;cursor:pointer}
-button.alt{background:#262c52;color:#fff}
-button.sel{background:#ffd166;color:#10142b}
-input{background:#fff;color:#10142b;text-align:center;margin-top:10px}
-.back{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;margin:0;padding:0;border-radius:50%;background:#262c52;color:#fff;font-size:1.6rem;line-height:1;z-index:2}
-.card{background:#1a2042;border-radius:28px;padding:18px;margin:14px 0}
-.card.spy{background:#ff6b6b;color:#10142b}
-.clock{display:inline-grid;place-items:center;width:132px;height:132px;border-radius:50%;border:8px solid #ffd166;font:400 2.6rem Lalezar,sans-serif;direction:ltr}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid button{margin:0}
-.pl{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #ffffff1c}
-.on{color:#ffd166;font-weight:800}
-#msg{position:fixed;bottom:14px;left:14px;right:14px;background:#fff;color:#10142b;border-radius:16px;padding:12px}
-</style></head><body>
-<button class="back" id="back" aria-label="رجوع">&#8594;</button>
-<main id="app"></main><p id="msg" role="alert" hidden></p>
+html{min-height:100%;background:var(--night)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  text-align:center;font:500 1.02rem/1.7 Tajawal,sans-serif;
+  overflow-x:hidden;
+  background:
+  linear-gradient(180deg,rgba(7,10,28,.66),rgba(8,11,29,.91)),
+  url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85") center/cover fixed,
+  #090d20;
+}
+body:before,body:after{
+  content:"";position:fixed;pointer-events:none;
+  z-index:0;border-radius:50%;filter:blur(2px)
+}
+body:before{
+  width:360px;height:360px;top:-170px;right:-110px;
+  background:radial-gradient(circle,rgba(255,102,140,.22),transparent 68%)
+}
+body:after{
+  width:420px;height:420px;bottom:-230px;left:-150px;
+  background:radial-gradient(circle,rgba(117,227,232,.18),transparent 68%)
+}
+main#app{
+  position:relative;z-index:1;
+  width:min(100% - 28px,520px);
+  min-height:100vh;margin:auto;
+  padding:clamp(82px,12vh,116px) 0 42px;
+  animation:appear .45s ease both
+}
+@keyframes appear{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+h1,.big,.who{
+  font-family:Changa,Tajawal,sans-serif;
+  font-weight:800;margin:8px 0;line-height:1.35
+}
+h1{font-size:clamp(2.35rem,10vw,3.5rem)}
+h1:after{
+  content:"";display:block;width:64px;height:4px;
+  margin:8px auto 14px;border-radius:10px;
+  background:linear-gradient(90deg,var(--cyan),var(--pink))
+}
+.big{font-size:clamp(2rem,9vw,3rem)}
+.who{
+  font-size:clamp(2.6rem,11vw,4rem);
+  color:var(--gold)
+}
+p{color:var(--muted);margin:10px 0 16px}
+small{font-size:.86rem;opacity:.82}
+button,input{
+  font:inherit;border:0;border-radius:17px;
+  width:100%;min-height:54px;padding:13px 16px
+}
+button{
+  position:relative;isolation:isolate;overflow:hidden;
+  cursor:pointer;margin-top:11px;
+  color:#171329;
+  background:linear-gradient(135deg,#ff8ca7,var(--pink));
+  font-weight:900;
+  box-shadow:0 10px 24px rgba(255,102,140,.2);
+  transition:.18s ease
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+button:active{transform:scale(.985)}
+button.alt{
+  color:var(--ink);
+  background:rgba(255,255,255,.09);
+  border:1px solid var(--line);
+  box-shadow:none;backdrop-filter:blur(12px)
+}
+button.sel{
+  color:#241b27;
+  background:linear-gradient(135deg,#ffe49a,var(--gold))
+}
+input{
+  display:block;background:white;color:#171329;
+  text-align:center;margin-top:12px;font-weight:700
+}
+.back{
+  position:fixed;top:15px;right:16px;
+  width:48px;height:48px;min-height:48px;
+  margin:0;padding:0;border-radius:16px;
+  color:white;background:rgba(255,255,255,.11);
+  border:1px solid var(--line);font-size:1.5rem;z-index:5
+}
+.card{
+  position:relative;margin:17px 0;padding:22px;
+  border-radius:27px;
+  background:linear-gradient(145deg,rgba(30,37,78,.88),rgba(15,20,48,.82));
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(18px);overflow:hidden
+}
+.card.spy{
+  color:#241329;
+  background:linear-gradient(135deg,#ff8ba7,#ff5d82)
+}
+.clock{
+  display:inline-grid;place-items:center;
+  width:132px;height:132px;border-radius:50%;
+  border:7px solid var(--gold);
+  color:var(--gold);
+  font:800 2.45rem Changa,sans-serif;
+  direction:ltr
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px
+}
+.grid button{margin:0;min-height:62px}
+.pl{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:12px 5px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  text-align:right
+}
+.pl b{color:var(--gold)}
+.scoreboard-title{
+  font:800 1.3rem Changa,sans-serif;
+  color:var(--gold)
+}
+.rank{
+  display:inline-grid;place-items:center;
+  width:29px;height:29px;border-radius:10px;
+  background:rgba(255,209,102,.15);
+  color:var(--gold);margin-left:8px
+}
+#msg{
+  position:fixed;bottom:14px;left:14px;right:14px;
+  z-index:10;background:white;color:#171329;
+  border-radius:17px;padding:13px 17px;
+  font-weight:800
+}
+#soundToggle{
+  position:fixed;top:15px;left:16px;z-index:6;
+  width:48px;min-height:48px;height:48px;
+  margin:0;padding:0;border-radius:16px;
+  color:white;background:rgba(255,255,255,.11);
+  border:1px solid var(--line);box-shadow:none
+}
+#confetti{
+  position:fixed;inset:0;z-index:20;
+  pointer-events:none;overflow:hidden
+}
+.confetti-piece{
+  position:absolute;top:-15px;width:9px;height:15px;
+  border-radius:3px;
+  animation:fall var(--dur) linear forwards
+}
+@keyframes fall{
+  to{
+    transform:translate3d(var(--drift),110vh,0) rotate(780deg);
+    opacity:.15
+  }
+}
+@media(max-width:390px){
+  main#app{width:min(100% - 22px,520px)}
+  .card{padding:17px}
+  .grid{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation:none!important;
+    transition:none!important
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button class="back" id="back">➜</button>
+<button id="soundToggle">🔊</button>
+<div id="confetti"></div>
+
+<main id="app"></main>
+<p id="msg" role="alert" hidden></p>
+
 <script>
-const app=document.getElementById('app'),msg=document.getElementById('msg');
+const app=document.getElementById('app');
+const msg=document.getElementById('msg');
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S=null,V=null,last='',busy=false,invite=new URLSearchParams(location.search).get('code')||'',sel=[],timer;
-try{S=JSON.parse(get('satif'));sel=JSON.parse(get('satif-cats'))||[]}catch(e){}
+
+const get=k=>{
+  try{return localStorage.getItem(k)}
+  catch(e){return null}
+};
+
+const put=(k,v)=>{
+  try{localStorage.setItem(k,v)}
+  catch(e){}
+};
+
+let S=null,V=null,last='',busy=false;
+let invite=new URLSearchParams(location.search).get('code')||'';
+let sel=[],timer;
+
+try{
+  S=JSON.parse(get('satif'));
+  sel=JSON.parse(get('satif-cats'))||[];
+}catch(e){}
+
 if(invite&&S&&S.code!==invite)S=null;
+
 const keep=()=>put('satif',JSON.stringify(S));
-function say(t){msg.textContent=t;msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,3000)}
+
+function say(t){
+  msg.textContent=t;
+  msg.hidden=false;
+  clearTimeout(timer);
+  timer=setTimeout(()=>msg.hidden=true,3000)
+}
+
+/* المؤثرات الصوتية */
+
+let soundOn=get('satif-sound')!=='off';
+let audioCtx=null;
+
+function tone(freq=520,duration=.11,type='sine',volume=.045,delay=0){
+  if(!soundOn)return;
+
+  try{
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+
+    if(audioCtx.state==='suspended')audioCtx.resume();
+
+    const o=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+    const now=audioCtx.currentTime+delay;
+
+    o.type=type;
+    o.frequency.setValueAtTime(freq,now);
+
+    g.gain.setValueAtTime(.0001,now);
+    g.gain.exponentialRampToValueAtTime(volume,now+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+    o.connect(g);
+    g.connect(audioCtx.destination);
+
+    o.start(now);
+    o.stop(now+duration+.02);
+  }catch(e){}
+}
+
+function sfx(kind){
+  if(kind==='tap')
+    tone(430,.055,'triangle',.018);
+
+  if(kind==='success'){
+    tone(523,.12,'sine',.045);
+    tone(659,.14,'sine',.045,.11);
+    tone(784,.2,'sine',.05,.23)
+  }
+
+  if(kind==='vote'){
+    tone(360,.08,'triangle',.035);
+    tone(470,.1,'triangle',.035,.09)
+  }
+
+  if(kind==='reveal'){
+    tone(220,.25,'sawtooth',.025);
+    tone(440,.22,'sine',.05,.2);
+    tone(660,.3,'sine',.05,.39)
+  }
+}
+
+/* احتفال الفوز */
+
+function confetti(){
+  const root=document.getElementById('confetti');
+
+  if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+
+  root.innerHTML='';
+
+  for(let i=0;i<75;i++){
+    const el=document.createElement('i');
+
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+
+    el.style.setProperty('--dur',(2.3+Math.random()*2.5)+'s');
+    el.style.setProperty('--drift',((Math.random()-.5)*180)+'px');
+    el.style.setProperty('--rot',(Math.random()*360)+'deg');
+
+    el.style.background=[
+      '#ff668c','#ffd166','#75e3e8',
+      '#c4a7ff','#ffffff'
+    ][i%5];
+
+    el.style.animationDelay=(Math.random()*.7)+'s';
+
+    root.appendChild(el);
+  }
+
+  setTimeout(()=>root.innerHTML='',5200);
+}
+
+/* الاتصال بالسيرفر */
+
 async function call(path,extra={}){
   try{
-    const res=await fetch('/api/s/'+path,{method:'POST',body:JSON.stringify({...S,...extra}),signal:AbortSignal.timeout(8000)});
+    const res=await fetch('/api/s/'+path,{
+      method:'POST',
+      body:JSON.stringify({...S,...extra}),
+      signal:AbortSignal.timeout(8000)
+    });
+
     const d=await res.json();
-    if(d.error){if(S&&(res.status===403||res.status===404)){S=V=null;keep()}say(d.error)}
-    else if(d.token){S={code:d.code,token:d.token};invite='';history.replaceState(null,'','/spy');keep();return call('state')}
+
+    if(d.error){
+      if(S&&(res.status===403||res.status===404)){
+        S=V=null;
+        keep()
+      }
+      say(d.error)
+    }
+    else if(d.token){
+      S={code:d.code,token:d.token};
+      invite='';
+      history.replaceState(null,'','/spy');
+      keep();
+      return call('state')
+    }
     else V=d;
-  }catch(e){say('في مشكلة بالنت')}
-  render();
+
+  }catch(e){
+    say('في مشكلة بالنت')
+  }
+
+  render()
 }
-const btn=(a,label,v='',cls='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
+
+const btn=(a,label,v='',cls='')=>
+`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
+
 const nameOf=i=>esc(V.players[i]?.name);
+
+/* واجهات اللعبة */
+
 function view(){
-  if(!S||!V)return `<h1>سطيف الأعمى</h1><p>كلكم بتعرفوا الكلمة إلا واحد. اكمشوه!</p><div class="card">
-    <input id="name" maxlength="16" placeholder="اسمك" value="${esc(get('fitna-name'))}">${invite?'':btn('create','أنشئ غرفة')}
-    <input id="code" inputmode="numeric" placeholder="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل الغرفة','','alt')}</div>`;
-  const P=V.players,list=`<div class="card">${P.map((p,i)=>`<div class="pl"><span>${esc(p.name)}${i===V.me?' (إنت)':''}${p.online?'':'، غير متصل'}</span><b>${p.score}</b></div>`).join('')}</div>`;
-  if(V.phase==='lobby')return `<p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','اعزم صحابك','','alt')}${list}${V.isHost?
-    `<div class="card"><p>اختاروا الفئات (إذا ما اخترتوا إشي بتيجي كلها)</p><div class="grid">${V.cats.map(c=>btn('cat',esc(c),c,sel.includes(c)?'sel':'alt')).join('')}</div></div>${btn('start','ابدأ الجولة')}`:'<p>بنستنى صاحب الغرفة</p>'}`;
+
+  if(!S||!V){
+    return `
+    <h1>سطيف الأعمى</h1>
+    <p>كلكم بتعرفوا الكلمة إلا واحد. اكمشوه!</p>
+
+    <div class="card">
+      <input id="name" maxlength="16"
+      placeholder="اسمك"
+      value="${esc(get('fitna-name'))}">
+
+      ${invite?'':btn('create','أنشئ غرفة')}
+
+      <input id="code" inputmode="numeric"
+      placeholder="رمز الغرفة"
+      value="${esc(invite)}">
+
+      ${btn('join','ادخل الغرفة','','alt')}
+    </div>`;
+  }
+
+  const P=V.players;
+
+  const ranked=P.map((p,i)=>({...p,_i:i}))
+    .sort((a,b)=>(b.score||0)-(a.score||0));
+
+  const list=`
+  <div class="card">
+    <div class="scoreboard-title">🏆 ترتيب اللاعبين</div>
+
+    ${ranked.map((p,r)=>`
+      <div class="pl">
+        <span>
+          <i class="rank">${r+1}</i>
+          ${esc(p.name)}
+          ${p._i===V.me?' (إنت)':''}
+          ${p.online?'':'، غير متصل'}
+        </span>
+        <b>${p.score||0}</b>
+      </div>
+    `).join('')}
+  </div>`;
+
+  if(V.phase==='lobby'){
+    return `
+    <p>رمز الغرفة</p>
+    <div class="big">${esc(V.code)}</div>
+
+    ${btn('share','اعزم صحابك','','alt')}
+
+    ${list}
+
+    ${V.isHost?`
+      <div class="card">
+        <p>اختاروا الفئات</p>
+        <div class="grid">
+          ${V.cats.map(c=>
+            btn('cat',esc(c),c,sel.includes(c)?'sel':'alt')
+          ).join('')}
+        </div>
+      </div>
+      ${btn('start','ابدأ الجولة')}
+    `:'<p>بنستنى صاحب الغرفة</p>'}`;
+  }
+
   const hide=V.spyMe&&V.phase!=='end';
-  const card=`<div class="card${hide?' spy':''}"><small>${esc(V.cat)}</small><div class="big">${hide?'إنت سطيف':esc(V.word)}</div></div>`;
-  if(V.phase==='clue')return `<div class="clock" id="clock"></div>${card}<div class="who">${nameOf(V.turn)}</div><p class="big">احكي كلمتك</p>
-    ${V.turn===V.me?btn('clue','حكيتها',V.step):V.isHost&&!P[V.turn].online?btn('clue','مش متصل، نطّوا دوره',V.step,'alt'):`<p>استنى ${nameOf(V.turn)} يخلّص</p>`}${V.isHost?btn('tovote','يلا نصوّت','','alt'):''}
-    <p>${V.order.map(k=>`<span class="${k===V.turn?'on':''}">${nameOf(k)}</span>`).join('، ')}</p>`;
-  if(V.phase==='vote')return `${card}<h1>مين سطيف؟</h1><p>${V.only?'تعادل! صوّتوا بين المتعادلين':'اللي بوخذ أكتر أصوات بطلع'}</p><div class="grid">${
-    P.map((p,i)=>i===V.me||(V.only&&!V.only.includes(i))?'':btn('vote',`${esc(p.name)}<br><small>${V.tally[i]} صوت</small>`,i,V.myVote===i?'sel':'alt')).join('')}</div>
-    ${btn('vote',`ما بعرف، لفّة كمان (${V.none})`,-1,V.myVote===-1?'sel':'alt')}<p>صوّت ${P.filter(p=>p.voted).length} من ${P.length}</p>${V.isHost?btn('skip','اقفل التصويت'):''}`;
-  if(V.phase==='guess')return `${card}<h1>سطيف هو ${nameOf(V.spy)}</h1>${V.choices?'<p>احزر الكلمة وبتربح</p><div class="grid">'+V.choices.map(w=>btn('guess',esc(w),w,'alt')).join('')+'</div>':'<p>قاعد بحزر الكلمة…</p>'}${V.isHost?btn('skip','طنّش الحزر'):''}`;
-  return `${V.out===null?'':`<p>طلع بالتصويت: ${nameOf(V.out)}</p>`}<h1>${V.caught?'كمشتوه!':'سطيف ضحك عليكم'}</h1><p>سطيف كان ${nameOf(V.spy)}${V.guess?`، وحزر: ${esc(V.guess)}`:''}</p>${card}${list}${V.isHost?btn('start','جولة جديدة'):''}`;
+
+  const card=`
+  <div class="card${hide?' spy':''}">
+    <small>${esc(V.cat)}</small>
+    <div class="big">${hide?'إنت سطيف':esc(V.word)}</div>
+  </div>`;
+
+  if(V.phase==='clue'){
+    return `
+    <div class="clock" id="clock"></div>
+    ${card}
+
+    <div class="who">${nameOf(V.turn)}</div>
+    <p class="big">احكي كلمتك</p>
+
+    ${V.turn===V.me?
+      btn('clue','حكيتها',V.step):
+      V.isHost&&!P[V.turn].online?
+      btn('clue','مش متصل، نطّوا دوره',V.step,'alt'):
+      `<p>استنى ${nameOf(V.turn)} يخلّص</p>`
+    }
+
+    ${V.isHost?btn('tovote','يلا نصوّت','','alt'):''}
+
+    <p>
+      ${V.order.map(k=>`
+        <span class="${k===V.turn?'on':''}">
+          ${nameOf(k)}
+        </span>
+      `).join('، ')}
+    </p>`;
+  }
+
+  if(V.phase==='vote'){
+    return `
+    ${card}
+
+    <h1>مين سطيف؟</h1>
+    <p>${V.only?'تعادل! صوّتوا بين المتعادلين':'اللي بوخذ أكتر أصوات بطلع'}</p>
+
+    <div class="grid">
+      ${P.map((p,i)=>
+        i===V.me||(V.only&&!V.only.includes(i))?''
+        :btn('vote',`${esc(p.name)}<br><small>${V.tally[i]} صوت</small>`,i,V.myVote===i?'sel':'alt')
+      ).join('')}
+    </div>
+
+    ${btn('vote',`ما بعرف، لفّة كمان (${V.none})`,-1,V.myVote===-1?'sel':'alt')}
+
+    <p>صوّت ${P.filter(p=>p.voted).length} من ${P.length}</p>
+
+    ${V.isHost?btn('skip','اقفل التصويت'):''}`;
+  }
+
+  if(V.phase==='guess'){
+    return `
+    ${card}
+    <h1>سطيف هو ${nameOf(V.spy)}</h1>
+
+    ${V.choices?
+      '<p>احزر الكلمة وبتربح</p><div class="grid">'+
+      V.choices.map(w=>btn('guess',esc(w),w,'alt')).join('')+
+      '</div>':
+      '<p>قاعد بحزر الكلمة…</p>'
+    }
+
+    ${V.isHost?btn('skip','طنّش الحزر'):''}`;
+  }
+
+  return `
+  ${V.out===null?'':`<p>طلع بالتصويت: ${nameOf(V.out)}</p>`}
+
+  <h1>${V.caught?'كمشتوه!':'سطيف ضحك عليكم'}</h1>
+
+  <p>سطيف كان ${nameOf(V.spy)}
+  ${V.guess?`، وحزر: ${esc(V.guess)}`:''}</p>
+
+  ${card}
+  ${list}
+
+  ${V.isHost?btn('start','جولة جديدة'):''}`;
 }
+
+/* عرض اللعبة */
+
 function render(){
-  const html=view();if(html!==last){last=html;app.innerHTML=html}
+  const html=view();
+
+  if(html!==last){
+    const wasEnd=last.includes('سطيف ضحك عليكم')||
+                 last.includes('كمشتوه!');
+
+    last=html;
+    app.innerHTML=html;
+
+    if(V&&V.phase==='end'&&!wasEnd){
+      sfx('reveal');
+      confetti()
+    }
+  }
+
   const c=document.getElementById('clock');
-  if(c){const t=Math.max(0,V.left);c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+
+  if(c){
+    const t=Math.max(0,V.left);
+    c.textContent=Math.floor(t/60)+':'+
+      String(t%60).padStart(2,'0')
+  }
 }
+
+/* الأزرار */
+
 app.onclick=async e=>{
-  const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a,v=b.dataset.v,val=i=>document.getElementById(i).value.trim();
-  if(a==='cat'){sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];put('satif-cats',JSON.stringify(sel));return render()}
-  if(a==='share'){const url=location.origin+'/spy?code='+V.code;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط')}}catch(x){}return}
-  if(a==='create'||a==='join'){if(!val('name'))return say('اكتب اسمك');put('fitna-name',val('name'))}
+  const b=e.target.closest('[data-a]');
+
+  if(!b||busy)return;
+
+  const a=b.dataset.a;
+  const v=b.dataset.v;
+
+  const val=i=>document.getElementById(i).value.trim();
+
+  if(a==='cat'){
+    sfx('tap');
+    sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];
+    put('satif-cats',JSON.stringify(sel));
+    return render()
+  }
+
+  if(a==='share'){
+    sfx('success');
+    const url=location.origin+'/spy?code='+V.code;
+
+    try{
+      if(navigator.share)await navigator.share({url});
+      else{
+        await navigator.clipboard.writeText(url);
+        say('انتسخ الرابط')
+      }
+    }catch(x){}
+
+    return
+  }
+
+  if(a==='create'||a==='join'){
+    if(!val('name'))return say('اكتب اسمك');
+    put('fitna-name',val('name'))
+  }
+
+  if(a==='vote')sfx('vote');
+  else if(a==='start'||a==='create'||a==='join')sfx('success');
+  else sfx('tap');
+
   busy=true;
-  await call(a,{create:()=>({name:val('name')}),join:()=>({name:val('name'),code:val('code')}),start:()=>({cats:sel}),clue:()=>({t:+v}),vote:()=>({k:+v}),guess:()=>({word:v})}[a]?.());
-  busy=false;
+
+  await call(a,{
+    create:()=>({name:val('name')}),
+    join:()=>({name:val('name'),code:val('code')}),
+    start:()=>({cats:sel}),
+    clue:()=>({t:+v}),
+    vote:()=>({k:+v}),
+    guess:()=>({word:v})
+  }[a]?.());
+
+  busy=false
 };
-// صاحب الغرفة يرجّع الكل مرحلة، وغيره يطلع للرئيسية ويقدر يرجع
+
+/* زر الصوت */
+
+document.getElementById('soundToggle').textContent=
+  soundOn?'🔊':'🔇';
+
+document.getElementById('soundToggle').onclick=()=>{
+  soundOn=!soundOn;
+  put('satif-sound',soundOn?'on':'off');
+
+  document.getElementById('soundToggle').textContent=
+    soundOn?'🔊':'🔇';
+
+  if(soundOn)sfx('success');
+
+  say(soundOn?
+    'تم تشغيل المؤثرات الصوتية':
+    'تم كتم المؤثرات الصوتية'
+  );
+};
+
+/* الرجوع */
+
 document.getElementById('back').onclick=()=>{
-  if(S&&V&&V.isHost&&V.phase!=='lobby')call('back',{from:V.phase});else location.href='/';
+  if(S&&V&&V.isHost&&V.phase!=='lobby')
+    call('back',{from:V.phase});
+  else
+    location.href='/';
 };
-(async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
+
+/* تحديث حالة الغرفة */
+
+(async function poll(){
+  if(S&&!busy)await call('state');
+  setTimeout(poll,1000)
+})();
+
 render();
-</script></body></html>
+
+</script>
+</body>
+</html>
