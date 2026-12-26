@@ -82,7 +82,7 @@ function draw(){
   if(phase==='write'&&t===1&&V.mine===null&&draft.trim()&&sent!==V.round){sent=V.round;call('answer',{text:draft})}
   const k=JSON.stringify(V&&{...V,time:0});if(k===key)return;key=k;
   if($('dlg').open)settings();
-  if(!V){$('app').className='enter';$('app').innerHTML=`<div class="box"><span class="tag">شو اسمك؟</span><input id="name" maxlength="16" placeholder="لقبك بين صحابك">${btn('create','افتح قعدة جديدة 🚀')}</div><div class="box"><span class="tag">صحابك سبقوك؟</span><input id="code" inputmode="numeric" placeholder="رمز القعدة" value="${esc(invite)}">${btn('join','فوت عليهم','','')}</div>`;return}
+  if(!V){$('app').className='enter';$('app').innerHTML=`<div class="box"><span class="tag">شو اسمك؟</span><input id="name" value="${esc(localStorage.getItem('fitna-name')||'')}" maxlength="16" placeholder="لقبك بين صحابك">${btn('create','افتح قعدة جديدة 🚀')}</div><div class="box"><span class="tag">صحابك سبقوك؟</span><input id="code" inputmode="numeric" placeholder="رمز القعدة" value="${esc(invite)}">${btn('join','فوت عليهم','','')}</div>`;return}
   const P=V.players,name=j=>`${E[j]} ${esc(P[j].name)}`;
   const people=`<div class="list">${P.map((p,j)=>`<div class="p ${!p.online?'off':p.done?'done':''}"><i>${E[j]}</i><span>${esc(p.name)}${!p.online?' (غير متصل)':''}</span><b>${p.done?'✓':p.score}</b></div>`).join('')}</div>`;
   const q=`<div class="box big">${esc(V.q)}</div>`,said=`<div class="box big"><span class="tag">انحكى بالقعدة</span><br>${esc(V.text)}</div>`;
