@@ -741,7 +741,7 @@ const me=get('fitna-profile',{color:'#6c4cf5',plays:{}});
 const name=()=>{try{return localStorage.getItem('fitna-name')||''}catch(e){return ''}};
 const G=[['fitna','فِطنة','اكتب كذبة واكشف الصح','/?g=fitna','#6c4cf5,#2f1a8f','<path d="M8 14h54v34c0 40-54 40-54 0z"/><path d="M50 40h42v26c0 32-42 32-42 0z" opacity=".7"/><g fill="#2a1b55"><circle cx="24" cy="34" r="5"/><circle cx="46" cy="34" r="5"/></g>'],
 ['spy','سطيف الأعمى','اكتشفوا مين ما بعرف الكلمة','/spy','#0e9f8a,#05564f','<path d="M4 34h92v8h-6q-2 26-20 26T52 44h-4q-2 24-18 24T10 42H4z"/>'],
-['who','مين قالها؟','خمّن صاحب الكلام','/who','#f2545b,#a81d5c','<path d="M10 14h80q6 0 6 6v46q0 6-6 6H48L24 92V72H10q-6 0-6-6V20q0-6 6-6z"/><g fill="#a81d5c"><circle cx="30" cy="43" r="7"/><circle cx="50" cy="43" r="7"/><circle cx="70" cy="43" r="7"/></g>']];
+['who','مين قالها؟','احزر مين حكاها','/who','#f2545b,#a81d5c','<path d="M10 14h80q6 0 6 6v46q0 6-6 6H48L24 92V72H10q-6 0-6-6V20q0-6 6-6z"/><g fill="#a81d5c"><circle cx="30" cy="43" r="7"/><circle cx="50" cy="43" r="7"/><circle cx="70" cy="43" r="7"/></g>']];
 const box=document.createElement('div');box.id='fx';box.dir='rtl';document.body.append(box);
 const $=s=>box.querySelector(s);
 function nav(on){
@@ -751,7 +751,7 @@ function nav(on){
 }
 function home(){
   box.innerHTML='<h1>فِطنة</h1><p></p><div class="slides">'+G.map(g=>`<a class="g" data-k="${g[0]}" href="${g[3]}" style="background:linear-gradient(165deg,${g[4]})"><svg viewBox="0 0 100 100">${g[5]}</svg><b>${g[1]}</b><span>${g[2]}</span><em>العب</em></a>`).join('')+'</div>';
-  $('p').textContent=name()?'هلا '+name()+'، اختر لعبتك':'اسحب واختر لعبتك';
+  $('p').textContent=name()?'أهلين '+name()+'، اختر لعبتك':'اسحب ونقّي لعبتك';
   box.querySelectorAll('.g').forEach(a=>a.onclick=()=>{me.plays[a.dataset.k]=(me.plays[a.dataset.k]||0)+1;put('fitna-profile',JSON.stringify(me))});
   nav(0);
 }
