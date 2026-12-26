@@ -1,130 +1,88 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e0a0b"><title>سطيف الأعمى</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<title>سطيف الأعمى</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#6b8e93;color:#1f2b3a;font:500 1.05rem/1.6 Rubik,Tahoma,sans-serif;text-align:center}
-main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
-h1{color:#fff;margin:10px 0}a{color:#fff}
-.box{background:#fff;border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 6px 16px #0002;overflow-wrap:anywhere}
-.big{font-size:2rem;font-weight:700}
-input,button{font:inherit;width:100%;margin-top:8px;padding:13px;border:0;border-radius:16px;background:#eef0f4;color:inherit;text-align:center;transition:scale .15s,background-color .3s}
-button{cursor:pointer;touch-action:manipulation}button:active{scale:.97}
-.go{background:#6b8e93;color:#fff}.sel{background:#c9f0d4}
-p{margin:6px 0}
-/* ليل هادي */
-:root{color-scheme:dark}
-body{color:#ecebf5;min-height:100vh;background:linear-gradient(#0e0a0b,#2a0f17) fixed #0e0a0b}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle 34px at 85% 8%,#6d2233 96%,transparent),radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(2px 2px at 68% 26%,#fff6,transparent),radial-gradient(2px 2px at 30% 70%,#fff5,transparent),radial-gradient(2px 2px at 90% 60%,#fff6,transparent)}
-main{position:relative}
-h1{color:#d9a7b0}
-a{color:#c99aa4}
-.box{background:#1c1215;border:1px solid #4a1f2a;box-shadow:0 8px 22px #0002;animation:soft .4s ease-out}
-input,button{background:#ffffff1c;color:#fff}
-input::placeholder{color:#c3c5dd}
-.go{background:#6d2233;color:#fff}
-.sel{background:#8a3045;color:#fff;outline:2px solid #d9a7b0}
-.big{color:#ecd3d8}
-.pl{display:flex;align-items:center;gap:10px;text-align:start;background:#ffffff12;border-radius:16px;padding:6px 10px;margin:6px 0}
-.pl i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:1.3rem;background:#ffffff22}
-.win{font-size:3.5rem;animation:float 2.5s ease-in-out infinite alternate}
-@keyframes soft{from{opacity:0;translate:0 8px}}
-@keyframes float{to{translate:0 -6px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.sm{position:fixed;inset:0;overflow:auto;box-sizing:border-box;padding:70px 20px 30px;background:radial-gradient(circle at 50% 0,#1d8d7b,#062b28 65%);color:#fff;text-align:center}
-.sm .home{position:absolute;top:16px;right:16px;color:#fff;text-decoration:none;background:#ffffff22;border-radius:99px;padding:8px 16px}
-.sm svg{width:190px;fill:#d4ff3f}
-.sm h1{font-size:2.6rem;margin:8px 0;color:#fff}
-.sm .panel{max-width:400px;margin:24px auto;background:#fff;color:#062b28;border-radius:36px 36px 36px 8px;padding:22px}
-.sm input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:14px;border:2px solid #cfe6e2;border-radius:16px;font:inherit;font-size:1.15rem;text-align:center;background:#f3faf8;color:#062b28}
-.sm button{width:100%;margin:0;padding:15px;border:0;border-radius:16px;background:#062b28;color:#d4ff3f;font:inherit;font-weight:700}
-.sm .or{margin:18px 0 8px;color:#4b6b66}
-.sm .join{display:flex;gap:8px}.sm .join input{margin:0}.sm .join button{width:auto;padding:0 26px;background:#d4ff3f;color:#062b28}
-
-/* ستايل ملف التحقيق */
-body::before{display:none}.box{animation:none}
-html{color-scheme:light}
-body{background:#f4ead5;color:#161616;min-height:100vh}
-h1{color:#161616}a{color:#161616}
-.sm{background:#ff5a1f;color:#161616}
-.sm .home{background:#161616;color:#fff}
-.sm svg{width:230px;fill:#161616;transform:rotate(-7deg)}
-.sm h1{font-size:3.2rem;color:#fff;text-shadow:4px 4px 0 #161616}
-.sm .panel,.box{background:#fffdf6;color:#161616;border:3px solid #161616;border-radius:6px;box-shadow:7px 7px 0 #161616}
-.sm input{background:#fff;color:#161616;border:3px solid #161616;border-radius:4px}
-.sm button,.go{background:#161616;color:#fff;border:3px solid #161616;border-radius:4px;box-shadow:4px 4px 0 #ff5a1f}
-.sm .join button{background:#ffd23f;color:#161616}
-.go.sel{background:#ff5a1f;color:#161616}
-.box.spy{background:#ff5a1f;color:#161616}
-.pl i{background:#161616;color:#fff;border-radius:4px;width:32px;height:32px;display:inline-grid;place-items:center;font-style:normal}
-.stage{margin:22px auto;max-width:420px;padding:26px 18px;background:#161616;color:#fff;border-radius:6px;box-shadow:8px 8px 0 #ff5a1f}
-.stage b{display:block;font-size:3.4rem;line-height:1.4;color:#ffd23f;overflow-wrap:anywhere}
-.stage span{display:block;font-size:1.9rem;margin-bottom:14px}
-.stage .go{width:100%;background:#ffd23f;color:#161616;padding:15px;font-size:1.2rem}
-.order{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.order i{font-style:normal;border:3px solid #161616;border-radius:99px;padding:5px 16px;background:#fffdf6}
-.order .on{background:#ff5a1f;font-weight:700}
-</style></head><body><main id="app"></main><p id="msg" class="box" role="alert" hidden></p>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#10142b;color:#fff;font:500 1.05rem/1.6 Tajawal,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:76px 18px 40px}
+h1,.big,.who{font-family:Lalezar,sans-serif;font-weight:400;margin:6px 0;line-height:1.4}
+h1{font-size:3.2rem}.big{font-size:2.8rem}.who{font-size:3.6rem;color:#ff6b6b}
+button,input{font:inherit;border:0;border-radius:18px;padding:14px;width:100%}
+button{background:#ff6b6b;color:#10142b;font-weight:800;margin-top:10px;cursor:pointer}
+button.alt{background:#262c52;color:#fff}
+button.sel{background:#ffd166;color:#10142b}
+input{background:#fff;color:#10142b;text-align:center;margin-top:10px}
+.back{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;margin:0;padding:0;border-radius:50%;background:#262c52;color:#fff;font-size:1.6rem;line-height:1;z-index:2}
+.card{background:#1a2042;border-radius:28px;padding:18px;margin:14px 0}
+.card.spy{background:#ff6b6b;color:#10142b}
+.clock{display:inline-grid;place-items:center;width:132px;height:132px;border-radius:50%;border:8px solid #ffd166;font:400 2.6rem Lalezar,sans-serif;direction:ltr}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{margin:0}
+.pl{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #ffffff1c}
+.on{color:#ffd166;font-weight:800}
+#msg{position:fixed;bottom:14px;left:14px;right:14px;background:#fff;color:#10142b;border-radius:16px;padding:12px}
+</style></head><body>
+<button class="back" id="back" aria-label="رجوع">&#8594;</button>
+<main id="app"></main><p id="msg" role="alert" hidden></p>
 <script>
 const app=document.getElementById('app'),msg=document.getElementById('msg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let S=null,V=null,last='',busy=false,invite=new URLSearchParams(location.search).get('code')||'';
-try{S=JSON.parse(localStorage.getItem('satif'))}catch(e){}
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let S=null,V=null,last='',busy=false,invite=new URLSearchParams(location.search).get('code')||'',sel=[],timer;
+try{S=JSON.parse(get('satif'));sel=JSON.parse(get('satif-cats'))||[]}catch(e){}
 if(invite&&S&&S.code!==invite)S=null;
-function keep(){try{localStorage.setItem('satif',JSON.stringify(S))}catch(e){}}
-let timer;function say(t){msg.textContent=t;msg.hidden=false;msg.style.cssText='position:fixed;bottom:12px;left:12px;right:12px';clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,3000)}
+const keep=()=>put('satif',JSON.stringify(S));
+function say(t){msg.textContent=t;msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,3000)}
 async function call(path,extra={}){
   try{
     const res=await fetch('/api/s/'+path,{method:'POST',body:JSON.stringify({...S,...extra}),signal:AbortSignal.timeout(8000)});
     const d=await res.json();
     if(d.error){if(S&&(res.status===403||res.status===404)){S=V=null;keep()}say(d.error)}
-    else if(d.token){S={code:d.code,token:d.token};invite='';keep();await call('state')}
+    else if(d.token){S={code:d.code,token:d.token};invite='';history.replaceState(null,'','/spy');keep();return call('state')}
     else V=d;
   }catch(e){say('في مشكلة بالنت')}
   render();
 }
-const btn=(a,label,v='',cls='go')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
+const btn=(a,label,v='',cls='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const nameOf=i=>esc(V.players[i]?.name);
 function view(){
-  if(!S||!V)return `<div class="sm"><a class="home" href="/">كل الألعاب</a>
-    <svg viewBox="0 0 100 50" aria-hidden="true"><path d="M2 8h96v7h-5q-2 28-22 28T52 24h-4q-1 19-19 19T7 15H2z"/><path d="M15 19l9 0-8 14zM60 19l9 0-8 14z" fill="#fff" opacity=".35"/></svg>
-    <h1>سطيف الأعمى</h1><p>كلكم عارفين الكلمة، إلا واحد. اكشفوه قبل ما يعرفها.</p>
-    <div class="panel"><label for="name">اسمك</label><input id="name" value="${esc(localStorage.getItem('fitna-name')||'')}" maxlength="16">
-    ${invite?'':btn('create','أنشئ غرفة جديدة')+'<p class="or">أو ادخل غرفة ربعك</p>'}
-    <div class="join"><input id="code" inputmode="numeric" placeholder="رمز الغرفة" aria-label="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل')}</div></div></div>`;
-  const list=`<div class="box">${V.players.map((p,i)=>`<div class="pl"><i>${i+1}</i><span>${esc(p.name)}${i===V.me?' (إنت)':''}، ${p.score} نقطة${p.online?'':'، غير متصل'}${V.phase==='vote'&&p.voted?' ✓':''}</span></div>`).join('')}</div>`;
-  const card=V.phase==='lobby'?'':`<div class="box${V.spyMe&&V.phase!=='end'?' spy':''}"><p>الفئة: ${esc(V.cat)}</p><div class="big">${V.spyMe&&V.phase!=='end'?'إنت سطيف':esc(V.word)}</div><p>${V.spyMe&&V.phase!=='end'?'اسمع كلامهم ومشّي حالك':''}</p></div>`;
-  const clues=V.clues.length?`<div class="box">${V.clues.map(c=>`<p><b>${nameOf(c.by)}:</b> ${esc(c.text)}</p>`).join('')}</div>`:'';
-  const skip=V.isHost?btn('skip','تخطي (لصاحب الغرفة)','',''):'';
-  let body='';
-  if(V.phase==='lobby')body=`<div class="box"><p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ أصحابك')}</div>${list}${V.isHost?btn('start','ابدأ اللعبة'):'<div class="box">بنستنى صاحب الغرفة</div>'}`;
-  if(V.phase==='clue')body=`${card}<div class="stage"><small>اللفة ${V.lap} من 2</small><b>${nameOf(V.turn)}</b><span>احكي كلمتك</span>
-    ${V.turn===V.me||V.isHost?btn('clue',V.turn===V.me?'حكيتها':'حكاها، اللي بعده',V.step):''}</div>
-    <div class="order">${V.order.map(k=>`<i class="${k===V.turn?'on':''}">${nameOf(k)}</i>`).join('')}</div>`;
-  if(V.phase==='vote')body=`${card}<div class="box"><b>🔎 مين سطيف؟</b>${V.players.map((p,i)=>i===V.me?'':btn('vote',esc(p.name),i,V.myVote===i?'sel':'')).join('')}</div>${list}${skip}`;
-  if(V.phase==='guess')body=`${card}<div class="box"><b>${V.players.length===2?'دور التخمين، سطيف هو':'انكشف! سطيف هو'} ${nameOf(V.spy)}</b>${V.choices?'<p>خمّن الكلمة وبتفوز</p>'+V.choices.map(w=>btn('guess',esc(w),w,'')).join(''):'<p>بيخمّن الكلمة…</p>'}</div>${skip}`;
-  if(V.phase==='end')body=`<div class="box"><div class="win">${V.caught?'🎉':'🕶️'}</div><div class="big">${V.caught?'فاز اللاعبين':'سطيف خدعكم كلكم'}</div><p>سطيف كان ${nameOf(V.spy)}</p><p>الكلمة: ${esc(V.word)}</p>${V.guess?`<p>تخمينه: ${esc(V.guess)}</p>`:''}</div>${list}${V.isHost?btn('start','جولة جديدة'):''}`;
-  return `<h1>سطيف الأعمى</h1>${body}<p><a href="/">ارجع لفِطنة</a></p>`;
+  if(!S||!V)return `<h1>سطيف الأعمى</h1><p>كلكم عارفين الكلمة إلا واحد. اكشفوه.</p><div class="card">
+    <input id="name" maxlength="16" placeholder="اسمك" value="${esc(get('fitna-name'))}">${invite?'':btn('create','أنشئ غرفة')}
+    <input id="code" inputmode="numeric" placeholder="رمز الغرفة" value="${esc(invite)}">${btn('join','ادخل الغرفة','','alt')}</div>`;
+  const P=V.players,list=`<div class="card">${P.map((p,i)=>`<div class="pl"><span>${esc(p.name)}${i===V.me?' (إنت)':''}${p.online?'':'، غير متصل'}</span><b>${p.score}</b></div>`).join('')}</div>`;
+  if(V.phase==='lobby')return `<p>رمز الغرفة</p><div class="big">${esc(V.code)}</div>${btn('share','ادعُ ربعك','','alt')}${list}${V.isHost?
+    `<div class="card"><p>اختاروا الفئات (بدون اختيار = الكل)</p><div class="grid">${V.cats.map(c=>btn('cat',esc(c),c,sel.includes(c)?'sel':'alt')).join('')}</div></div>${btn('start','ابدأ الجولة')}`:'<p>بنستنى صاحب الغرفة</p>'}`;
+  const hide=V.spyMe&&V.phase!=='end';
+  const card=`<div class="card${hide?' spy':''}"><small>${esc(V.cat)}</small><div class="big">${hide?'إنت سطيف':esc(V.word)}</div></div>`;
+  if(V.phase==='clue')return `<div class="clock" id="clock"></div>${card}<div class="who">${nameOf(V.turn)}</div><p class="big">احكي كلمتك</p>
+    ${V.turn===V.me||V.isHost?btn('clue','التالي',V.step):''}${V.isHost?btn('tovote','يلا نصوّت','','alt'):''}
+    <p>${V.order.map(k=>`<span class="${k===V.turn?'on':''}">${nameOf(k)}</span>`).join('، ')}</p>`;
+  if(V.phase==='vote')return `${card}<h1>مين سطيف؟</h1><p>${V.only?'تعادل! صوّتوا بين المتعادلين':'اللي ياخذ أكثر أصوات يطلع'}</p><div class="grid">${
+    P.map((p,i)=>i===V.me||(V.only&&!V.only.includes(i))?'':btn('vote',`${esc(p.name)}<br><small>${V.tally[i]} صوت</small>`,i,V.myVote===i?'sel':'alt')).join('')}</div>
+    ${btn('vote',`ما بعرف، لفّة كمان (${V.none})`,-1,V.myVote===-1?'sel':'alt')}<p>صوّت ${P.filter(p=>p.voted).length} من ${P.length}</p>${V.isHost?btn('skip','اقفل التصويت'):''}`;
+  if(V.phase==='guess')return `${card}<h1>سطيف هو ${nameOf(V.spy)}</h1>${V.choices?'<p>خمّن الكلمة وبتفوز</p><div class="grid">'+V.choices.map(w=>btn('guess',esc(w),w,'alt')).join('')+'</div>':'<p>بيخمّن الكلمة…</p>'}${V.isHost?btn('skip','تخطّى التخمين'):''}`;
+  return `${V.out===null?'':`<p>طلع بالتصويت: ${nameOf(V.out)}</p>`}<h1>${V.caught?'فزتوا عليه':'سطيف خدعكم'}</h1><p>سطيف كان ${nameOf(V.spy)}${V.guess?`، وخمّن: ${esc(V.guess)}`:''}</p>${card}${list}${V.isHost?btn('start','جولة جديدة'):''}`;
 }
 function render(){
-  const html=view();if(html===last)return;last=html;
-  const old=document.activeElement,id=old?.id,keepText={};
-  app.querySelectorAll('input').forEach(e=>keepText[e.id]=e.value);
-  app.innerHTML=html;
-  for(const k in keepText){const e=document.getElementById(k);if(e&&keepText[k])e.value=keepText[k]}
-  if(id)document.getElementById(id)?.focus();
+  const html=view();if(html!==last){last=html;app.innerHTML=html}
+  const c=document.getElementById('clock');
+  if(c){const t=Math.max(0,V.left);c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 }
-app.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||busy)return;
-  const a=b.dataset.a,v=b.dataset.v,val=i=>document.getElementById(i)?.value||'';
+app.onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a,v=b.dataset.v,val=i=>document.getElementById(i).value.trim();
+  if(a==='cat'){sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];put('satif-cats',JSON.stringify(sel));return render()}
   if(a==='share'){const url=location.origin+'/spy?code='+V.code;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط')}}catch(x){}return}
+  if(a==='create'||a==='join'){if(!val('name'))return say('اكتب اسمك');put('fitna-name',val('name'))}
   busy=true;
-  if(a==='create'||a==='join'){S=null;V=null}
-  await call(a,{create:{name:val('name')},join:{name:val('name'),code:val('code')},clue:{t:+v},vote:{k:+v},guess:{word:v}}[a]);
+  await call(a,{create:()=>({name:val('name')}),join:()=>({name:val('name'),code:val('code')}),start:()=>({cats:sel}),clue:()=>({t:+v}),vote:()=>({k:+v}),guess:()=>({word:v})}[a]?.());
   busy=false;
-});
-render();
+};
+// صاحب الغرفة يرجّع الكل مرحلة، وغيره يطلع للرئيسية ويقدر يرجع
+document.getElementById('back').onclick=()=>{
+  if(S&&V&&V.isHost&&V.phase!=='lobby')call('back',{from:V.phase});else location.href='/';
+};
 (async function poll(){if(S&&!busy)await call('state');setTimeout(poll,1000)})();
+render();
 </script></body></html>
