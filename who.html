@@ -89,13 +89,15 @@ function draw(){
   let h='';
   if(V.phase==='lobby')h=`<div class="box"><span class="tag">رمز القعدة</span><div class="code">${V.code}</div>${btn('share','ابعته للشلّة 📲','','')}</div>${V.host?btn('start',`يلا نبلّش (${V.rounds} جولات)`):'<div class="box">استنى صاحب القعدة يبلّش ☕</div>'}`;
   if(V.phase==='write')h=q+(V.mine===null?`<div><input id="text" maxlength="80" placeholder="اكتب جوابك…">${btn('answer','أرسل')}</div>`:`<div class="box"><span class="tag">وصل جوابك</span><br>${esc(V.mine)}<br>هلأ استنى الباقي</div>`);
-  if(V.phase==='guess')h=said+(V.own?'<div class="box big">هاد حكيك! اعمل حالك مش عارف 😶</div>':`<div><div class="big">مين حكى هالحكي؟</div>${P.map((p,j)=>j===V.me?'':`<button class="opt ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
-  if(V.phase==='show'){const right=Object.keys(V.votes).filter(j=>V.votes[j]===V.author).map(Number);
-    h=said+`<div class="box"><span class="tag">${V.me===V.author?'انكشفت يا زلمة':V.votes[V.me]===V.author?'يسلم راسك، جبتها':V.me in V.votes?'لعبوا عليك':'طلع صاحبها'}</span><div class="big">${name(V.author)}</div>${right.length?'اللي كشفوه: '+right.map(name).join('، '):'ما حدا كشفه 😏'}</div>`}
+  if(V.phase==='guess')h=`<p>جواب ${V.n} من ${V.total}</p>`+said+(V.own?'<div class="box big">هاد حكيك! اعمل حالك مش عارف 😶</div>':`<div><div class="big">مين حكى هالحكي؟</div>${P.map((p,j)=>j===V.me?'':`<button class="opt ${V.vote===j?'sel':''}" data-a="vote" data-v="${j}"><i>${E[j]}</i>${esc(p.name)}</button>`).join('')}</div>`);
+  if(V.phase==='show'){
+    h=`<div class="big">مين حكى شو؟ 👀</div>`+V.results.map(x=>{
+      const right=Object.keys(x.votes).filter(j=>x.votes[j]===x.author).map(Number),mine=x.votes[V.me];
+      return `<div class="box"><div class="big">«${esc(x.text)}»</div><span class="tag">${name(x.author)}</span><br>${right.length?'اللي كشفوه: '+right.map(name).join('، '):'ما حدا كشفه 😏'}${mine===undefined?'':`<br>${mine===x.author?'✅ جبتها':'❌ حكيت '+name(mine)}`}</div>`}).join('')}
   if(V.phase==='over'){const list=P.map((p,j)=>j).sort((a,b)=>P[b].score-P[a].score);
     h=`<div class="box"><span class="tag">نجم القعدة</span><div class="big">👑 ${name(list[0])}</div>${list.map((j,n)=>`<div>${n+1}. ${name(j)} : ${P[j].score}</div>`).join('')}</div>`+(V.host?btn('start','كمان دور؟ 🔁'):'')}
-  const typing=document.activeElement?.id==='text',id=V.phase+V.round+V.text,fresh=shown!==id;
-  if(fresh){shown=id;if(V.phase==='write')draft='';if(V.phase==='over')confetti();if(V.phase==='show'&&V.votes[V.me]===V.author){confetti();navigator.vibrate?.(120)}}
+  const typing=document.activeElement?.id==='text',id=V.phase+V.round+(V.phase==='guess'?V.n:''),fresh=shown!==id;
+  if(fresh){shown=id;if(V.phase==='write')draft='';if(V.phase==='over')confetti();if(V.phase==='show'&&V.results.some(x=>x.votes[V.me]===x.author)){confetti();navigator.vibrate?.(120)}}
   $('app').className=fresh?'enter':'';
   $('app').innerHTML=h+(V.phase==='over'?'':people);
   const box=$('text');if(box){box.value=draft;if(typing)box.focus()}
@@ -117,7 +119,7 @@ document.body.onclick=async e=>{
   if(a==='share'){const url=location.origin+'/who?code='+V.code;try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);say('انتسخ الرابط')}}catch(x){}return}
   if(a==='create'||a==='join')return call(a,{name:$('name').value,code:$('code').value.trim()});
   if(a==='answer')return call(a,{text:$('text').value});
-  call(a,a==='vote'?{target:+b.dataset.v}:{});
+  call(a,a==='vote'?{target:+b.dataset.v,n:V.n}:{});
 };
 draw();
 (async function poll(){if(S)await call('state');setTimeout(poll,1000)})();
