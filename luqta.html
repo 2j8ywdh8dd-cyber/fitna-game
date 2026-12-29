@@ -68,11 +68,11 @@ const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const rank=(q,v)=>q.a.findIndex(a=>a.split('=').some(x=>norm(x)===norm(v)))+1;
 const save=()=>past.push(JSON.stringify(S));
 const next=screen=>{S.screen=screen;draw()};
-back.onclick=()=>{if(past.length){S=JSON.parse(past.pop());draw()}};
+back.onclick=()=>{if(S.screen==='home'){location.href='/';return}if(past.length){S=JSON.parse(past.pop());draw()}};
 
 const field=(i,v='')=>`<input class="n" maxlength="14" value="${esc(v)}" placeholder="اللاعب ${i+1}">`;
 function draw(){
-  back.style.visibility=past.length?'visible':'hidden';
+  back.style.visibility=past.length||S.screen==='home'?'visible':'hidden';
   const q=S.qs&&Q[S.qs[S.round]], p=S.players&&S.players[S.turn];
   let h='';
   if(S.screen==='home')h=`<div class="hero"><div class="bars">${[...Array(10)].map((_,i)=>`<i style="height:${18+i*8}px">${i+1}</i>`).join('')}</div><h1>لُقطة</h1><p>لا تجاوب زي الكل، كل ما ندر جوابك علت نقاطك</p></div><div class="card"><b>مين رح يلعب؟</b><div id="list">${Array.from({length:Math.max(2,S.names.length)},(_,i)=>field(i,S.names[i])).join('')}</div><button class="add">+ ضيف لاعب</button></div><button class="go">يلا نلعب</button><p id="err"></p>`;
