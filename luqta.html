@@ -6,57 +6,264 @@
 <title>لُقطة</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--blue:#4a1d6e;--deep:#2a0f42;--paper:#fffdf6;--ink:#24102f;--yellow:#5ff0c8;--pink:#ffa26b}
+:root{
+  color-scheme:light;
+  --bg:#f7f0e6;
+  --bg2:#efe4d4;
+  --card:#fffaf3;
+  --ink:#3d2b1f;
+  --muted:#8a6e5a;
+  --accent:#e07a4a;
+  --accent2:#c45c3a;
+  --soft:#f0c9a0;
+  --success:#5a9e6f;
+  --warn:#c48a3a;
+  --shadow:0 10px 28px rgba(90,50,20,.10);
+  --radius:26px;
+}
 *{box-sizing:border-box;font-family:'Baloo Bhaijaan 2',Tahoma,sans-serif;font-weight:500}
-html{background:var(--blue)}
-body{margin:0;min-height:100vh;color:var(--paper);font-size:18px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(rgba(255,255,255,.13) 1.5px,transparent 2px) 0 0/18px 18px,var(--blue)}
-main{max-width:460px;margin:auto}
-header{height:46px;display:flex;justify-content:flex-end}
-#back{width:44px;height:44px;border-radius:14px;border:0;background:var(--paper);color:var(--ink);font-size:24px;box-shadow:0 4px 0 var(--deep);cursor:pointer}
+html{background:var(--bg)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-size:17px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse 100% 70% at 50% -10%,#f5d9b8 0%,transparent 60%),
+    radial-gradient(circle at 85% 90%,rgba(224,122,74,.08),transparent 45%),
+    radial-gradient(circle at 12% 70%,rgba(240,201,160,.18),transparent 40%),
+    var(--bg);
+  overflow-x:hidden;
+  transition:background .6s ease;
+}
+main{max-width:440px;margin:auto;position:relative;z-index:1}
+header{height:48px;display:flex;justify-content:flex-end;align-items:center}
+#back{
+  width:46px;height:46px;border-radius:50%;
+  border:2px solid rgba(61,43,31,.12);
+  background:rgba(255,250,243,.7);color:var(--ink);font-size:22px;
+  backdrop-filter:blur(10px);cursor:pointer;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.2),background .3s,box-shadow .3s;
+  box-shadow:0 4px 12px rgba(90,50,20,.08);
+}
+#back:hover{background:#fff;box-shadow:0 6px 16px rgba(90,50,20,.12)}
+#back:active{transform:scale(.88)}
 h1,h2,.big{margin:0;font-weight:800}
-.hero{text-align:center;margin-bottom:22px}
-.hero h1{display:inline-block;background:var(--paper);color:var(--ink);font-size:68px;line-height:1.5;padding:4px 34px 14px;transform:rotate(-4deg);border-bottom:14px solid var(--yellow);box-shadow:0 12px 0 var(--deep)}
-.hero p{margin:30px 8px 0;font-size:19px}
-.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:18px;margin-top:16px;box-shadow:0 7px 0 var(--deep)}
+.hero{text-align:center;margin-bottom:26px;position:relative}
+.logo-wrap{
+  width:130px;height:130px;margin:0 auto 14px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:3px solid transparent;
+  border-top-color:var(--accent);
+  border-right-color:var(--soft);
+  animation:spin 6s linear infinite;
+  opacity:.7;
+}
+.logo-ring2{
+  position:absolute;inset:12px;border-radius:50%;
+  border:2px dashed rgba(224,122,74,.25);
+  animation:spin 12s linear infinite reverse;
+}
+.logo-core{
+  width:82px;height:82px;border-radius:50%;
+  background:linear-gradient(145deg,#f0a070,var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(224,122,74,.3),0 4px 0 rgba(180,80,40,.25);
+  animation:breathe 3.2s ease-in-out infinite;
+}
+.logo-core span{font-size:38px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{
+  0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(224,122,74,.28),0 4px 0 rgba(180,80,40,.22)}
+  50%{transform:scale(1.05);box-shadow:0 12px 32px rgba(224,122,74,.38),0 5px 0 rgba(180,80,40,.28)}
+}
+.hero h1{
+  display:inline-block;font-size:50px;line-height:1.25;
+  color:var(--ink);
+  letter-spacing:-.5px;
+  text-shadow:0 2px 0 rgba(255,255,255,.6);
+}
+.hero p{margin:12px 8px 0;font-size:16.5px;color:var(--muted);line-height:1.6}
+.card{
+  background:var(--card);color:var(--ink);
+  border-radius:var(--radius);padding:20px;
+  margin-top:16px;
+  border:1px solid rgba(61,43,31,.06);
+  box-shadow:var(--shadow);
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.1),box-shadow .35s;
+}
 .card:empty{display:none}
-input{width:100%;font-size:20px;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
-input:focus{outline:4px solid var(--yellow);outline-offset:0}
-button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-.go,.add{width:100%;border:0;border-radius:16px;cursor:pointer;margin-top:12px}
-.go{font-size:24px;font-weight:800;padding:8px;background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 #22a585}
-.add{font-size:18px;padding:9px;background:var(--pink);color:var(--ink);box-shadow:0 5px 0 #c4622f}
-.go:active,.add:active,#back:active{transform:translateY(4px);box-shadow:none}
+input{
+  width:100%;font-size:18px;padding:14px 16px;
+  border:2px solid rgba(61,43,31,.1);border-radius:18px;
+  background:#fff;color:var(--ink);
+  transition:border-color .3s ease,box-shadow .3s ease,transform .25s;
+}
+input:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 5px rgba(224,122,74,.18);
+  transform:translateY(-1px);
+}
+input::placeholder{color:var(--muted)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.go,.add{
+  width:100%;border:0;border-radius:20px;cursor:pointer;margin-top:12px;
+  font-weight:800;position:relative;overflow:hidden;
+  transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .28s,filter .25s;
+}
+.go{
+  font-size:21px;padding:14px 12px;
+  background:linear-gradient(145deg,#f08a55,var(--accent));
+  color:#fff;
+  box-shadow:0 6px 0 #c45c3a,0 10px 22px rgba(224,122,74,.28);
+}
+.add{
+  font-size:17px;padding:12px;
+  background:linear-gradient(145deg,#e8b88a,#d4925a);
+  color:#3d2b1f;
+  box-shadow:0 5px 0 #b87a40,0 8px 18px rgba(180,110,50,.22);
+}
+.go:hover,.add:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.go:active,.add:active,#back:active{transform:translateY(3px);box-shadow:none;filter:brightness(.97)}
 .big{text-align:center}
-.code{font-size:58px;letter-spacing:10px;direction:ltr;background:var(--paper);color:var(--ink);border-radius:20px;margin:0 0 10px;box-shadow:0 7px 0 var(--deep)}
-#app>p:first-child{margin:4px 0 10px;text-align:center}
-main h2{position:relative;text-align:center;font-size:25px;line-height:1.5;padding:18px 24px;margin:6px 0 16px;background:var(--deep);border-radius:6px}
-h2:before,h2:after{content:"";position:absolute;width:22px;height:22px;border:4px solid var(--yellow)}
-h2:before{top:6px;right:6px;border-bottom:0;border-left:0}
-h2:after{bottom:6px;left:6px;border-top:0;border-right:0}
-#slots{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:10px}
-#slots .step{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-content:center;column-gap:8px;min-height:62px;padding:6px 8px 9px;border-radius:8px;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.35;min-width:0;overflow-wrap:anywhere;box-shadow:0 5px 0 var(--deep)}
-#slots .num{grid-row:1/3;align-self:center;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800;font-size:16px}
+.code{
+  font-size:46px;letter-spacing:10px;direction:ltr;
+  background:linear-gradient(145deg,#fff8f0,#f5e6d4);
+  color:var(--ink);border-radius:22px;margin:8px 0 14px;padding:16px 8px;
+  border:2px dashed rgba(224,122,74,.3);
+  box-shadow:inset 0 2px 8px rgba(90,50,20,.04),0 6px 16px rgba(90,50,20,.06);
+  transition:box-shadow .5s ease;
+}
+#app>p:first-child{margin:4px 0 10px;text-align:center;color:var(--muted)}
+main h2{
+  position:relative;text-align:center;font-size:21px;line-height:1.55;
+  padding:20px 22px;margin:8px 0 18px;
+  background:linear-gradient(160deg,#fff8f0,#f8ead8);
+  border-radius:20px;
+  border:1px solid rgba(224,122,74,.18);
+  box-shadow:0 8px 20px rgba(90,50,20,.07);
+  transition:transform .4s cubic-bezier(.2,.9,.3,1.1);
+}
+h2:before,h2:after{
+  content:"";position:absolute;width:16px;height:16px;
+  border:2.5px solid var(--accent);border-radius:5px;
+  opacity:.55;
+}
+h2:before{top:11px;right:13px;border-bottom:0;border-left:0;transform:rotate(6deg)}
+h2:after{bottom:11px;left:13px;border-top:0;border-right:0;transform:rotate(6deg)}
+#slots{
+  display:grid;grid-template-columns:1fr 1fr;
+  grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:12px;
+}
+#slots .step{
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;
+  align-content:center;column-gap:8px;min-height:66px;
+  padding:10px 12px 12px;border-radius:18px;
+  background:var(--card);color:var(--ink);font-size:15px;line-height:1.35;
+  min-width:0;overflow-wrap:anywhere;
+  border:1px solid rgba(61,43,31,.06);
+  box-shadow:0 5px 0 rgba(180,120,70,.15),0 6px 14px rgba(90,50,20,.05);
+  transition:background .4s ease,transform .35s cubic-bezier(.2,.9,.3,1.15),border-color .35s,box-shadow .35s;
+}
+#slots .num{
+  grid-row:1/3;align-self:center;
+  width:30px;height:30px;line-height:30px;text-align:center;
+  border-radius:50%;
+  background:linear-gradient(145deg,#e8b88a,var(--accent));
+  color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 3px 0 rgba(180,80,40,.3);
+  transition:background .35s,transform .3s;
+}
 #slots .step>span:not(.num){grid-column:2}
-#slots .who{font-size:13px;font-weight:800;color:#8a2a6b}
-#slots .step.hit{background:var(--yellow)}
-.blank{grid-row:1/3;height:30px;border-radius:5px;background:repeating-linear-gradient(135deg,#e4d5ee 0 6px,#f3ebf8 6px 12px)}
-.late{opacity:.55}
-#board .step{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:2px solid #eadff0;font-weight:700}
+#slots .who{font-size:12px;font-weight:800;color:var(--accent2);margin-top:2px}
+#slots .step.hit{
+  background:linear-gradient(145deg,#e8f5eb,#d4edda);
+  border-color:rgba(90,158,111,.35);
+  box-shadow:0 5px 0 rgba(70,130,90,.2),0 0 18px rgba(90,158,111,.12);
+}
+#slots .step.hit .num{
+  background:linear-gradient(145deg,#7ab88a,var(--success));
+  transform:scale(1.08);
+}
+.blank{
+  grid-row:1/3;height:26px;border-radius:10px;
+  background:repeating-linear-gradient(135deg,rgba(224,122,74,.08) 0 7px,rgba(224,122,74,.03) 7px 14px);
+}
+.late{opacity:.48;transition:opacity .4s}
+#board .step{
+  display:flex;align-items:center;gap:10px;padding:11px 4px;
+  border-bottom:1px solid rgba(61,43,31,.06);font-weight:700;
+  transition:background .3s;
+}
 #board .step:last-child{border:0}
-#app>#board:not(.card):not(:empty){background:var(--paper);color:var(--ink);border-radius:20px;padding:8px 18px;margin-top:16px}
-.score{margin-inline-start:auto;font-weight:800;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--paper);border-radius:10px;min-width:48px;text-align:center}
-.plus{color:#8a2a6b;font-weight:800}
-.bar{position:sticky;bottom:0;z-index:2;background:var(--blue);margin:8px -6px 0;padding:0 6px calc(8px + env(safe-area-inset-bottom))}
-#msg{min-height:28px;text-align:center;margin:4px 0;font-weight:800;color:var(--yellow)}
-#write{display:grid;grid-template-columns:1fr auto;gap:8px}
-#write .go{width:auto;margin:0;padding:4px 20px}
+#app>#board:not(.card):not(:empty){
+  background:var(--card);color:var(--ink);
+  border-radius:22px;padding:10px 16px;margin-top:16px;
+  border:1px solid rgba(61,43,31,.06);
+  box-shadow:var(--shadow);
+}
+.score{
+  margin-inline-start:auto;font-weight:800;font-variant-numeric:tabular-nums;
+  background:linear-gradient(145deg,#f08a55,var(--accent));color:#fff;
+  border-radius:12px;min-width:50px;text-align:center;padding:4px 8px;
+  box-shadow:0 3px 0 #c45c3a;
+  transition:transform .3s;
+}
+.plus{color:var(--success);font-weight:800;font-size:15px}
+.bar{
+  position:sticky;bottom:0;z-index:2;
+  background:linear-gradient(to top,var(--bg) 65%,transparent);
+  margin:10px -6px 0;padding:14px 6px calc(10px + env(safe-area-inset-bottom));
+}
+#msg{
+  min-height:28px;text-align:center;margin:6px 0;font-weight:800;
+  color:var(--warn);
+  transition:opacity .3s,transform .3s;
+}
+#write{display:grid;grid-template-columns:1fr auto;gap:10px}
+#write .go{width:auto;margin:0;padding:11px 22px;font-size:18px}
 [hidden],#write[hidden]{display:none}
-.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.07) rotate(-2deg)}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.pop{animation:pop .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{
+  0%{transform:scale(.75) rotate(-3deg);opacity:.6}
+  55%{transform:scale(1.07) rotate(1.5deg)}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .pop,.logo-ring,.logo-ring2,.logo-core,.float-dot{animation:none}
+  *{transition-duration:.01ms!important}
+}
+
+/* عناصر زخرفية هادئة */
+.float-dot{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  opacity:.4;filter:blur(.5px);
+}
+.d1{width:90px;height:90px;background:#f0c9a0;top:6%;left:-30px;animation:drift 14s ease-in-out infinite}
+.d2{width:60px;height:60px;background:#e8b88a;bottom:18%;right:-15px;animation:drift 11s ease-in-out infinite reverse}
+.d3{width:40px;height:40px;background:#f5d9b8;top:42%;right:12%;animation:drift 16s ease-in-out infinite}
+.d4{width:28px;height:28px;background:#e07a4a;top:22%;left:18%;opacity:.25;animation:drift 13s ease-in-out infinite}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(12px,-16px) scale(1.05)}
+  66%{transform:translate(-8px,10px) scale(.97)}
+}
+
+/* لمسة ناعمة عند الظهور */
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<main><header><button id="back" aria-label="رجوع">←</button></header><div id="app"></div></main>
+<div class="float-dot d1"></div>
+<div class="float-dot d2"></div>
+<div class="float-dot d3"></div>
+<div class="float-dot d4"></div>
+<main>
+  <header><button id="back" aria-label="رجوع">←</button></header>
+  <div id="app"></div>
+</main>
 <script>
 const app=document.getElementById('app'),back=document.getElementById('back');
 const $=s=>app.querySelector(s);
@@ -64,6 +271,36 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let me=null,V=null,key='',busy=false,seq=0;
 try{me=JSON.parse(sessionStorage.getItem('luqta'))}catch(e){}
 const keep=()=>{try{me?sessionStorage.setItem('luqta',JSON.stringify(me)):sessionStorage.removeItem('luqta')}catch(e){}};
+
+/* أصوات ناعمة */
+let actx=null;
+function ensureAudio(){
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+}
+function tone(freq,dur=.14,type='sine',vol=.14,delay=0){
+  try{
+    ensureAudio();
+    const t=actx.currentTime+delay;
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(actx.destination);
+    o.start(t);o.stop(t+dur+.03);
+  }catch(e){}
+}
+const SFX={
+  click:()=>{tone(480,.06,'triangle',.09);tone(620,.05,'sine',.06,.03)},
+  join:()=>{tone(392,.1);tone(494,.1,null,.12,.07);tone(587,.16,null,.13,.14)},
+  hit:()=>{tone(740,.09,'sine',.1);tone(988,.14,'sine',.12,.07);tone(1175,.18,'sine',.09,.15)},
+  miss:()=>{tone(260,.14,'triangle',.08);tone(210,.18,'triangle',.06,.1)},
+  taken:()=>{tone(380,.1,'sine',.08);tone(300,.14,'sine',.06,.08)},
+  start:()=>{tone(440,.09);tone(554,.1,null,.1,.07);tone(659,.16,null,.12,.14)},
+  win:()=>{[523,659,784,988].forEach((f,i)=>tone(f,.22,'sine',.11,i*.11))},
+  next:()=>{tone(520,.07);tone(640,.09,null,.1,.06)}
+};
+
 async function call(act,body={}){
   const n=++seq;
   const res=await fetch('/api/l/'+act,{method:'POST',body:JSON.stringify({...me,...body})});
@@ -72,61 +309,138 @@ async function call(act,body={}){
   if(d.phase&&n===seq){V=d;draw()}
   return d;
 }
-const say=t=>{const m=$('#msg');if(m)m.textContent=t};
+const say=t=>{
+  const m=$('#msg');
+  if(m){m.style.opacity='0';m.style.transform='translateY(4px)';
+    setTimeout(()=>{m.textContent=t;m.style.opacity='1';m.style.transform='none'},80)}
+};
 const run=(act,body)=>call(act,body).catch(e=>say(e.message));
 function out(t){me=V=null;key='';keep();home();if(t)say(t)}
-back.onclick=()=>{if(!me){location.href='/';return}call('leave').catch(()=>{});out()};
+back.onclick=()=>{SFX.click();if(!me){location.href='/';return}call('leave').catch(()=>{});out()};
+
 function home(){
   const code=new URLSearchParams(location.search).get('code')||'';
-  app.innerHTML=`<div class="hero"><h1>لُقطة</h1><p>اكتب الأجوبة قبل صحابك، وكل ما ندر الجواب زادت نقاطه</p></div><div class="card"><input id="name" maxlength="14" placeholder="اسمك"><button class="go" id="create">اعمل غرفة</button><input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الدعوة" value="${esc(code)}" style="margin-top:20px"><button class="add" id="join">ادخل الغرفة</button></div><p id="msg"></p>`;
+  app.innerHTML=`
+    <div class="hero fade-in">
+      <div class="logo-wrap">
+        <div class="logo-ring"></div>
+        <div class="logo-ring2"></div>
+        <div class="logo-core"><span>✨</span></div>
+      </div>
+      <h1>لُقطة</h1>
+      <p>اكتب الأجوبة قبل صحابك، وكل ما ندر الجواب زادت نقاطه</p>
+    </div>
+    <div class="card fade-in" style="animation-delay:.08s">
+      <input id="name" maxlength="14" placeholder="اسمك">
+      <button class="go" id="create">اعمل غرفة</button>
+      <input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الدعوة" value="${esc(code)}" style="margin-top:16px">
+      <button class="add" id="join">ادخل الغرفة</button>
+    </div>
+    <p id="msg"></p>`;
   const enter=async act=>{
-    if(busy)return;busy=true;
-    try{const d=await call(act,{name:$('#name').value,code:$('#code').value.trim()});me={code:d.code,token:d.token};keep();await call('state')}
-    catch(e){say(e.message)}
+    if(busy)return;busy=true;SFX.click();
+    try{
+      const d=await call(act,{name:$('#name').value,code:$('#code').value.trim()});
+      me={code:d.code,token:d.token};keep();SFX.join();await call('state');
+    }catch(e){say(e.message);SFX.miss()}
     busy=false;
   };
-  $('#create').onclick=()=>enter('create');$('#join').onclick=()=>enter('join');
+  $('#create').onclick=()=>enter('create');
+  $('#join').onclick=()=>enter('join');
 }
-// العدّ السلس للنقاط
+
 function count(el,to){
   const from=+el.dataset.v||0;if(el.dataset.t==to)return;el.dataset.t=to;
   const t0=performance.now();
-  const step=t=>{if(el.dataset.t!=to)return;const p=Math.min(1,(t-t0)/900),v=Math.round(from+(to-from)*(1-(1-p)**3));el.dataset.v=el.textContent=v;if(p<1)requestAnimationFrame(step)};
+  const step=t=>{
+    if(el.dataset.t!=to)return;
+    const p=Math.min(1,(t-t0)/1000),v=Math.round(from+(to-from)*(1-(1-p)**3));
+    el.dataset.v=el.textContent=v;
+    if(p<1)requestAnimationFrame(step);
+  };
   requestAnimationFrame(step);
 }
+
 function board(){
-  const box=$('#board'),old=new Map([...box.children].map(e=>[e.dataset.n,e.getBoundingClientRect().top]));
+  const box=$('#board');if(!box)return;
+  const old=new Map([...box.children].map(e=>[e.dataset.n,e.getBoundingClientRect().top]));
   [...V.players].sort((a,b)=>b.score-a.score).forEach(p=>{
     let e=[...box.children].find(x=>x.dataset.n===p.name);
-    if(!e){e=document.createElement('div');e.className='step';e.dataset.n=p.name;e.innerHTML=`<span>${esc(p.name)}</span><span class="plus"></span><span class="score">0</span>`}
+    if(!e){
+      e=document.createElement('div');e.className='step';e.dataset.n=p.name;
+      e.innerHTML=`<span>${esc(p.name)}</span><span class="plus"></span><span class="score">0</span>`;
+    }
     box.append(e);e.classList.toggle('late',!p.online);
     e.querySelector('.plus').textContent=p.gain?'+'+p.gain:'';
     count(e.querySelector('.score'),p.score);
   });
-  [...box.children].forEach(e=>{const y=old.get(e.dataset.n)-e.getBoundingClientRect().top;if(y&&e.animate)e.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:500,easing:'ease'})});
+  [...box.children].forEach(e=>{
+    const y=old.get(e.dataset.n)-e.getBoundingClientRect().top;
+    if(y&&e.animate)e.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'});
+  });
 }
-// الشاشة بتنبني مرة لكل جولة، وبعدها بتتحدث بمكانها حتى ما ينقطع الكتابة
+
 function build(){
   const p=V.phase;
-  if(p==='lobby')app.innerHTML=`<p style="text-align:center">رمز الدعوة</p><p class="big code">${V.code}</p><button class="add" id="share">انسخ رابط الدعوة</button><div id="board"></div><button class="go" id="start">يلا نلعب</button><p id="msg"></p>`;
-  else if(p==='over')app.innerHTML=`<h2 id="win"></h2><div id="board"></div><button class="go" id="start">لعبة جديدة</button><p id="msg"></p>`;
-  else app.innerHTML=`<p>السؤال ${V.round} من ${V.rounds}</p><h2>${esc(V.q)}</h2><div id="slots">${V.slots.map((_,i)=>`<div class="step"><span class="num">${i+1}</span></div>`).join('')}</div><div class="bar"><p id="msg"></p><div id="write"><input id="a" autocomplete="off" enterkeyhint="send" placeholder="اكتب جواب"><button class="go" id="send">ابعت</button></div><button class="add" id="reveal">اكشف الباقي</button><button class="go" id="next">${V.round===V.rounds?'شوفوا الفائز':'السؤال التالي'}</button></div><div class="card" id="board"></div>`;
+  if(p==='lobby'){
+    app.innerHTML=`
+      <p class="fade-in" style="text-align:center;color:var(--muted)">رمز الدعوة</p>
+      <p class="big code fade-in">${V.code}</p>
+      <button class="add fade-in" id="share">انسخ رابط الدعوة</button>
+      <div id="board" class="fade-in"></div>
+      <button class="go fade-in" id="start">يلا نلعب</button>
+      <p id="msg"></p>`;
+  }else if(p==='over'){
+    app.innerHTML=`
+      <h2 id="win" class="fade-in"></h2>
+      <div id="board" class="fade-in"></div>
+      <button class="go fade-in" id="start">لعبة جديدة</button>
+      <p id="msg"></p>`;
+    SFX.win();
+  }else{
+    app.innerHTML=`
+      <p class="fade-in" style="text-align:center;color:var(--muted)">السؤال ${V.round} من ${V.rounds}</p>
+      <h2 class="fade-in">${esc(V.q)}</h2>
+      <div id="slots" class="fade-in">${V.slots.map((_,i)=>`<div class="step"><span class="num">${i+1}</span></div>`).join('')}</div>
+      <div class="bar">
+        <p id="msg"></p>
+        <div id="write">
+          <input id="a" autocomplete="off" enterkeyhint="send" placeholder="اكتب جواب">
+          <button class="go" id="send">ابعت</button>
+        </div>
+        <button class="add" id="reveal">اكشف الباقي</button>
+        <button class="go" id="next">${V.round===V.rounds?'شوفوا الفائز':'السؤال التالي'}</button>
+      </div>
+      <div class="card" id="board"></div>`;
+  }
   const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
-  on('start',()=>run('start'));
-  on('reveal',()=>{if(confirm('تكشف كل الأجوبة وتنهي الجولة؟'))run('reveal',{r:V.round})});
-  on('next',()=>run('next',{r:V.round}));
-  on('share',()=>{const u=location.origin+'/luqta?code='+V.code;navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>say('انتسخ الرابط'))});
+  on('start',()=>{SFX.start();run('start')});
+  on('reveal',()=>{if(confirm('تكشف كل الأجوبة وتنهي الجولة؟')){SFX.next();run('reveal',{r:V.round})}});
+  on('next',()=>{SFX.next();run('next',{r:V.round})});
+  on('share',()=>{
+    SFX.click();
+    const u=location.origin+'/luqta?code='+V.code;
+    navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>say('انتسخ الرابط'));
+  });
   const a=$('#a');
   if(a){
     const send=async()=>{
       const text=a.value.trim();if(!text)return;a.value='';a.focus();
-      try{const d=await call('guess',{text,r:V.round});say({hit:'لقطتها!',taken:'سبقك حدا عليها',miss:'مش بالقائمة'}[d.result])}
-      catch(e){say(e.message)}
+      try{
+        const d=await call('guess',{text,r:V.round});
+        const msg={hit:'لقطتها!',taken:'سبقك حدا عليها',miss:'مش بالقائمة'}[d.result];
+        say(msg);
+        if(d.result==='hit')SFX.hit();
+        else if(d.result==='taken')SFX.taken();
+        else SFX.miss();
+      }catch(e){say(e.message);SFX.miss()}
     };
-    on('send',send);a.onkeydown=e=>{if(e.key==='Enter')send()};
+    on('send',()=>{SFX.click();send()});
+    a.onkeydown=e=>{if(e.key==='Enter'){SFX.click();send()}};
   }
-  scrollTo(0,0);
+  scrollTo({top:0,behavior:'smooth'});
 }
+
 function draw(){
   if(!me)return;
   const k=V.phase==='lobby'||V.phase==='over'?V.phase:'r'+V.round;
@@ -139,9 +453,13 @@ function draw(){
     e.innerHTML=`<span class="num">${i+1}</span>`+(s.text?`<span class="${s.by?'':'late'}">${esc(s.text)}</span><span class="who">${esc(s.by)}</span>`:'<span class="blank"></span>');
     e.classList.toggle('hit',!!s.by);if(s.by)e.classList.add('pop');
   });
-  if(V.phase==='over'){const top=Math.max(...V.players.map(p=>p.score));$('#win').textContent='الفوز لـ '+V.players.filter(p=>p.score===top).map(p=>p.name).join(' و ')}
+  if(V.phase==='over'){
+    const top=Math.max(...V.players.map(p=>p.score));
+    $('#win').textContent='الفوز لـ '+V.players.filter(p=>p.score===top).map(p=>p.name).join(' و ');
+  }
   board();
 }
+
 async function poll(){
   if(me&&!busy)await call('state').catch(e=>{if(e.s===404||e.s===403)out(e.message)});
   setTimeout(poll,1200);
