@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خفايا</title>
+<style>
+:root{--paper:#efe3c2;--ink:#241c12;--red:#a3271f;--amber:#f0b445}
+*{box-sizing:border-box}
+body{margin:0;color:#f7eeda;background:#0b0e14;font:17px/1.75 "Noto Naskh Arabic",Tahoma,sans-serif;min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-1;background:center bottom/cover no-repeat}
+main{max-width:560px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 40px}
+h1{font-size:62px;text-align:center;margin:18px 0;color:var(--amber);text-shadow:0 4px 0 #000}
+h2,h3{margin:12px 0;color:var(--amber);text-shadow:0 2px 4px #000}
+.room{display:table;margin:10px auto;padding:2px 22px;border:3px solid var(--amber);border-radius:4px;background:#000a;font-size:21px;font-weight:700}
+.c,details{position:relative;background:var(--paper);color:var(--ink);border-radius:2px 14px 4px 4px;padding:13px;margin:16px 0 10px;box-shadow:0 6px 16px #0009}
+.c:before,details:before{content:"";position:absolute;top:-8px;right:0;width:90px;height:8px;background:#d9c58f;border-radius:8px 8px 0 0}
+.c h3,details h3{color:var(--red);text-shadow:none;margin:0}
+summary{cursor:pointer;font-weight:700}
+.role{border:3px dashed var(--red)}
+button,input,select,textarea{font:inherit;width:100%;padding:11px;margin:5px 0;border-radius:6px;border:2px solid #8a7443;background:#171c27ee;color:#f7eeda}
+button{cursor:pointer;font-weight:700}button.p{background:var(--red);border-color:var(--amber)}
+button:disabled{opacity:.45}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{margin:0;padding:6px;font-size:14px}
+.tabs .on{background:var(--amber);color:var(--ink)}
+#clock{position:sticky;top:env(safe-area-inset-top);z-index:2;text-align:center;font-size:28px;font-weight:700;background:#000d;border-radius:8px;font-variant-numeric:tabular-nums}
+#clock:empty{display:none}#clock.low{color:#ff6b5e}
+label input{width:auto;margin-inline-end:8px}label{display:block}
+progress{width:100%;accent-color:var(--amber)}
+.code{font-size:38px;letter-spacing:8px;text-align:center;direction:ltr;color:var(--amber);background:#000a;border-radius:8px}
+a{color:var(--amber);display:block;text-align:center}
+</style>
+</head>
+<body><div id="bg"></div><main id="m"></main>
+<script>
+// بيانات القضايا: أضف قضية جديدة بنفس الشكل
+// s: [الاسم، المهنة، الدافع، الأقوال، رقم دليل المواجهة، الرد عند المواجهة]
+// e: [العنوان، التفاصيل، دليل حاسم؟]
+const CASES=[
+{t:"الغرفة المغلقة",intro:"اختفت مخطوطة من مكتب مقفل بين 9:00 و9:30 مساءً. الجميع يخفي شيئًا، والفاعل واحد.",who:2,
+s:[["سالم","أمين المكتبة","ديون","لم أعد بعد خروجي.",1,"خرجت قبل ذلك ولم يرني أحد أعود، لأني لم أعد."],["ليلى","ابنة أخ الدكتور","الميراث","جئت لأتحدث معه فلم أجده.",2,"لم أملك مفتاحًا قط."],["ماجد","صانع الأقفال","أجر متأخر","ركّبت القفل وسلّمت مفاتيحه كلها.",2,"نسخة الورشة... للطوارئ فقط."],["هدى","المساعدة","رُفضت ترقيتها","عدت لأخذ أوراقي.",4,"أكتب بيمناي، والجميع يعرف."]],
+e:[["القفل","سليم بلا خدش. الدكتور أقفله 9:00 ووجده مقفلًا 9:30.",0],["سجل البوابة","سالم خرج 8:45. ماجد دخل 9:05، هدى 9:10، ليلى 9:15.",1],["دفتر الورشة","ثلاث نسخ للمفتاح: لسالم ولهدى، وثالثة احتفظ بها صانعها.",1],["قفاز ليلى","على المقعد قرب المكتب.",0],["شريط المخطوطة","عقدته قُصت بمقص مصمم لليد اليسرى، تُرك مكانه.",1],["صورة الحفل","هدى توقّع بيمناها، وسالم وماجد بيسراهما.",0]],
+q:["رمز من 3 أرقام مجموعها 12، أوسطها 3، وأولها ضعف آخرها.","633","الأول والأخير مجموعهما 9."],
+end:"ماجد: معه نسخة مفتاح، وكان داخل المبنى، وأعسر. سالم أعسر ومعه مفتاح لكنه كان خارجًا، وهدى يمنى."},
+{t:"لوحة الميناء",intro:"بُدّلت اللوحة بنسخة أثناء انقطاع الكاميرا الساعة 11:03.",who:0,
+s:[["فارس","حارس الليل","التقاعد بمال","لم أغادر مكتبي.",3,"خزانتي؟ مفتاحها معي... دائمًا."],["نور","المرممة","تمويل مرسمها","كنت خارج المدينة.",1,"تركت بطاقتي في خزانة الحراسة."],["وليد","جامع تحف","هوسه باللوحة","عرضت شراءها علنًا.",2,"لا أعرف شيئًا عن مواعيدكم."],["سمر","عاملة النظافة","ضائقة مالية","غادرت قبل الحادثة.",4,"البواب رآني."]],
+e:[["سجل الباب","بطاقة نور فتحت القاعة 11:02.",0],["تذكرة وفندق","نور كانت في مدينة أخرى تلك الليلة.",1],["جدول الصيانة","موعد الانقطاع معلّق في غرفة الموظفين فقط.",1],["خزانة الحراسة","بطاقة نور محفوظة فيها، ومفتاحها الوحيد مع الحارس.",1],["دفتر البواب","سمر خرجت 10:00 ولم تعد.",0],["رسالة وليد","«سأحصل عليها بأي ثمن».",0]],
+q:["أكمل: 2، 6، 12، 20، 30، ؟","42","الفرق يزيد 2 كل مرة."],
+end:"فارس: البطاقة فتحت الباب وصاحبتها مسافرة، والبطاقة في خزانة لا يفتحها غيره، ويعرف موعد الانقطاع."},
+{t:"القطار الليلي",intro:"اختفت وثائق من العربة 1 أثناء التوقف الوحيد 1:15. دقق في كل كلمة.",who:1,
+s:[["دانا","صحفية","سبق صحفي","كنت في عربة الطعام.",2,"الفاتورة تثبت ذلك."],["كمال","تاجر","عقد تكشفه الوثائق","نمت في العربة 3 طوال الرحلة. حتى ساعة محطة الزيتون المكسورة لم تزعجني.",1,"لا بد أن أحدًا أخبرني عنها."],["رامي","المضيف","رشوة","وقت التوقف كنت على الرصيف.",3,"دخلت العربة 2 قبل ذلك فقط."],["جود","طالبة","لا دافع ظاهر","لم أغادر العربة 4.",0,"سمعت خطوات ولم أرَ شيئًا."]],
+e:[["تذاكر الركاب","كمال في العربة 3، وجود في العربة 4.",0],["محضر المحطة","رصيف الزيتون قصير: لا يُرى إلا من العربتين 1 و2. ساعته كُسرت ذلك المساء، ولم يُعلن عنها.",1],["فاتورة الطعام","طلب دانا 1:16، والنادل يؤكد بقاءها. عربة الطعام في المؤخرة.",1],["دفتر السائق","رامي معه على الرصيف من 1:14 حتى 1:20.",1],["جهاز التذاكر","رامي ثقب تذكرة في العربة 2 الساعة 12:40.",0],["ظرف رامي","مبلغ كبير في خزانته.",0]],
+q:["شيفرة: كل حرف استُبدل بالتالي له أبجديًا (أ ب ت ث). فك «تبت».","باب","ارجع حرفًا لكل حرف."],
+end:"كمال: عرف بالساعة المكسورة، ولا يراها إلا من كان قرب المقصورة وقت التوقف، مع ادعائه النوم في العربة 3."},
+{t:"الختم المفقود",intro:"اختفى ختم المحكّم. أربعة أقوال، واحد منها فقط صادق.",who:3,
+s:[["سعاد","الكاتبة","خلاف قديم","يزن أخذه.",0,"أتمسك بقولي."],["يزن","المحاسب","إخفاء عقد","ريم أخذته.",0,"قلت ما عندي."],["ريم","المحامية","كسب قضية","يزن يكذب.",0,"احسبوها جيدًا."],["باسل","الحاجب","رشوة","أنا لم آخذه.",2,"الشمع؟ من شمعة المكتب."]],
+e:[["محضر المحقق","ثبت أن قولًا واحدًا فقط صادق، وأن الآخذ واحد من الأربعة.",1],["سجل الخزنة","فُتحت دون كسر وقت المناوبة المسائية.",0],["شمع أحمر","أثر من شمع الختم على كمّ باسل.",1],["دفتر المناوبة","باسل وحده في المناوبة المسائية.",1],["خطاب يزن","يطلب فيه إلغاء العقد المختوم.",0]],
+q:["كم دقيقة بين 8:47 و11:05؟","138","من 8:47 إلى 10:47 ساعتان."],
+end:"باسل: لو كان غيره الفاعل لصدق قولان على الأقل. عند باسل فقط يصدق قول ريم وحده."},
+{t:"الساعة المتوقفة",intro:"اختفى عقد ثمين، ووُجدت ساعة القاعة محطمة على 10:10.",who:1,
+s:[["تالا","مديرة المزاد","عمولة","كنت على الهاتف مساءً.",2,"المكالمة مسجلة."],["عمر","وريث","ديون","الساعة 10:10 كنت أمام الكاميرا، انظروا!",3,"انتهى الفيلم ومشيت وحدي."],["هاني","طاهٍ","طرد وشيك","كنت في المطعم.",1,"الإيصال معي."],["سوسن","خبيرة مجوهرات","بيع سري","كنت في الحافلة.",0,"راجعوا التذكرة."]],
+e:[["تذكرة الحافلة","سوسن في الحافلة من 9:20 حتى 10:00.",0],["إيصال المطعم","هاني مع زبائنه 9:30 حتى 9:55.",0],["دفتر الساعاتي","ساعة القاعة تسبق 25 دقيقة ولم تُصلح.",1],["تذكرة سينما","فيلم عمر انتهى 9:20، والسينما تبعد عشر دقائق.",1],["سجل الهاتف","تالا في مكالمة متصلة 9:30 إلى 10:00.",1],["صورة 10:10","عمر يبتسم أمام كاميرا الشارع.",0]],
+q:["ما الوقت الحقيقي حين توقفت الساعة؟ اكتبه هكذا: 0:00","9:45","اطرح 25 دقيقة."],
+end:"عمر: الكسر وقع فعليًا 9:45، وهو الوحيد بلا شاهد حينها. صورته في 10:10 لا تعني شيئًا."},
+{t:"الرسالة المجهولة",intro:"رسالة تهديد بلا توقيع طُبعت في الشركة. من كتبها؟",who:2,
+s:[["مازن","البائع","خسر مكافأته","لا أكتب رسائل كهذه.",0,"لا أملك بطاقة للطابق الثاني."],["رنا","المصممة","أُلغي مشروعها","طبعت تصاميمي فقط.",3,"راجعوا رسائلي."],["فادي","المبرمج","إنذار بالفصل","لم أطبع شيئًا يومها.",3,"خطأ شائع!"],["هبة","الموارد البشرية","خلاف إداري","غادرت مبكرًا.",2,"الخروج مسجل."]],
+e:[["خط الطابعة","في الرسالة خط باهت لا تتركه إلا طابعة الطابق الثاني.",1],["بطاقات الدخول","الطابق الثاني لرنا وفادي وهبة فقط.",0],["وقت الطباعة","طُبعت 6:05 مساءً، وهبة خرجت 5:00.",1],["الإملاء","الرسالة تكتب «لاكن». رسائل فادي القديمة كذلك، ورنا تكتب «لكن».",1],["مسودة مازن","شكوى غاضبة لم يرسلها.",0]],
+q:["أكمل: 3، 4، 7، 11، 18، ؟","29","اجمع العددين السابقين."],
+end:"فادي: يصل إلى الطابعة، ولم يثبت خروجه قبل 6:05 مثل هبة، وخطؤه الإملائي يطابق الرسالة."}];
+const STAGES=["بداية التحقيق","أسرار مخفية","التحقيق المعقد","الأدلة المتشابكة","القضايا الغامضة","المحقق المحترف","القضايا المستحيلة"];
+const ROLES=["المحقق الرئيسي","محلل الأدلة","مسؤول الاستجواب","محلل الشيفرات","مسؤول التسلسل الزمني","المحقق الميداني","مسؤول الملاحظات","المراجع النهائي"];
+const DIFF=["سهل","متوسط","صعب","عبقري"],KEY="khafaya";
+let S={rooms:{},xp:0,done:{}},R=null,V="home";
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const btn=(t,f,c="",d=false)=>`<button class="${c}" onclick="${f}" ${d?"disabled":""}>${t}</button>`;
+const open=i=>i==0||(S.done[i-1]>=60&&S.xp>=[0,100,250,400,550,700][i]);
+const rank=()=>["متدرب","محقق مبتدئ","محقق","محقق متقدم","خبير جنائي","رئيس المحققين","المحقق الأسطوري"][Math.min(6,Math.floor(S.xp/200))];
+const EX=[{"f": [["تقرير الشرطة", "لا كسر في الباب ولا النافذة. من دخل استعمل مفتاحًا."], ["مذكرة الدكتور", "«لم أعطِ مفتاحًا لضيوفي. اسألوا من صنع القفل»."]], "i": ["🔑 حلقة مفاتيح من الورشة", "✂️ مقص أعسر", "🧤 قفاز نسائي"], "r": ["ركّزوا على ثلاثة أشياء معًا: من معه مفتاح، ومن كان في الداخل، وأي يد قصّت الشريط.", "قرأت دفتر الورشة: النسخة الثالثة لم تُسجَّل مُسلَّمة لأحد.", "قبضة المقص عليها آثار إبهام بوضعية يد يسرى.", "القفاز نظيف بلا غبار معدن ولا أثر مقص، وقد يكون منسيًا.", "بين 9:00 و9:30 المطلوب شخص دخل بعد 9:00.", "صانع القفل قال إنه سلّم كل المفاتيح. قارنوا كلامه بدفتر الورشة."]}, {"f": [["بلاغ المتحف", "الكاميرا انقطعت 11:03 ضمن صيانة مجدولة."], ["تعليمات الحراسة", "البطاقات المنسية تُحفظ في خزانة الحارس."]], "i": ["💳 بطاقة دخول", "🔐 مفتاح خزانة", "✉️ رسالة تهديد بالشراء"], "r": ["صاحب البطاقة ليس بالضرورة من استعملها.", "قرأت التعليمات: لا أحد يفتح خزانة الأمانات إلا الحارس.", "على البطاقة بصمة قفاز قماشي من نوع قفازات الحراسة.", "المفتاح معلّق بسلسلة حزام ولا توجد منه نسخة.", "فُتح الباب 11:02، أي قبل الانقطاع بدقيقة.", "فارس يقول إنه لم يغادر مكتبه، ولا شاهد على ذلك."]}, {"f": [["مذكرة قائد القطار", "توقف واحد فقط، الساعة 1:15، ولدقائق قليلة."], ["مخطط القطار", "العربتان 1 و2 في المقدمة، وعربة الطعام في المؤخرة."]], "i": ["🎫 تذكرة مثقوبة", "🧾 فاتورة طعام", "⌚ صورة ساعة المحطة"], "r": ["ابحثوا عمّن يعرف شيئًا لا يمكن أن يعرفه من مكانه.", "قرأت محضر المحطة: كسر الساعة لم يُعلن للركاب.", "على مقبض العربة 1 بصمات قديمة كثيرة لا تكفي وحدها.", "التذكرة المثقوبة تخص العربة 2 ووقتها قبل التوقف بكثير.", "دانا ورامي لهما شاهد وقت التوقف.", "اسألوا أنفسكم: كيف رأى النائم الساعة المكسورة؟"]}, {"f": [["قانون المكتب", "الختم يُحفظ في الخزنة ولا يُفتح إلا أثناء المناوبة."], ["إفادة المحقق", "قول واحد فقط من الأربعة صادق."]], "i": ["🕯️ شمعة المكتب", "📜 خطاب إلغاء", "📒 دفتر المناوبة"], "r": ["جرّبوا كل مشتبه على أنه الفاعل وعدّوا الأقوال الصادقة.", "قرأت الدفتر: لا اسم ثانيًا في المناوبة المسائية.", "الشمع على الكم أحمر كشمع الختم، وشمعة المكتب بيضاء.", "خطاب يزن يدل على دافع، لا على أنه دخل الخزنة.", "الخزنة فُتحت مساءً، لا صباحًا.", "إن صدق قول «يزن أخذه» فاحسبوا كم قولًا آخر يصدق معه."]}, {"f": [["محضر القاعة", "الساعة المحطمة تشير إلى 10:10."], ["ملاحظة الصيانة", "طُلب ضبط ساعة القاعة ولم يأتِ أحد."]], "i": ["🎟️ تذكرة سينما", "📷 صورة كاميرا الشارع", "🕰️ عقرب ساعة"], "r": ["لا تثقوا بوقت الساعة قبل التأكد من دقتها.", "قرأت دفتر الساعاتي: الساعة متقدمة، لا متأخرة.", "زجاج الساعة مكسور من الخارج بضربة متعمدة.", "تذكرة السينما وقتها ينتهي قبل الكسر الحقيقي بمدة.", "احسبوا الوقت الحقيقي ثم ابحثوا من بلا شاهد وقتها.", "عمر متحمس جدًا لصورة 10:10. لماذا هذا الوقت بالذات؟"]}, {"f": [["نص الرسالة", "«ظننتم أنكم انتصرتم، لاكن الحساب قادم»."], ["سياسة الطباعة", "طابعة الطابق الثاني تحتاج بطاقة دخول للطابق."]], "i": ["🖨️ ورقة بخط باهت", "🪪 سجل البطاقات", "📝 مسودة شكوى"], "r": ["الفاعل يجمع: وصولًا للطابعة، ووقتًا مناسبًا، وأسلوب كتابة.", "قرأت الرسائل القديمة: واحد فقط يكتب «لاكن».", "الورقة عليها بصمات كثيرة من موظفي الطابق، فلا تحسم وحدها.", "المسودة بخط اليد ولم تُطبع على أي طابعة.", "الطباعة 6:05 مساءً. استبعدوا من خرج قبلها.", "مازن نفسه يقول إنه بلا بطاقة، والسجل يؤيده."]}];
+const RN=["المحقق الرئيسي","قارئ الأدلة","ماخذ البصمات","المعاين الميداني","خبير الزمن","خبير الاستجواب","خبير الشيفرة","كاتب المحضر"];
+const PAGE={home:"مكتب التحقيقات",new:"غرفة فتح القضية",join:"باب الغرفة",old:"أرشيف القضايا",map:"خريطة المراحل",lobby:"غرفة الانتظار",pass:"ممر سري",vpass:"ممر سري",vote:"قاعة الاتهام",res:"قاعة الحقيقة"};
+const TABS=["غرفة التحقيق","غرفة الملفات","خزنة الأدلة","غرفة المتعلقات","غرفة الاستجواب","غرفة الشيفرة"];
+let tab=0;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function deal(){if(!R||R.roles)return;const n=R.names.length,d=mix([...Array(Math.max(6,n)).keys()]);R.roles=mix(R.names.map((x,i)=>d.filter((r,j)=>j%n==i)));save()}
+const card=(r,c)=>`<div class="c role"><h3>🪪 ${RN[r]}</h3>${r<6?EX[R.c].r[r]:r==6?"تلميح اللغز: "+c.q[2]:"لخّص للجميع أقوال كل مشتبه قبل التصويت."}</div>`;
+const SKY=[["#0b1020","#3a2b52"],["#1b0f0a","#5a3a22"],["#04141f","#1f5a6b"],["#0a0c1c","#31386e"],["#1a0b0d","#6b2a2a"],["#14100a","#6e5526"],["#08161a","#245250"]];
+function scene(i){
+ const R_=(x,y,w,h,f="#000",o=.6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" opacity="${o}"/>`,rep=(n,f)=>[...Array(n).keys()].map(f).join("");
+ const art=[
+  rep(9,k=>R_(k*46,560-(k*97%230),40,400)+R_(k*46+12,600-(k*97%230),8,12,"#f0b445",.8)),
+  rep(5,y=>R_(0,330+y*100,400,10)+rep(22,k=>R_(k*18+4,262+y*100+(k*7%20),12,68-(k*7%20),["#7d2b22","#8a6d2f","#2f4a43"][(k+y)%3],.7))),
+  `<circle cx="300" cy="170" r="48" fill="#f7eeda" opacity=".8"/>`+rep(8,k=>`<path d="M0 ${570+k*30}q50-20 100 0t100 0t100 0t100 0v40H0z" fill="#000" opacity=".25"/>`)+`<path d="M60 560h200l-35 50H90zM150 560V380l80 160z" fill="#000" opacity=".75"/>`,
+  R_(20,430,360,150,"#000",.75)+rep(6,k=>R_(40+k*56,455,40,45,"#f0b445",.75))+rep(8,k=>`<circle cx="${50+k*43}" cy="590" r="17" fill="#000"/>`)+R_(0,610,400,6,"#ccc",.5),
+  `<path d="M20 320L200 220l180 100z" fill="#000" opacity=".7"/>`+rep(5,k=>R_(40+k*75,340,30,330))+R_(0,670,400,40),
+  `<circle cx="200" cy="330" r="150" fill="#000" opacity=".4" stroke="#f0b445" stroke-width="10"/><path d="M200 330V220M200 330l80 25" stroke="#f7eeda" stroke-width="10"/>`+rep(12,k=>`<circle cx="${200+125*Math.sin(k/1.91)}" cy="${330-125*Math.cos(k/1.91)}" r="6" fill="#f0b445"/>`),
+  rep(5,y=>rep(6,x=>R_(20+x*62,260+y*90,45,60,(x+y*2)%5?"#000":"#f0b445",.6)))][i];
+ const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${SKY[i][0]}"/><stop offset="1" stop-color="${SKY[i][1]}"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/>${art}${R_(0,0,400,800,"#000",.25)}</svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(s)}")`}
+const limit=()=>(10+R.names.length)*60000;
+function tick(){
+ const e=$("clock");if(!e)return;
+ if(!R||!R.end||!["pass","turn","talk"].includes(V)){e.textContent="";return}
+ const s=Math.max(0,Math.ceil((R.end-Date.now())/1000));
+ e.textContent=`⏳ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;e.className=s<=60?"low":"";
+ if(!s){R.i=0;R.end=0;R.over=true;step("vpass");alert("خلص وقت القضية! يلا على التصويت")}}
+setInterval(tick,500);
+function go(v){V=v;save();draw();scrollTo(0,0)}
+function resume(code){R=S.rooms[code];go(R.step=="turn"?"pass":R.step=="vote"?"vpass":R.step)}
+function create(){
+ const n=$("n").value.trim();if(!n)return alert("اكتب اسمك");
+ let code;do code=String(Math.floor(100000+Math.random()*900000));while(S.rooms[code]);
+ const max=+$("max").value;
+ R=S.rooms[code]={code,max,c:+$("case").value,diff:+$("diff").value,names:[n],i:0,seen:[],asked:[],notes:[],solved:false,votes:[],step:max==1?"turn":"lobby"};
+ go(R.step)}
+function join(){
+ const r=S.rooms[$("code").value.trim()],n=$("n").value.trim();
+ if(!r||r.step!="lobby")return alert("لا توجد غرفة منتظرة بهذا الرمز على هذا الجهاز");
+ if(!n||r.names.includes(n)||r.names.length>=r.max)return alert("اكتب اسمًا غير مكرر، أو الغرفة ممتلئة");
+ r.names.push(n);R=r;go("lobby")}
+const step=s=>{R.step=s;tab=0;go(s)};
+function next(){R.i++;if(R.i<R.names.length)step("pass");else{R.i=0;step("talk")}}
+function see(k){if(!R.seen.includes(k)){R.seen.push(k);save();draw()}}
+function ask(k){see(100+k);draw()}
+function puzzle(){
+ if($("ans").value.trim().replace(/[أإآ]/g,"ا")!=CASES[R.c].q[1].replace(/[أإآ]/g,"ا"))return alert("ليست الإجابة");
+ R.solved=true;save();draw()}
+function vote(){
+ const s=document.querySelector("[name=s]:checked"),ev=[...document.querySelectorAll("[name=e]:checked")].map(x=>+x.value),why=$("why").value.trim();
+ if(!s||!ev.length||!why)return alert("اختر المشتبه به ودليلًا واكتب تفسيرك");
+ R.votes.push({s:+s.value,ev,why});R.i++;
+ if(R.i<R.names.length)return step("vpass");
+ finish()}
+function score(v){const c=CASES[R.c];return Math.round(Math.max(0,(v.s==c.who?100:0)+v.ev.reduce((a,k)=>a+(c.e[k][2]?25:-10),0))*(1+R.diff*.25))}
+function finish(){
+ const right=R.votes.filter(v=>v.s==CASES[R.c].who).length,pct=Math.round(right/R.votes.length*100);
+ R.bonus=0;
+ if(pct>=60&&R.solved){if(!(S.done[R.c]>=60))R.bonus=50;S.xp+=Math.max(...R.votes.map(score))+R.bonus;S.done[R.c]=Math.max(S.done[R.c]||0,pct)}
+ step("res")}
+function draw(){
+ if(R&&["pass","turn","talk"].includes(V))deal();
+ const c=R&&CASES[R.c],solo=R&&R.max==1;let h=V=="home"?"":btn("الرئيسية","go('home')");
+ if(V=="home"){const last=Object.values(S.rooms).filter(r=>r.step!="res").pop();
+  h=`<h1>خفايا</h1><div class="c">${rank()}، ${S.xp} نقطة خبرة، القضايا المحلولة: ${Object.keys(S.done).length}</div>`
+  +(last?btn("متابعة آخر قضية",`resume('${last.code}')`,"p"):"")+btn("اللعب الفردي","R=null;one=true;go('new')")+btn("إنشاء غرفة","R=null;one=false;go('new')")+btn("دخول غرفة","go('join')")+btn("خريطة المراحل","go('map')")+btn("الغرف السابقة","go('old')")}
+ if(V=="new")h+=`<h2>${one?"تحقيق فردي":"غرفة جديدة"}</h2><input id="n" maxlength="20" placeholder="اسمك">
+  <select id="max">${(one?[1]:[2,3,4,5,6,7,8]).map(n=>`<option value="${n}">عدد اللاعبين: ${n}</option>`)}</select>
+  <select id="case">${CASES.map((x,i)=>open(i)?`<option value="${i}">${x.t}</option>`:"")}</select>
+  <select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`)}</select>${btn("ابدأ","create()","p")}`;
+ if(V=="join")h+=`<h2>دخول غرفة</h2><p>الغرف محفوظة على هذا الهاتف فقط.</p><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","join()","p")}`;
+ if(V=="old")h+=`<h2>الغرف السابقة</h2>`+(Object.values(S.rooms).map(r=>btn(`${r.code} - ${CASES[r.c].t} (${esc(r.names.join("، "))})`,`resume('${r.code}')`)).join("")||"<p>لا توجد غرف بعد. أنشئ غرفة من الرئيسية.</p>");
+ if(V=="map"){const d=Object.keys(S.done).length;
+  h+=`<h2>خريطة المراحل</h2><progress max="7" value="${d}"></progress><p>التقدم ${Math.round(d/7*100)}%</p>`+STAGES.map((s,i)=>`<div class="c"><h3>المرحلة ${i+1}: ${s}</h3>${!CASES[i]?"قضاياها لم تُكتب بعد":`${CASES[i].t}<br>${S.done[i]?"مكتملة، حصلت على مكافأة المرحلة":open(i)?"مفتوحة، وهي مرحلتك الحالية":`مقفلة: حل السابقة بلغزها وبنجاح 60% واجمع ${[0,100,250,400,550,700][i]} نقطة`}`}</div>`).join("")}
+ if(V=="lobby")h+=`<h2>انتظار اللاعبين</h2><div class="code">${R.code}</div>${R.names.map(n=>`<div class="c">${esc(n)}</div>`).join("")}${R.names.length<R.max?btn("أضف لاعبًا من هذا الهاتف",`go('join');$('code').value='${R.code}'`):""}${btn("بدء اللعبة","step('pass')","p",R.names.length<2)}`;
+ if(V=="pass"||V=="vpass")h+=`<h2>مرّر الهاتف إلى ${esc(R.names[R.i])}</h2><p>المعلومات مخفية حتى يمسك الهاتف.</p>${btn("أنا جاهز",`step('${V=="pass"?"turn":"vote"}')`,"p")}`;
+ if(V=="turn"||V=="talk"){const talk=V=="talk",x=EX[R.c];
+  h+=`<h2>${c.t}</h2><div class="tabs">${TABS.map((t,k)=>btn(t,`tab=${k};draw()`,k==tab?"on":"")).join("")}</div><div class="room">${TABS[tab]}</div>`;
+  if(tab==0)h+=`<div class="c">${c.intro}</div>`+(talk?`<div class="c">طاولة النقاش: كل واحد يحكي شو عرف من دوره.</div>`+R.names.map((n,i)=>`<div class="c"><b>${esc(n)}</b>: ${R.roles[i].map(r=>RN[r]).join("، ")}</div>`).join(""):`<h3>${esc(R.names[R.i])}، هاد دورك (احكيه للكل بالنقاش)</h3>`+R.roles[R.i].map(r=>card(r,c)).join(""));
+  if(tab==1)h+=x.f.map(f=>`<details><summary>📁 ${f[0]}</summary>${f[1]}</details>`).join("");
+  if(tab==2)h+=c.e.map((e,k)=>`<details ${R.seen.includes(k)?"open":""} ontoggle="if(this.open)see(${k})"><summary>🔎 ${e[0]}</summary>${e[1]}</details>`).join("");
+  if(tab==3)h+=x.i.map(t=>`<div class="c">${t}</div>`).join("");
+  if(tab==4)h+=c.s.map((s,k)=>`<div class="c"><h3>👤 ${s[0]}، ${s[1]}</h3>الدافع: ${s[2]}<br>أقواله: «${s[3]}»<br>${R.seen.includes(100+k)?`الرد: «${s[5]}»`:R.seen.includes(s[4])?btn("واجهه بالدليل",`ask(${k})`,"p"):"<small>افتح الدليل المناسب بالخزنة حتى تواجهه.</small>"}</div>`).join("");
+  if(tab==5)h+=`<div class="c">${c.q[0]}${R.diff==0?"<br>تلميح: "+c.q[2]:""}${R.solved?"<br><b>تم الحل</b>":`<input id="ans">${btn("تحقق","puzzle()","p")}`}</div>`;
+  h+=talk?btn("إغلاق النقاش وبدء التصويت","step('vpass')","p"):`<textarea placeholder="استنتاجاتك الخاصة" oninput="R.notes[R.i]=this.value;save()">${esc(R.notes[R.i]||"")}</textarea>`+(solo?btn("قدّم اتهامك","step('vote')","p"):btn("خلصت، أخفِ الشاشة","next()","p"))}
+ if(V=="vote")h+=`<h2>اتهام ${esc(R.names[R.i])}</h2>${c.s.map((s,k)=>`<label class="c"><input type="radio" name="s" value="${k}">${s[0]}</label>`).join("")}<h3>الأدلة الداعمة</h3>${c.e.map((e,k)=>`<label><input type="checkbox" name="e" value="${k}">${e[0]}</label>`).join("")}<textarea id="why" placeholder="تفسيرك">${esc(R.notes[R.i]||"")}</textarea>${btn("أرسل وأغلق تصويتي","vote()","p")}`;
+ if(V=="res")h+=`<h2>الحقيقة: ${c.s[c.who][0]}</h2><div class="c">${c.end}</div>`+R.votes.map((v,i)=>({v,n:R.names[i],p:score(v)})).sort((a,b)=>b.p-a.p).map(x=>`<div class="c"><b>${esc(x.n)}: ${x.p} نقطة</b><br>اتهم ${c.s[x.v.s][0]} (${x.v.s==c.who?"صحيح":"خطأ"})، أدلة حاسمة: ${x.v.ev.filter(k=>c.e[k][2]).length} من ${c.e.filter(e=>e[2]).length}<br>${esc(x.v.why)}</div>`).join("")+(R.bonus?"<p>مكافأة إنهاء المرحلة: 50 نقطة خبرة</p>":"")+btn("خريطة المراحل","go('map')","p");
+ if(R&&["pass","turn","talk"].includes(V)){if(!R.end&&!R.over){R.end=Date.now()+limit();save()}}
+ $("bg").style.backgroundImage=scene(V=="home"||!R||["new","join","old","map"].includes(V)?0:R.c+1);
+ $("m").innerHTML=`<div id="clock"></div>`+(PAGE[V]?`<div class="room">${PAGE[V]}</div>`:"")+h+(V=="home"?'<a href="/">كل الألعاب</a>':"");tick()}
+let one=false;draw();
+</script>
+</body>
+</html>
