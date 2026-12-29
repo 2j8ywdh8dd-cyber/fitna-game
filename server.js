@@ -1255,7 +1255,7 @@ http.createServer((req,res)=>{
       try{ return send(200,fs.readFileSync(path.join(__dirname,'img',pic[1]+'.'+pic[2])),'image/'+pic[2].toLowerCase().replace('jpg','jpeg')); }
       catch(e){ return send(404,'404','text/plain'); }
     }
-    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html','/who':'who.html','/luqta':'luqta.html'}[url];
+    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html','/who':'who.html','/luqta':'luqta.html','/khafaya':'khafaya.html'}[url];
     try{
       return f
         ?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html')
