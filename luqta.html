@@ -32,81 +32,109 @@ input:focus{outline:0;border-color:var(--hot)}
 .card{background:var(--panel);border-radius:28px;padding:18px;margin-top:18px}
 .add{width:100%;background:none;border:2px dashed var(--hot);color:var(--ink);border-radius:16px;padding:10px;font-size:18px;margin-top:8px}
 [hidden]{display:none}
+.step .num,.step{transition:background .4s,color .4s}
+.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.05)}}
+.blank{flex:1;height:10px;border-radius:9px;background:var(--line);opacity:.6}
+.late{opacity:.55}
+.score{margin-inline-start:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.plus{color:var(--hot);font-weight:800;margin-inline-start:8px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:8px 0 env(safe-area-inset-bottom)}
+#msg{min-height:26px;text-align:center;margin:4px 0;color:var(--hot)}
+.code{font-size:64px;text-align:center;letter-spacing:8px;margin:8px 0}
 </style>
 </head>
 <body>
 <main><header><button id="back" aria-label="رجوع">←</button></header><div id="app"></div></main>
 <script>
-// كل سؤال فيه 10 أجوبة مرتبة: الأول أشهر (نقطة) والعاشر أندر (10 نقاط). = تعني اسم ثاني لنفس الجواب
-const Q=`ما أشهر أكلة بالأردن؟:منسف|كبسة|مقلوبة|مسخن|ورق عنب=دوالي|ملوخية|مجدرة|قلاية بندورة|مكمورة|رشوف
-اذكر مكان سياحي بالأردن:البترا|البحر الميت|وادي رم|العقبة|جرش|عجلون|ام قيس|ضانا|مكاور|ام الرصاص
-اذكر مدينة أردنية:عمان|اربد|الزرقاء|العقبة|السلط|الكرك|مادبا|معان|الطفيلة|الرمثا
-اذكر حلوى:كنافة|بقلاوة|قطايف|بسبوسة=هريسة|معمول|ام علي|عوامة|وربات|زنود الست|مشبك
-اذكر مشروب ساخن:قهوة|شاي|نسكافيه|سحلب|كابتشينو|يانسون|ميرمية|زنجبيل|بابونج|زعتر
-اذكر دولة عربية:الاردن|مصر|السعودية|فلسطين|سوريا|المغرب|قطر|تونس|موريتانيا|جزر القمر
-اذكر حيوان:اسد|قط=بسة|كلب|حصان|فيل|زرافة|ذئب|غزال|قنفذ|خلد
-اذكر فاكهة:تفاح|موز|برتقال|بطيخ|عنب|فراولة|مانجا|رمان|اسكدنيا|سفرجل
-اذكر خضرة:بندورة=طماطم|خيار|بطاطا=بطاطس|بصل|جزر|باذنجان|كوسا|فلفل|لفت|ارضي شوكي
-اذكر رياضة:كرة القدم=فوتبول|كرة السلة|سباحة|تنس|كرة الطائرة|ملاكمة|جمباز|رماية|مبارزة|كيرلنج
-اذكر مهنة:دكتور=طبيب|معلم=استاذ|مهندس|محامي|شرطي|ممرض|نجار|حداد|صائغ|منجد
-اذكر لون:احمر|ازرق|اخضر|اسود|ابيض|اصفر|بنفسجي=موف|زهري=وردي|كحلي|فيروزي
-اذكر ماركة سيارة:تويوتا|مرسيدس|هيونداي|كيا|بي ام دبليو=bmw|نيسان|فورد|مازدا|بيجو|سكودا
-اذكر شي موجود بالمطبخ:ثلاجة=براد|غاز|صحن|ملعقة|طنجرة|سكينة|خلاط|مصفاية|مبشرة|هاون
-اذكر شي موجود بالمدرسة:طالب|معلم|سبورة=لوح|كتاب|دفتر|مقعد|طبشورة|مقصف|جرس|مختبر
-اذكر عضو بجسم الإنسان:قلب|عين|يد=ايد|راس|رئة|معدة|كبد|كلية|طحال|بنكرياس
-اذكر كوكب:الارض|المريخ|المشتري|زحل|عطارد|الزهرة|نبتون|اورانوس|بلوتو|سيريس
-اذكر طير:حمامة|عصفور|صقر|ببغاء|نسر|بومة|طاووس|هدهد|لقلق|سمان
-اذكر شي بتلبسه:بلوزة|بنطلون=بنطال|حذاء=كندرة|جاكيت|قميص|طاقية|جرابات|شماغ|حزام=قشاط|قفازات=كفوف
-اذكر شي بتاخده عالرحلة:اكل|مي=ماء|فحم|منقل|فرشة=حصيرة|خيمة|ولاعة|كشاف|فتاحة|بوصلة
-اذكر جهاز كهربائي:تلفزيون|ثلاجة|غسالة|مكيف|مروحة|مكوى|مكنسة|ميكرويف|سشوار|قلاية هوائية
-اذكر بهار:ملح|فلفل|كمون|كركم|قرفة|سماق|هيل|زعفران|جوزة الطيب|مستكة`.split('\n').map(l=>{const[q,a]=l.split(':');return{q,a:a.split('|')}});
-
 const app=document.getElementById('app'),back=document.getElementById('back');
-let S={screen:'home',names:[]},past=[];
-const norm=s=>s.trim().replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().split(/\s+/).map(w=>w.replace(/^ال/,'')).join('');
-const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const rank=(q,v)=>q.a.findIndex(a=>a.split('=').some(x=>norm(x)===norm(v)))+1;
-const save=()=>past.push(JSON.stringify(S));
-const next=screen=>{S.screen=screen;draw()};
-back.onclick=()=>{if(S.screen==='home'){location.href='/';return}if(past.length){S=JSON.parse(past.pop());draw()}};
-
-const field=(i,v='')=>`<input class="n" maxlength="14" value="${esc(v)}" placeholder="اللاعب ${i+1}">`;
-function draw(){
-  back.style.visibility=past.length||S.screen==='home'?'visible':'hidden';
-  const q=S.qs&&Q[S.qs[S.round]], p=S.players&&S.players[S.turn];
-  let h='';
-  if(S.screen==='home')h=`<div class="hero"><div class="bars">${[...Array(10)].map((_,i)=>`<i style="height:${18+i*8}px">${i+1}</i>`).join('')}</div><h1>لُقطة</h1><p>لا تجاوب زي الكل، كل ما ندر جوابك علت نقاطك</p></div><div class="card"><b>مين رح يلعب؟</b><div id="list">${Array.from({length:Math.max(2,S.names.length)},(_,i)=>field(i,S.names[i])).join('')}</div><button class="add">+ ضيف لاعب</button></div><button class="go">يلا نلعب</button><p id="err"></p>`;
-  if(S.screen==='pass')h=`<p>السؤال ${S.round+1} من ${S.qs.length}</p><p class="big">دور ${esc(p.name)}</p><button class="go">أنا جاهز</button>`;
-  if(S.screen==='ask')h=`<h2>${q.q}</h2><input id="a" autocomplete="off" placeholder="اكتب جوابك"><button class="go">ثبّت الجواب</button>`;
-  if(S.screen==='reveal')h=`<h2>${q.q}</h2>${q.a.map((a,i)=>{const w=S.answers.map((x,j)=>x.pts===i+1&&!x.extra?S.players[j].name:0).filter(Boolean);return`<div class="step ${w.length?'hit':''}"><span class="num">${i+1}</span><span>${a.split('=')[0]}</span><span class="who">${esc(w.join('، '))}</span></div>`}).join('')}${S.answers.map((x,j)=>x.pts&&!x.extra?'':`<div class="step"><span>${esc(S.players[j].name)}: ${esc(x.text)}</span>${x.extra?'<span class="who">+5</span>':`<button class="ok" data-j="${j}">اقبلوه +5</button>`}</div>`).join('')}<button class="go">شوفوا النتيجة</button>`;
-  if(S.screen==='board'){const s=[...S.players].sort((a,b)=>b.score-a.score),end=S.round+1===S.qs.length;
-    h=`<h2>${end?'الفوز لـ '+esc(s.filter(x=>x.score===s[0].score).map(x=>x.name).join(' و ')):'الترتيب'}</h2>${s.map((x,i)=>`<div class="step ${i?'':'hit'}"><span class="num">${i+1}</span><span>${esc(x.name)}</span><span class="who">${x.score}</span></div>`).join('')}<button class="go">${end?'لعبة جديدة':'السؤال التالي'}</button>`;}
-  app.innerHTML=h;scrollTo(0,0);
-  const go=app.querySelector('.go');
-  go.onclick=()=>{
-    if(S.screen==='home'){
-      const names=[...app.querySelectorAll('.n')].map(e=>e.value.trim()).filter(Boolean);
-      if(names.length<2){document.getElementById('err').textContent='اكتبوا اسمين على الأقل';return}
-      S.names=names;save();
-      S.players=names.map(name=>({name,score:0}));
-      S.qs=Q.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,7);
-      S.round=S.turn=0;S.answers=[];next('pass');
-    }else if(S.screen==='pass'){save();next('ask')}
-    else if(S.screen==='ask'){
-      const text=document.getElementById('a').value.trim();if(!text)return;
-      save();S.answers.push({text,pts:rank(q,text)});
-      if(++S.turn<S.players.length)next('pass');else next('reveal');
-    }else if(S.screen==='reveal'){save();S.answers.forEach((x,j)=>S.players[j].score+=x.pts);next('board')}
-    else{save();if(S.round+1===S.qs.length)next('home');else{S.round++;S.turn=0;S.answers=[];next('pass')}}
-  };
-  app.querySelectorAll('.ok').forEach(b=>b.onclick=()=>{save();Object.assign(S.answers[b.dataset.j],{pts:5,extra:true});draw()});
-  const add=app.querySelector('.add');
-  if(add){const list=document.getElementById('list'),check=()=>add.hidden=list.children.length>=6;
-    add.onclick=()=>{list.insertAdjacentHTML('beforeend',field(list.children.length));list.lastChild.focus();check()};check()}
-  const a=document.getElementById('a');
-  if(a){a.focus();a.onkeydown=e=>{if(e.key==='Enter')go.click()}}
+const $=s=>app.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let me=null,V=null,key='',busy=false,seq=0;
+try{me=JSON.parse(sessionStorage.getItem('luqta'))}catch(e){}
+const keep=()=>{try{me?sessionStorage.setItem('luqta',JSON.stringify(me)):sessionStorage.removeItem('luqta')}catch(e){}};
+async function call(act,body={}){
+  const n=++seq;
+  const res=await fetch('/api/l/'+act,{method:'POST',body:JSON.stringify({...me,...body})});
+  const d=await res.json();
+  if(!res.ok)throw Object.assign(new Error(d.error),{s:res.status});
+  if(d.phase&&n===seq){V=d;draw()}
+  return d;
 }
-draw();
+const say=t=>{const m=$('#msg');if(m)m.textContent=t};
+const run=(act,body)=>call(act,body).catch(e=>say(e.message));
+function out(t){me=V=null;key='';keep();home();if(t)say(t)}
+back.onclick=()=>{if(!me){location.href='/';return}call('leave').catch(()=>{});out()};
+function home(){
+  const code=new URLSearchParams(location.search).get('code')||'';
+  app.innerHTML=`<div class="hero"><h1>لُقطة</h1><p>اكتب الأجوبة قبل صحابك، وكل ما ندر الجواب زادت نقاطه</p></div><div class="card"><input id="name" maxlength="14" placeholder="اسمك"><button class="go" id="create">اعمل غرفة</button><input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الدعوة" value="${esc(code)}" style="margin-top:20px"><button class="add" id="join">ادخل الغرفة</button></div><p id="msg"></p>`;
+  const enter=async act=>{
+    if(busy)return;busy=true;
+    try{const d=await call(act,{name:$('#name').value,code:$('#code').value.trim()});me={code:d.code,token:d.token};keep();await call('state')}
+    catch(e){say(e.message)}
+    busy=false;
+  };
+  $('#create').onclick=()=>enter('create');$('#join').onclick=()=>enter('join');
+}
+// العدّ السلس للنقاط
+function count(el,to){
+  const from=+el.dataset.v||0;if(el.dataset.t==to)return;el.dataset.t=to;
+  const t0=performance.now();
+  const step=t=>{if(el.dataset.t!=to)return;const p=Math.min(1,(t-t0)/900),v=Math.round(from+(to-from)*(1-(1-p)**3));el.dataset.v=el.textContent=v;if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function board(){
+  const box=$('#board'),old=new Map([...box.children].map(e=>[e.dataset.n,e.getBoundingClientRect().top]));
+  [...V.players].sort((a,b)=>b.score-a.score).forEach(p=>{
+    let e=[...box.children].find(x=>x.dataset.n===p.name);
+    if(!e){e=document.createElement('div');e.className='step';e.dataset.n=p.name;e.innerHTML=`<span>${esc(p.name)}</span><span class="plus"></span><span class="score">0</span>`}
+    box.append(e);e.classList.toggle('late',!p.online);
+    e.querySelector('.plus').textContent=p.gain?'+'+p.gain:'';
+    count(e.querySelector('.score'),p.score);
+  });
+  [...box.children].forEach(e=>{const y=old.get(e.dataset.n)-e.getBoundingClientRect().top;if(y&&e.animate)e.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:500,easing:'ease'})});
+}
+// الشاشة بتنبني مرة لكل جولة، وبعدها بتتحدث بمكانها حتى ما ينقطع الكتابة
+function build(){
+  const p=V.phase;
+  if(p==='lobby')app.innerHTML=`<p style="text-align:center">رمز الدعوة</p><p class="big code">${V.code}</p><button class="add" id="share">انسخ رابط الدعوة</button><div id="board"></div><button class="go" id="start">يلا نلعب</button><p id="msg"></p>`;
+  else if(p==='over')app.innerHTML=`<h2 id="win"></h2><div id="board"></div><button class="go" id="start">لعبة جديدة</button><p id="msg"></p>`;
+  else app.innerHTML=`<p>السؤال ${V.round} من ${V.rounds}</p><h2>${esc(V.q)}</h2><div id="slots">${V.slots.map((_,i)=>`<div class="step"><span class="num">${i+1}</span></div>`).join('')}</div><div class="bar"><p id="msg"></p><div id="write"><input id="a" autocomplete="off" enterkeyhint="send" placeholder="اكتب جواب"><button class="go" id="send">ابعت</button></div><button class="add" id="reveal">اكشف الباقي</button><button class="go" id="next">${V.round===V.rounds?'شوفوا الفائز':'السؤال التالي'}</button></div><div class="card" id="board"></div>`;
+  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+  on('start',()=>run('start'));
+  on('reveal',()=>{if(confirm('تكشف كل الأجوبة وتنهي الجولة؟'))run('reveal',{r:V.round})});
+  on('next',()=>run('next',{r:V.round}));
+  on('share',()=>{const u=location.origin+'/luqta?code='+V.code;navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>say('انتسخ الرابط'))});
+  const a=$('#a');
+  if(a){
+    const send=async()=>{
+      const text=a.value.trim();if(!text)return;a.value='';a.focus();
+      try{const d=await call('guess',{text,r:V.round});say({hit:'لقطتها!',taken:'سبقك حدا عليها',miss:'مش بالقائمة'}[d.result])}
+      catch(e){say(e.message)}
+    };
+    on('send',send);a.onkeydown=e=>{if(e.key==='Enter')send()};
+  }
+  scrollTo(0,0);
+}
+function draw(){
+  if(!me)return;
+  const k=V.phase==='lobby'||V.phase==='over'?V.phase:'r'+V.round;
+  if(k!==key){key=k;build()}
+  const show=(id,x)=>{const e=$('#'+id);if(e)e.hidden=!x};
+  show('start',V.leader);show('reveal',V.leader&&V.phase==='play');show('next',V.leader&&V.phase==='done');show('write',V.phase==='play');
+  V.slots.forEach((s,i)=>{
+    const e=$('#slots')?.children[i];if(!e)return;
+    const sig=s.text+'|'+s.by;if(e.dataset.s===sig)return;e.dataset.s=sig;
+    e.innerHTML=`<span class="num">${i+1}</span>`+(s.text?`<span class="${s.by?'':'late'}">${esc(s.text)}</span><span class="who">${esc(s.by)}</span>`:'<span class="blank"></span>');
+    e.classList.toggle('hit',!!s.by);if(s.by)e.classList.add('pop');
+  });
+  if(V.phase==='over'){const top=Math.max(...V.players.map(p=>p.score));$('#win').textContent='الفوز لـ '+V.players.filter(p=>p.score===top).map(p=>p.name).join(' و ')}
+  board();
+}
+async function poll(){
+  if(me&&!busy)await call('state').catch(e=>{if(e.s===404||e.s===403)out(e.message)});
+  setTimeout(poll,1200);
+}
+home();poll();
 </script>
 </body>
 </html>
