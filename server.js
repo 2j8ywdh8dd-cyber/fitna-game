@@ -332,6 +332,10 @@ function pick(r){
   if(!pool.length)pool=allBundles().filter(b=>b.questions.length);
   if(!pool.length)fail('ما في أسئلة');
 
+  const fresh=pool.filter(b=>b.questions.some(q=>!used.has(norm(q.q)+'|'+norm(q.a))));
+  if(fresh.length)pool=fresh;
+  else pool.forEach(b=>b.questions.forEach(q=>used.delete(norm(q.q)+'|'+norm(q.a))));
+
   if(r.round===1||!r.packCount){ r.packCount={}; r.lastPack=null; }
 
   // الدور للباقة اللي طلع منها أقل أسئلة، وبدون تكرار ورا بعض
@@ -1152,6 +1156,21 @@ function lFind(text,answers){
   return part.length===1?part[0]:-1;
 }
 const lOn=p=>Date.now()-p.seen<10000;
+// أسئلة لقطة المطروحة محفوظة بملف، وما بتنعاد إلا لما تخلص كلها
+const LUSED=path.join(path.dirname(DB),'luqta-used.json');
+let lUsed=new Set();
+try{lUsed=new Set(JSON.parse(fs.readFileSync(LUSED,'utf8')));}catch(e){}
+function lPick(n){
+  const all=[...new Map(LQ.map((x,k)=>[norm(x.q),k])).values()]; // بدون أسئلة مكررة بالقائمة
+  let out=wShuffle(all.filter(k=>!lUsed.has(norm(LQ[k].q)))).slice(0,n);
+  if(out.length<n){
+    lUsed.clear();
+    out=out.concat(wShuffle(all.filter(k=>!out.includes(k))).slice(0,n-out.length));
+  }
+  out.forEach(k=>lUsed.add(norm(LQ[k].q)));
+  try{fs.writeFileSync(LUSED,JSON.stringify([...lUsed]));}catch(e){}
+  return out;
+}
 function lNext(r){
   if(r.round>=r.qs.length){ r.phase='over'; return; }
   r.q=r.qs[r.round]; r.round++; r.found={}; r.gain={}; r.phase='play';
@@ -1192,9 +1211,7 @@ function luqtaApi(url,b){
   if(act==='start'){
     lead(); if(r.phase!=='lobby'&&r.phase!=='over')fail('اللعبة شغّالة');
     if(r.players.length<2)fail('لازم لاعبين على الأقل');
-    const all=LQ.map((_,k)=>k);
-    for(let k=all.length-1;k>0;k--){const j=crypto.randomInt(k+1);[all[k],all[j]]=[all[j],all[k]];}
-    r.players.forEach(p=>p.score=0); r.qs=all.slice(0,7); r.round=0; lNext(r);
+    r.players.forEach(p=>p.score=0); r.qs=lPick(7); r.round=0; lNext(r);
   }else if(act==='guess'){
     if(r.phase!=='play'||b.r!==r.round)fail('خلصت هاي الجولة');
     const a=LQ[r.q].a, k=lFind(b.text,a);
