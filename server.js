@@ -1108,6 +1108,79 @@ function whoApi(url,b){
     time:r.end?Math.max(0,Math.ceil((r.end-Date.now())/1000)):0};
 }
 
+// ===== لعبة لُقطة (عن بعد) =====
+const luqtaRooms=new Map();
+const LQ=JSON.parse(fs.readFileSync(path.join(__dirname,'luqta-questions.json'),'utf8'));
+const lNorm=s=>String(s??'').trim().replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().split(/\s+/).map(w=>w.replace(/^ال/,'')).join('');
+const lOn=p=>Date.now()-p.seen<10000;
+function lNext(r){
+  if(r.round>=r.qs.length){ r.phase='over'; return; }
+  r.q=r.qs[r.round]; r.round++; r.found={}; r.gain={}; r.phase='play';
+}
+function luqtaApi(url,b){
+  const act=url.slice('/api/l/'.length), name=clean(b.name,14);
+  let r=luqtaRooms.get(clean(b.code,5));
+  if(act==='create'||act==='join'){
+    if(!name)fail('اكتب اسمك');
+    if(act==='create'){
+      sweep(luqtaRooms,x=>x.seen);
+      if(luqtaRooms.size>=MAX_ROOMS)fail('السيرفر مليان',503);
+      let code; do{code=String(crypto.randomInt(10000,100000));}while(luqtaRooms.has(code));
+      r={code,players:[],phase:'lobby',round:0,seen:Date.now()}; luqtaRooms.set(code,r);
+    }else{
+      if(!r)fail('الغرفة مش موجودة',404);
+      if(r.phase!=='lobby')fail('اللعبة بلّشت');
+      if(r.players.length>=8)fail('الغرفة مليانة');
+      if(r.players.some(p=>norm(p.name)===norm(name)))fail('الاسم مستخدم');
+    }
+    const token=uid(); r.players.push({name,token,score:0,seen:Date.now()});
+    return {code:r.code,token};
+  }
+  if(!r)fail('الغرفة مش موجودة',404);
+  const i=r.players.findIndex(p=>p.token===b.token);
+  if(i<0)fail('ما عدت جوّا الغرفة',403);
+  const me=r.players[i];
+  r.seen=me.seen=Date.now();
+  if(act==='leave'){
+    if(r.phase==='lobby')r.players.splice(i,1); else me.seen=0;
+    if(!r.players.length)luqtaRooms.delete(r.code);
+    return {left:true};
+  }
+  // الليدر: صاحب الغرفة، وإذا انقطع أول لاعب متصل
+  const leader=r.players.findIndex(lOn);
+  const lead=()=>{ if(i!==leader)fail('بس الليدر بيقدر',403); };
+  let result=null;
+  if(act==='start'){
+    lead(); if(r.phase!=='lobby'&&r.phase!=='over')fail('اللعبة شغّالة');
+    if(r.players.length<2)fail('لازم لاعبين على الأقل');
+    const all=LQ.map((_,k)=>k);
+    for(let k=all.length-1;k>0;k--){const j=crypto.randomInt(k+1);[all[k],all[j]]=[all[j],all[k]];}
+    r.players.forEach(p=>p.score=0); r.qs=all.slice(0,7); r.round=0; lNext(r);
+  }else if(act==='guess'){
+    if(r.phase!=='play'||b.r!==r.round)fail('خلصت هاي الجولة');
+    const v=lNorm(b.text), a=LQ[r.q].a;
+    const k=v?a.findIndex(x=>x.split('=').some(y=>lNorm(y)===v)):-1;
+    if(k<0)result='miss';
+    else if(k in r.found)result='taken';
+    else{
+      r.found[k]=me.name; me.score+=k+1; r.gain[me.name]=(r.gain[me.name]||0)+k+1; result='hit';
+      if(Object.keys(r.found).length===a.length)r.phase='done';
+    }
+  }else if(act==='reveal'){
+    lead(); if(r.phase==='play'&&b.r===r.round)r.phase='done';
+  }else if(act==='next'){
+    lead(); if(r.phase==='done'&&b.r===r.round)lNext(r);
+  }else if(act!=='state')fail('غير موجود',404);
+  const q=r.phase==='lobby'?null:LQ[r.q];
+  return {
+    code:r.code,phase:r.phase,me:i,leader:i===leader,round:r.round,rounds:r.qs?.length||7,result,
+    q:q?.q||'',
+    // الأجوبة المخفية ما بتنبعت للمتصفح
+    slots:q?q.a.map((x,k)=>({text:k in r.found||r.phase!=='play'?x.split('=')[0]:'',by:r.found[k]||''})):[],
+    players:r.players.map(p=>({name:p.name,score:p.score,gain:r.gain?.[p.name]||0,online:lOn(p)}))
+  };
+}
+
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
 
@@ -1148,12 +1221,13 @@ http.createServer((req,res)=>{
 
   req.on('end',async()=>{
     let code='';
-    const [game,map]=url.startsWith('/api/w/')?['who',whoRooms]
+    const [game,map]=url.startsWith('/api/l/')?['luqta',luqtaRooms]
+      :url.startsWith('/api/w/')?['who',whoRooms]
       :url.startsWith('/api/s/')?['spy',spyRooms]:['fitna',rooms];
     try{
       const b=JSON.parse(Buffer.concat(chunks).toString()||'{}');
       const ip=clientIp(req);
-      const creating=/^\/api\/([sw]\/)?create$/.test(url);
+      const creating=/^\/api\/([swl]\/)?create$/.test(url);
       if(creating&&over('new:'+ip,20))fail('عملت غرف كثيرة، استنى شوي',429);
       if(creating)record('new:'+ip,10*6e4);
       if(url!=='/api/admin'&&!creating){
@@ -1162,6 +1236,7 @@ http.createServer((req,res)=>{
       }
       const out=url==='/api/admin'
         ?admin(b,decodeURIComponent(req.headers['x-key']||''),ip)
+        :game==='luqta'?luqtaApi(url,b)
         :game==='who'?whoApi(url,b)
         :game==='spy'?spyApi(url,b)
         :api(url,b);
