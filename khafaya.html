@@ -2,1009 +2,477 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>كونان</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>لُقطة</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0c10;
-  --bg2:#12161e;
-  --card:#161b24;
-  --card2:#1c2330;
-  --border:#2a3344;
-  --accent:#c9a227;
-  --accent2:#e8c547;
-  --danger:#c0392b;
-  --danger2:#e74c3c;
-  --success:#27ae60;
-  --text:#e8e6e3;
-  --muted:#8b95a5;
-  --shadow:0 8px 32px rgba(0,0,0,.45);
-  --radius:14px;
-  --ease:cubic-bezier(.22,.68,0,1.2);
+  color-scheme:light;
+  --bg:#f7f0e6;
+  --bg2:#efe4d4;
+  --card:#fffaf3;
+  --ink:#3d2b1f;
+  --muted:#8a6e5a;
+  --accent:#e07a4a;
+  --accent2:#c45c3a;
+  --soft:#f0c9a0;
+  --success:#5a9e6f;
+  --warn:#c48a3a;
+  --shadow:0 10px 28px rgba(90,50,20,.10);
+  --radius:26px;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);scroll-behavior:smooth}
+*{box-sizing:border-box;font-family:'Baloo Bhaijaan 2',Tahoma,sans-serif;font-weight:500}
+html{background:var(--bg)}
 body{
-  min-height:100vh;color:var(--text);
-  font:16px/1.75 "Cairo",Tahoma,sans-serif;
+  margin:0;min-height:100vh;color:var(--ink);font-size:17px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(ellipse 120% 80% at 50% -20%,#1a1525 0%,transparent 55%),
-    radial-gradient(ellipse 80% 50% at 100% 100%,#0d1520 0%,transparent 50%),
+    radial-gradient(ellipse 100% 70% at 50% -10%,#f5d9b8 0%,transparent 60%),
+    radial-gradient(circle at 85% 90%,rgba(224,122,74,.08),transparent 45%),
+    radial-gradient(circle at 12% 70%,rgba(240,201,160,.18),transparent 40%),
     var(--bg);
   overflow-x:hidden;
+  transition:background .6s ease;
 }
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    radial-gradient(circle at 20% 30%,rgba(201,162,39,.04) 0%,transparent 40%),
-    radial-gradient(circle at 80% 70%,rgba(192,57,43,.03) 0%,transparent 35%),
-    repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
-  opacity:.9;
+main{max-width:440px;margin:auto;position:relative;z-index:1}
+header{height:48px;display:flex;justify-content:flex-end;align-items:center}
+#back{
+  width:46px;height:46px;border-radius:50%;
+  border:2px solid rgba(61,43,31,.12);
+  background:rgba(255,250,243,.7);color:var(--ink);font-size:22px;
+  backdrop-filter:blur(10px);cursor:pointer;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.2),background .3s,box-shadow .3s;
+  box-shadow:0 4px 12px rgba(90,50,20,.08);
 }
-main{max-width:540px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 48px;position:relative;z-index:1}
-
-/* ===== Theme variants per room ===== */
-html.r1{ /* ملفات */
-  background:#0c1018;
+#back:hover{background:#fff;box-shadow:0 6px 16px rgba(90,50,20,.12)}
+#back:active{transform:scale(.88)}
+h1,h2,.big{margin:0;font-weight:800}
+.hero{text-align:center;margin-bottom:26px;position:relative}
+.logo-wrap{
+  width:130px;height:130px;margin:0 auto 14px;position:relative;
+  display:flex;align-items:center;justify-content:center;
 }
-html.r1 body{
-  background:
-    radial-gradient(ellipse at 30% 0%,#1a2030 0%,transparent 50%),
-    linear-gradient(180deg,#0c1018 0%,#0a0e14 100%);
+.logo-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:3px solid transparent;
+  border-top-color:var(--accent);
+  border-right-color:var(--soft);
+  animation:spin 6s linear infinite;
+  opacity:.7;
 }
-html.r2{ /* خزنة */
-  background:#0a0e12;
+.logo-ring2{
+  position:absolute;inset:12px;border-radius:50%;
+  border:2px dashed rgba(224,122,74,.25);
+  animation:spin 12s linear infinite reverse;
 }
-html.r2 body{
-  background:
-    radial-gradient(ellipse at 50% 20%,#1a252f 0%,transparent 55%),
-    repeating-linear-gradient(90deg,#0a0e12 0 36px,#0d1218 36px 38px);
+.logo-core{
+  width:82px;height:82px;border-radius:50%;
+  background:linear-gradient(145deg,#f0a070,var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(224,122,74,.3),0 4px 0 rgba(180,80,40,.25);
+  animation:breathe 3.2s ease-in-out infinite;
 }
-html.r3{ /* متعلقات */
-  background:#120e0a;
+.logo-core span{font-size:38px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{
+  0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(224,122,74,.28),0 4px 0 rgba(180,80,40,.22)}
+  50%{transform:scale(1.05);box-shadow:0 12px 32px rgba(224,122,74,.38),0 5px 0 rgba(180,80,40,.28)}
 }
-html.r3 body{
-  background:
-    radial-gradient(ellipse at 70% 10%,#2a1a12 0%,transparent 45%),
-    repeating-linear-gradient(#120e0a 0 110px,#0e0a08 110px 124px);
+.hero h1{
+  display:inline-block;font-size:50px;line-height:1.25;
+  color:var(--ink);
+  letter-spacing:-.5px;
+  text-shadow:0 2px 0 rgba(255,255,255,.6);
 }
-html.r4{ /* استجواب */
-  background:#08060a;
-}
-html.r4 body{
-  background:
-    radial-gradient(ellipse 100% 60% at 50% 0%,#2a1f14 0%,#08060a 55%),
-    radial-gradient(circle at 50% 100%,#1a0e08 0%,transparent 40%);
-}
-html.r5{ /* شيفرة */
-  background:#030a06;
-}
-html.r5 body{
-  background:
-    radial-gradient(ellipse at 50% 30%,#0a1a12 0%,transparent 50%),
-    repeating-linear-gradient(#030a06 0 3px,#05140c 3px 4px);
-}
-
-/* ===== Top bar ===== */
-.top{
-  display:flex;gap:10px;align-items:center;min-height:52px;
-  position:sticky;top:env(safe-area-inset-top);z-index:10;
-  background:linear-gradient(180deg,rgba(10,12,16,.95) 60%,transparent);
-  padding:6px 0 12px;margin-bottom:4px;
-  backdrop-filter:blur(8px);
-}
-.top .back{
-  width:46px;height:42px;margin:0;font-size:22px;padding:0;
-  border-radius:12px;background:var(--card2);color:var(--text);
-  border:1px solid var(--border);box-shadow:none;
-  display:grid;place-items:center;transition:all .2s var(--ease);
-}
-.top .back:hover{background:var(--accent);color:#0a0c10;border-color:var(--accent)}
-.top b{
-  background:linear-gradient(135deg,var(--card2),var(--card));
-  padding:6px 16px;border-radius:10px;
-  border:1px solid var(--border);
-  box-shadow:0 2px 12px rgba(0,0,0,.3);
-  font-weight:700;font-size:15px;letter-spacing:.3px;
-}
-#clock{
-  margin-inline-start:auto;direction:ltr;
-  background:linear-gradient(135deg,#0d1a12,#0a1510);
-  color:#5cff8d;border:1px solid #1a3a28;border-radius:10px;
-  padding:5px 14px;font-weight:800;font-variant-numeric:tabular-nums;
-  font-size:15px;letter-spacing:1px;
-  box-shadow:0 0 16px rgba(92,255,141,.12);
-}
-#clock:empty{display:none}
-#clock.low{color:#ff6b5e;border-color:#3a1a18;background:linear-gradient(135deg,#1a0d0c,#150a0a);box-shadow:0 0 16px rgba(255,107,94,.15)}
-
-/* ===== Cards & surfaces ===== */
-.c,details{
-  position:relative;
-  background:linear-gradient(165deg,var(--card) 0%,var(--card2) 100%);
-  padding:16px 18px;margin:16px 0 10px;
-  border-radius:var(--radius);
-  border:1px solid var(--border);
+.hero p{margin:12px 8px 0;font-size:16.5px;color:var(--muted);line-height:1.6}
+.card{
+  background:var(--card);color:var(--ink);
+  border-radius:var(--radius);padding:20px;
+  margin-top:16px;
+  border:1px solid rgba(61,43,31,.06);
   box-shadow:var(--shadow);
-  transition:transform .25s var(--ease),box-shadow .25s;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.1),box-shadow .35s;
 }
-.c:hover{box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.c:before,details:before{display:none}
-
-details{
-  background:linear-gradient(165deg,#141a24,#1a222e);
-  border-color:#2e3a4c;
+.card:empty{display:none}
+input{
+  width:100%;font-size:18px;padding:14px 16px;
+  border:2px solid rgba(61,43,31,.1);border-radius:18px;
+  background:#fff;color:var(--ink);
+  transition:border-color .3s ease,box-shadow .3s ease,transform .25s;
 }
-details[open]{border-color:var(--accent);box-shadow:0 0 0 1px rgba(201,162,39,.25),var(--shadow)}
-summary{
-  cursor:pointer;font-weight:700;list-style:none;
-  display:flex;align-items:center;gap:10px;
-  color:var(--accent2);
-}
-summary::-webkit-details-marker{display:none}
-summary::before{
-  content:"▸";font-size:12px;transition:transform .2s;
-  color:var(--accent);
-}
-details[open] summary::before{transform:rotate(90deg)}
-details p,details div{margin-top:12px;color:var(--muted);line-height:1.7}
-
-/* ===== Buttons & inputs ===== */
-button,input,select,textarea{
-  font:inherit;width:100%;padding:12px 14px;margin:7px 0;
-  border:1.5px solid var(--border);border-radius:12px;
-  background:var(--bg2);color:var(--text);
-  transition:all .2s var(--ease);
-}
-button{
-  cursor:pointer;font-weight:700;
-  background:linear-gradient(180deg,#1e2533,#161b24);
-  border-color:#2f3a4d;
-  box-shadow:0 4px 0 #0a0c10,0 6px 16px rgba(0,0,0,.35);
-  position:relative;top:0;
-}
-button:active{top:3px;box-shadow:0 1px 0 #0a0c10,0 2px 8px rgba(0,0,0,.3)}
-button.p{
-  background:linear-gradient(180deg,#d4a82a,#a87e1a);
-  color:#0a0c10;border-color:#e8c547;
-  box-shadow:0 4px 0 #6b4e0a,0 6px 20px rgba(201,162,39,.25);
-}
-button.p:active{box-shadow:0 1px 0 #6b4e0a,0 2px 8px rgba(201,162,39,.2)}
-button:disabled{opacity:.4;cursor:not-allowed;transform:none}
-button:not(:disabled):hover{filter:brightness(1.08)}
-input:focus,select:focus,textarea:focus{
+input:focus{
   outline:none;border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(201,162,39,.18);
+  box-shadow:0 0 0 5px rgba(224,122,74,.18);
+  transform:translateY(-1px);
 }
-textarea{min-height:90px;resize:vertical}
-label{display:block;cursor:pointer}
-label input{width:auto;margin-inline-end:10px;accent-color:var(--accent)}
-
-/* ===== Cover / logo ===== */
-.cover{
-  background:
-    linear-gradient(160deg,rgba(26,20,12,.9),rgba(12,10,8,.95)),
-    radial-gradient(ellipse at 50% 0%,#3a2a14 0%,transparent 60%);
-  border:1.5px solid #3a3020;
-  border-radius:20px;
-  padding:36px 20px 28px;margin-top:20px;text-align:center;
-  position:relative;overflow:hidden;
-  box-shadow:0 16px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);
+input::placeholder{color:var(--muted)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.go,.add{
+  width:100%;border:0;border-radius:20px;cursor:pointer;margin-top:12px;
+  font-weight:800;position:relative;overflow:hidden;
+  transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .28s,filter .25s;
 }
-.cover::after{
-  content:"";position:absolute;inset:0;
-  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a227' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  opacity:.6;pointer-events:none;
+.go{
+  font-size:21px;padding:14px 12px;
+  background:linear-gradient(145deg,#f08a55,var(--accent));
+  color:#fff;
+  box-shadow:0 6px 0 #c45c3a,0 10px 22px rgba(224,122,74,.28);
 }
-.cover:before{
-  content:"ملف رقم ٧";
-  position:absolute;top:12px;right:16px;
-  background:linear-gradient(135deg,#2a2010,#1a1508);
-  border:1px solid #4a3a20;border-radius:8px;
-  padding:3px 14px;font-weight:700;font-size:12px;
-  color:var(--accent);letter-spacing:1px;
+.add{
+  font-size:17px;padding:12px;
+  background:linear-gradient(145deg,#e8b88a,#d4925a);
+  color:#3d2b1f;
+  box-shadow:0 5px 0 #b87a40,0 8px 18px rgba(180,110,50,.22);
 }
-.cover h1{
-  font-family:"Amiri",serif;font-size:64px;margin:8px 0 4px;
-  background:linear-gradient(180deg,#f0e6c8,#c9a227);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-  text-shadow:0 4px 24px rgba(201,162,39,.3);
-  letter-spacing:4px;
-}
-.stamp{
-  display:inline-block;
-  border:3px double var(--danger);
-  color:var(--danger2);
-  padding:2px 18px;font-weight:800;
-  transform:rotate(-7deg);
-  font-size:18px;letter-spacing:2px;
-  background:rgba(192,57,43,.08);
-  border-radius:4px;
-}
-
-/* ===== Grid doors ===== */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.grid button{
-  margin:0;min-height:100px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;font-size:14px;
-  background:linear-gradient(165deg,#1a2030,#12161e);
-  border:1px solid #2a3344;
-  transition:transform .2s var(--ease),border-color .2s,box-shadow .2s;
-}
-.grid button:hover{
-  transform:translateY(-3px);
-  border-color:var(--accent);
-  box-shadow:0 8px 24px rgba(201,162,39,.15);
-}
-.grid button i{font-style:normal;font-size:32px;line-height:1.2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-.grid button.wide{grid-column:1/-1}
-
-/* ===== Story ===== */
-.story p{margin:6px 0 14px;color:var(--muted)}
-.story h3{color:var(--accent2);font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-.story h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
-
-/* ===== Role cards ===== */
-.role{
-  background:linear-gradient(165deg,#1e1a12,#18140e);
-  border-color:#3a3020;
-  transform:rotate(-.4deg);
-}
-.role h3{color:var(--accent2);margin-bottom:8px}
-
-/* ===== Code display ===== */
+.go:hover,.add:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.go:active,.add:active,#back:active{transform:translateY(3px);box-shadow:none;filter:brightness(.97)}
+.big{text-align:center}
 .code{
-  font-size:42px;letter-spacing:10px;text-align:center;direction:ltr;
-  background:linear-gradient(180deg,#0d1218,#0a0e12);
-  border:2px dashed #2a3a2a;border-radius:16px;
-  color:#5cff8d;padding:20px;font-weight:800;
-  box-shadow:inset 0 0 30px rgba(92,255,141,.05),0 0 20px rgba(92,255,141,.08);
-  font-variant-numeric:tabular-nums;
+  font-size:46px;letter-spacing:10px;direction:ltr;
+  background:linear-gradient(145deg,#fff8f0,#f5e6d4);
+  color:var(--ink);border-radius:22px;margin:8px 0 14px;padding:16px 8px;
+  border:2px dashed rgba(224,122,74,.3);
+  box-shadow:inset 0 2px 8px rgba(90,50,20,.04),0 6px 16px rgba(90,50,20,.06);
+  transition:box-shadow .5s ease;
+}
+#app>p:first-child{margin:4px 0 10px;text-align:center;color:var(--muted)}
+main h2{
+  position:relative;text-align:center;font-size:21px;line-height:1.55;
+  padding:20px 22px;margin:8px 0 18px;
+  background:linear-gradient(160deg,#fff8f0,#f8ead8);
+  border-radius:20px;
+  border:1px solid rgba(224,122,74,.18);
+  box-shadow:0 8px 20px rgba(90,50,20,.07);
+  transition:transform .4s cubic-bezier(.2,.9,.3,1.1);
+}
+h2:before,h2:after{
+  content:"";position:absolute;width:16px;height:16px;
+  border:2.5px solid var(--accent);border-radius:5px;
+  opacity:.55;
+}
+h2:before{top:11px;right:13px;border-bottom:0;border-left:0;transform:rotate(6deg)}
+h2:after{bottom:11px;left:13px;border-top:0;border-right:0;transform:rotate(6deg)}
+#slots{
+  display:grid;grid-template-columns:1fr 1fr;
+  grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:12px;
+}
+#slots .step{
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;
+  align-content:center;column-gap:8px;min-height:66px;
+  padding:10px 12px 12px;border-radius:18px;
+  background:var(--card);color:var(--ink);font-size:15px;line-height:1.35;
+  min-width:0;overflow-wrap:anywhere;
+  border:1px solid rgba(61,43,31,.06);
+  box-shadow:0 5px 0 rgba(180,120,70,.15),0 6px 14px rgba(90,50,20,.05);
+  transition:background .4s ease,transform .35s cubic-bezier(.2,.9,.3,1.15),border-color .35s,box-shadow .35s;
+}
+#slots .num{
+  grid-row:1/3;align-self:center;
+  width:30px;height:30px;line-height:30px;text-align:center;
+  border-radius:50%;
+  background:linear-gradient(145deg,#e8b88a,var(--accent));
+  color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 3px 0 rgba(180,80,40,.3);
+  transition:background .35s,transform .3s;
+}
+#slots .step>span:not(.num){grid-column:2}
+#slots .who{font-size:12px;font-weight:800;color:var(--accent2);margin-top:2px}
+#slots .step.hit{
+  background:linear-gradient(145deg,#e8f5eb,#d4edda);
+  border-color:rgba(90,158,111,.35);
+  box-shadow:0 5px 0 rgba(70,130,90,.2),0 0 18px rgba(90,158,111,.12);
+}
+#slots .step.hit .num{
+  background:linear-gradient(145deg,#7ab88a,var(--success));
+  transform:scale(1.08);
+}
+.blank{
+  grid-row:1/3;height:26px;border-radius:10px;
+  background:repeating-linear-gradient(135deg,rgba(224,122,74,.08) 0 7px,rgba(224,122,74,.03) 7px 14px);
+}
+.late{opacity:.48;transition:opacity .4s}
+#board .step{
+  display:flex;align-items:center;gap:10px;padding:11px 4px;
+  border-bottom:1px solid rgba(61,43,31,.06);font-weight:700;
+  transition:background .3s;
+}
+#board .step:last-child{border:0}
+#app>#board:not(.card):not(:empty){
+  background:var(--card);color:var(--ink);
+  border-radius:22px;padding:10px 16px;margin-top:16px;
+  border:1px solid rgba(61,43,31,.06);
+  box-shadow:var(--shadow);
+}
+.score{
+  margin-inline-start:auto;font-weight:800;font-variant-numeric:tabular-nums;
+  background:linear-gradient(145deg,#f08a55,var(--accent));color:#fff;
+  border-radius:12px;min-width:50px;text-align:center;padding:4px 8px;
+  box-shadow:0 3px 0 #c45c3a;
+  transition:transform .3s;
+}
+.plus{color:var(--success);font-weight:800;font-size:15px}
+.bar{
+  position:sticky;bottom:0;z-index:2;
+  background:linear-gradient(to top,var(--bg) 65%,transparent);
+  margin:10px -6px 0;padding:14px 6px calc(10px + env(safe-area-inset-bottom));
+}
+#msg{
+  min-height:28px;text-align:center;margin:6px 0;font-weight:800;
+  color:var(--warn);
+  transition:opacity .3s,transform .3s;
+}
+#write{display:grid;grid-template-columns:1fr auto;gap:10px}
+#write .go{width:auto;margin:0;padding:11px 22px;font-size:18px}
+[hidden],#write[hidden]{display:none}
+.pop{animation:pop .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{
+  0%{transform:scale(.75) rotate(-3deg);opacity:.6}
+  55%{transform:scale(1.07) rotate(1.5deg)}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .pop,.logo-ring,.logo-ring2,.logo-core,.float-dot{animation:none}
+  *{transition-duration:.01ms!important}
 }
 
-/* ===== Progress ===== */
-progress{
-  width:100%;height:10px;border-radius:6px;overflow:hidden;
-  appearance:none;background:var(--bg2);border:1px solid var(--border);
+/* عناصر زخرفية هادئة */
+.float-dot{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  opacity:.4;filter:blur(.5px);
 }
-progress::-webkit-progress-bar{background:var(--bg2);border-radius:6px}
-progress::-webkit-progress-value{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
-progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
-
-/* ===== Room-specific details ===== */
-.r1 details{
-  background:linear-gradient(165deg,#1a2230,#141a24);
-  border-radius:0 14px 14px 14px;margin-top:28px;
-  border-color:#2a3a4c;
-}
-.r1 details:before{
-  content:"سري";display:block;
-  position:absolute;top:-26px;left:auto;right:0;
-  width:auto;height:26px;border-radius:10px 10px 0 0;
-  background:linear-gradient(135deg,#2a1a10,#1a1208);
-  color:var(--danger2);padding:0 16px;margin:0;
-  box-shadow:none;font-size:12px;font-weight:700;
-  border:1px solid #3a2a18;border-bottom:0;
-  line-height:26px;
+.d1{width:90px;height:90px;background:#f0c9a0;top:6%;left:-30px;animation:drift 14s ease-in-out infinite}
+.d2{width:60px;height:60px;background:#e8b88a;bottom:18%;right:-15px;animation:drift 11s ease-in-out infinite reverse}
+.d3{width:40px;height:40px;background:#f5d9b8;top:42%;right:12%;animation:drift 16s ease-in-out infinite}
+.d4{width:28px;height:28px;background:#e07a4a;top:22%;left:18%;opacity:.25;animation:drift 13s ease-in-out infinite}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(12px,-16px) scale(1.05)}
+  66%{transform:translate(-8px,10px) scale(.97)}
 }
 
-.r2 details{
-  background:linear-gradient(165deg,#1a222a,#141a20);
-  border:1.5px solid #2a3a44;
-  border-top:14px solid var(--danger);
-  border-radius:8px;
-}
-.r2 details:before{display:none}
-
-.r3 .grid .c{
-  margin:0;text-align:center;border-radius:14px;font-weight:700;
-  background:linear-gradient(165deg,#1e1810,#16120c);
-  border-color:#3a2a1a;
-  padding:20px 12px;
-}
-.r3 .grid .c i{display:block;font-size:48px;font-style:normal;margin-bottom:8px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
-
-.r4 .c{
-  background:linear-gradient(165deg,#14121a,#0e0c12);
-  color:#f0ebe0;border:1px solid #2a2430;border-radius:16px;
-}
-.r4 .c:before{display:none}
-.face{
-  width:56px;height:56px;border-radius:50%;
-  background:linear-gradient(145deg,#e8c568,#c9a227);
-  color:#0a0c10;font-size:26px;font-weight:800;
-  display:grid;place-items:center;float:right;margin-left:14px;
-  box-shadow:0 4px 12px rgba(201,162,39,.3);
-  border:2px solid #3a2a10;
-}
-
-.r5 .c,.r5 input,.r5 button{
-  background:linear-gradient(165deg,#06140c,#04100a);
-  color:#5cff8d;border-color:#1a3a28;
-  box-shadow:0 0 20px rgba(92,255,141,.08);
-}
-.r5 .c:before{display:none}
-.r5 button.p{
-  background:linear-gradient(180deg,#1a4a30,#0e2a1a);
-  color:#5cff8d;border-color:#2a5a3a;
-  box-shadow:0 4px 0 #061a10,0 0 16px rgba(92,255,141,.15);
-}
-
-/* ===== Vote labels ===== */
-label.c{
-  display:flex;align-items:center;gap:12px;
-  padding:14px 16px;margin:8px 0;
-  transition:border-color .2s,background .2s;
-}
-label.c:hover,label.c:has(input:checked){
-  border-color:var(--accent);
-  background:linear-gradient(165deg,#1e1a12,#18140e);
-}
-
-/* ===== Animations ===== */
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(12px)}
-  to{opacity:1;transform:translateY(0)}
-}
-.c,details,.cover,.grid button{
-  animation:fadeUp .4s var(--ease) both;
-}
-.grid button:nth-child(1){animation-delay:.05s}
-.grid button:nth-child(2){animation-delay:.1s}
-.grid button:nth-child(3){animation-delay:.15s}
-.grid button:nth-child(4){animation-delay:.2s}
-.grid button:nth-child(5){animation-delay:.25s}
-
-/* ===== Misc ===== */
-h1,h2,h3{margin:8px 0;line-height:1.4;font-weight:700}
-h2{font-size:1.25rem;color:var(--accent2)}
-a{color:var(--accent);text-decoration:none;font-weight:600}
-a:hover{color:var(--accent2)}
-small{color:var(--muted);font-size:.85em}
-.muted{color:var(--muted)}
-
-/* Link to all games */
-.home-link{
-  display:block;text-align:center;margin-top:28px;
-  color:var(--muted);font-weight:600;font-size:14px;
-  padding:10px;border-radius:10px;
-  transition:color .2s;
-}
-.home-link:hover{color:var(--accent)}
-
-/* Pass screen polish */
-.pass-name{font-size:1.4rem;color:var(--accent2);margin:8px 0}
-
-/* Result score */
-.score-high{border-color:var(--success)!important;box-shadow:0 0 0 1px rgba(39,174,96,.2),var(--shadow)}
+/* لمسة ناعمة عند الظهور */
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
-
-<style id="khafaya-total-redesign">
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Marhey:wght@400;600;700&display=swap');
-:root{
- --ink:#eaf1f6;--muted:#9aaaba;--gold:#e6bd72;--gold2:#ffe0a0;
- --night:#07111c;--panel:rgba(13,26,40,.86);--line:rgba(165,194,215,.2);
- --mint:#7ce0c0;--red:#e17b75;--r:20px;--ease:cubic-bezier(.2,.75,.25,1);
- --shadow:0 18px 50px rgba(0,0,0,.34);
-}
-*{box-sizing:border-box}
-html,body{min-height:100%;background:#07111c!important}
-body{
- color:var(--ink)!important;font-family:"IBM Plex Sans Arabic","Cairo",sans-serif!important;
- background:
-  radial-gradient(ellipse at 50% -20%,rgba(65,105,132,.28),transparent 55%),
-  linear-gradient(150deg,#07111c,#0d1b2a 55%,#07111c)!important;
- overflow-x:hidden;
-}
-body:before{
- content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.24;
- background-image:linear-gradient(rgba(180,210,230,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(180,210,230,.035) 1px,transparent 1px);
- background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%);
-}
-body:after{
- content:"";position:fixed;z-index:0;pointer-events:none;inset:-30%;
- background:
- radial-gradient(ellipse at 25% 40%,rgba(210,161,89,.12),transparent 26%),
- radial-gradient(ellipse at 72% 68%,rgba(54,126,156,.13),transparent 28%);
- filter:blur(35px);animation:khMist 22s ease-in-out infinite alternate;
-}
-@keyframes khMist{to{transform:translate3d(5%,-3%,0) rotate(7deg)}}
-main{max-width:680px!important;padding:calc(14px + env(safe-area-inset-top)) 17px 60px!important;z-index:2!important}
-#khAtmos{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-#khAtmos .glow{position:absolute;width:50vw;height:140vh;top:-25vh;left:-12vw;transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,207,132,.055),transparent);animation:khBeam 20s ease-in-out infinite alternate}
-#khAtmos .particle{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:rgba(255,220,165,.7);box-shadow:0 0 12px rgba(255,220,165,.5);animation:khDust var(--t) ease-in-out var(--d) infinite alternate}
-@keyframes khBeam{to{transform:translateX(65vw) rotate(28deg)}}
-@keyframes khDust{to{transform:translate(22px,-42px);opacity:.12}}
-/* atmospheric palettes change by case */
-body[data-case="0"]{--scene:rgba(53,94,125,.18)}
-body[data-case="1"]{--scene:rgba(112,91,58,.18)}
-body[data-case="2"]{--scene:rgba(54,91,119,.2)}
-body[data-case="3"]{--scene:rgba(118,62,54,.17)}
-body[data-case="4"]{--scene:rgba(99,84,54,.18)}
-body[data-case="5"]{--scene:rgba(60,105,91,.18)}
-body[data-case="6"]{--scene:rgba(89,70,120,.18)}
-body[data-case="7"]{--scene:rgba(120,76,42,.17)}
-body[data-case="8"]{--scene:rgba(53,102,112,.2)}
-body[data-case="9"]{--scene:rgba(104,77,112,.17)}
-body:after{background:radial-gradient(ellipse at 25% 40%,var(--scene,rgba(210,161,89,.12)),transparent 30%),radial-gradient(ellipse at 72% 68%,rgba(54,126,156,.12),transparent 28%)}
-.top{
- position:sticky!important;top:env(safe-area-inset-top)!important;z-index:8!important;
- display:flex;align-items:center;gap:10px;padding:9px 0 15px!important;margin:0 0 14px!important;
- background:linear-gradient(180deg,rgba(7,17,28,.96),rgba(7,17,28,.7),transparent)!important;
- backdrop-filter:blur(18px)!important;border-bottom:1px solid rgba(180,210,230,.08)
-}
-.top b{background:rgba(19,36,52,.9)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:8px 14px!important;color:#eaf1f6!important}
-.top .back{width:44px!important;height:44px!important;border-radius:14px!important;background:#14283a!important;border:1px solid var(--line)!important;color:var(--gold)!important}
-#clock{border-radius:13px!important;background:rgba(8,37,36,.88)!important;color:#8cf0d0!important;border:1px solid rgba(124,224,192,.28)!important}
-h1,h2,h3{font-family:"IBM Plex Sans Arabic","Cairo",sans-serif!important}
-h2{font-size:clamp(20px,5vw,25px)!important;color:var(--gold2)!important;margin:12px 0!important}
-h3{font-size:16px!important}
-.c,details{
- position:relative!important;overflow:hidden!important;
- padding:18px!important;margin:13px 0!important;border-radius:var(--r)!important;
- background:linear-gradient(145deg,rgba(20,39,56,.94),rgba(10,23,37,.94))!important;
- border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;
- backdrop-filter:blur(13px)!important;
- transition:transform .24s var(--ease),border-color .24s,box-shadow .24s!important;
-}
-.c:before,details:before{display:none!important}
-.c:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.035),transparent 35%);opacity:.7}
-.c:hover{border-color:rgba(230,189,114,.34)!important;box-shadow:0 22px 55px rgba(0,0,0,.4)!important}
-details{padding:0!important}
-details summary{position:relative;padding:17px 18px!important;color:#f4d69a!important;font-weight:700!important;gap:12px!important}
-details summary:before{content:"＋"!important;color:var(--mint)!important;font-size:17px!important}
-details[open] summary:before{content:"−"!important}
-details[open]{border-color:rgba(230,189,114,.55)!important;background:linear-gradient(145deg,rgba(34,48,62,.98),rgba(11,24,37,.98))!important}
-details p,details div{padding:0 18px 18px!important;margin:0!important;color:#c8d4df!important;line-height:1.9!important}
-button,input,select,textarea{
- font-family:inherit!important;border-radius:15px!important;font-size:15px!important;
- padding:13px 15px!important;margin:7px 0!important;
-}
-button{
- color:#edf4f8!important;background:linear-gradient(145deg,#203a50,#12283b)!important;
- border:1px solid rgba(169,202,224,.25)!important;
- box-shadow:0 5px 0 rgba(2,8,14,.72),0 12px 25px rgba(0,0,0,.2)!important;
- transition:transform .22s var(--ease),filter .22s,border-color .22s!important;
-}
-button:hover:not(:disabled){transform:translateY(-2px)!important;filter:brightness(1.12)!important;border-color:rgba(230,189,114,.58)!important}
-button:active{transform:translateY(2px)!important}
-button.p{
- color:#1d1b16!important;background:linear-gradient(135deg,#f3d69a,#c18a42)!important;
- border:1px solid #f5dfae!important;box-shadow:0 5px 0 #765326,0 12px 25px rgba(193,138,66,.2)!important
-}
-button:disabled{opacity:.42!important}
-input,select,textarea{background:rgba(5,14,24,.88)!important;color:#f0f4f7!important;border:1px solid rgba(169,202,224,.23)!important}
-input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(230,189,114,.13)!important}
-textarea{min-height:105px!important}
-.cover{
- position:relative!important;overflow:hidden!important;text-align:center!important;
- margin:18px 0 24px!important;padding:42px 22px 34px!important;border-radius:28px!important;
- border:1px solid rgba(230,189,114,.35)!important;
- background:
-  linear-gradient(145deg,rgba(8,20,32,.88),rgba(22,39,53,.82)),
-  radial-gradient(ellipse at 50% 0%,rgba(230,189,114,.24),transparent 65%)!important;
- box-shadow:0 25px 65px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
-}
-.cover:after{opacity:.13!important}
-.cover:before{content:"CASE ARCHIVE  •  CLASSIFIED"!important;top:14px!important;right:50%!important;transform:translateX(50%)!important;background:rgba(10,25,38,.85)!important;border:1px solid rgba(230,189,114,.28)!important;color:var(--gold)!important;letter-spacing:1.2px!important;font-size:10px!important}
-.cover h1{font-family:"Marhey","Amiri",serif!important;font-size:clamp(58px,16vw,86px)!important;letter-spacing:1px!important;background:linear-gradient(180deg,#fff0ca,#d3a45a)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
-.stamp{border:1px solid rgba(225,123,117,.65)!important;color:#f08e86!important;background:rgba(93,28,29,.2)!important;border-radius:7px!important;transform:rotate(-4deg)!important;font-size:13px!important;letter-spacing:1px!important;padding:4px 13px!important}
-.grid{gap:13px!important;margin:19px 0!important}
-.grid button{
- min-height:126px!important;margin:0!important;padding:15px 10px!important;
- display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;
- border-radius:21px!important;position:relative!important;overflow:hidden!important;
- background:linear-gradient(145deg,rgba(28,52,72,.97),rgba(10,25,40,.98))!important;
- border:1px solid rgba(170,203,225,.2)!important;
- box-shadow:0 14px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)!important;
-}
-.grid button i{font-size:34px!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))!important}
-.grid button.wide{min-height:92px!important}
-.grid button:after{content:"";position:absolute;inset:auto -30% -70%;height:130%;background:radial-gradient(ellipse,rgba(230,189,114,.13),transparent 65%);pointer-events:none}
-.story h3{color:var(--gold2)!important}
-.story h3:before{width:7px!important;height:7px!important;background:var(--mint)!important;box-shadow:0 0 12px var(--mint)}
-.role{background:linear-gradient(145deg,rgba(53,43,29,.96),rgba(18,28,39,.96))!important;border-color:rgba(230,189,114,.3)!important;transform:none!important}
-.role h3{color:var(--gold2)!important}
-.face{background:linear-gradient(145deg,#ffe2a5,#b9813c)!important;color:#1a1b1c!important;border:2px solid rgba(255,229,177,.55)!important;box-shadow:0 8px 20px rgba(193,138,66,.2)!important}
-.code{border:1px dashed rgba(124,224,192,.5)!important;border-radius:19px!important;background:linear-gradient(145deg,#071c23,#0d2a31)!important;color:#8cf0d0!important;box-shadow:inset 0 0 35px rgba(124,224,192,.08)!important}
-progress{height:12px!important;border:0!important;background:#07131e!important}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#8bd9c2,#e7bd72)!important}
-label.c{display:flex!important;align-items:center!important;gap:12px!important;background:linear-gradient(145deg,rgba(20,39,56,.95),rgba(10,23,37,.95))!important}
-label.c:has(input:checked){border-color:var(--gold)!important;background:linear-gradient(145deg,rgba(65,53,34,.65),rgba(13,29,42,.95))!important}
-label input{accent-color:#e6bd72!important}
-.home-link{border:1px solid rgba(169,202,224,.13)!important;background:rgba(13,27,41,.5)!important;border-radius:14px!important}
-.pass-name{color:var(--gold2)!important}
-.score-high{border-color:rgba(124,224,192,.65)!important}
-#khCaseBanner{
- display:flex;align-items:center;justify-content:space-between;gap:10px;
- margin:8px 0 14px;padding:11px 14px;border-radius:14px;
- background:rgba(7,19,31,.75);border:1px solid rgba(170,203,225,.14);
- color:#9eb1c2;font-size:12px;letter-spacing:.2px
-}
-#khCaseBanner b{color:var(--gold2);font-size:13px}
-#khCaseBanner span:last-child{color:var(--mint)}
-#khFootnote{color:#8398a9;text-align:center;font-size:11px;margin:26px 0 0}
-@media(max-width:390px){main{padding-inline:12px!important}.grid{gap:9px!important}.grid button{min-height:112px!important}.c{padding:15px!important}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
-
+<style>*{touch-action:pan-x pan-y!important;-webkit-text-size-adjust:100%}input,textarea,select{font-size:16px!important}html,body{overflow-x:hidden}</style>
+<script>
+["gesturestart","gesturechange","gestureend","dblclick"].forEach(t=>window.addEventListener(t,e=>e.preventDefault(),{passive:false,capture:true}));
+["touchstart","touchmove"].forEach(t=>window.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false,capture:true}));
+window.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+</script>
 </head>
-<body><div id="khAtmos" aria-hidden="true"><span class="glow"></span></div><main id="m"></main>
+<body>
+<div class="float-dot d1"></div>
+<div class="float-dot d2"></div>
+<div class="float-dot d3"></div>
+<div class="float-dot d4"></div>
+<main>
+  <header><button id="back" aria-label="رجوع">←</button></header>
+  <div id="app"></div>
+</main>
 <script>
-// بيانات القضايا: أضف قضية جديدة بنفس الشكل
-// s: [الاسم، المهنة، الدافع، الأقوال، رقم دليل المواجهة، الرد عند المواجهة]
-// e: [العنوان، التفاصيل، دليل حاسم؟]
-const CASES=[
-{t:"الغرفة المغلقة",intro:"اختفت مخطوطة من مكتب مقفل بين 9:00 و9:30 مساءً. الجميع يخفي شيئًا، والفاعل واحد.",who:2,
-s:[["سالم","أمين المكتبة","ديون","لم أعد بعد خروجي.",1,"خرجت قبل ذلك ولم يرني أحد أعود، لأني لم أعد."],["ليلى","ابنة أخ الدكتور","الميراث","جئت لأتحدث معه فلم أجده.",2,"لم أملك مفتاحًا قط."],["ماجد","صانع الأقفال","أجر متأخر","ركّبت القفل وسلّمت مفاتيحه كلها.",2,"نسخة الورشة... للطوارئ فقط."],["هدى","المساعدة","رُفضت ترقيتها","عدت لأخذ أوراقي.",4,"أكتب بيمناي، والجميع يعرف."]],
-e:[["القفل","سليم بلا خدش. الدكتور أقفله 9:00 ووجده مقفلًا 9:30.",0],["سجل البوابة","سالم خرج 8:45. ماجد دخل 9:05، هدى 9:10، ليلى 9:15.",1],["دفتر الورشة","ثلاث نسخ للمفتاح: لسالم ولهدى، وثالثة احتفظ بها صانعها.",1],["قفاز ليلى","على المقعد قرب المكتب.",0],["شريط المخطوطة","عقدته قُصت بمقص مصمم لليد اليسرى، تُرك مكانه.",1],["صورة الحفل","هدى توقّع بيمناها، وسالم وماجد بيسراهما.",0]],
-q:["رمز من 3 أرقام مجموعها 12، أوسطها 3، وأولها ضعف آخرها.","633","الأول والأخير مجموعهما 9."],
-end:"ماجد: معه نسخة مفتاح، وكان داخل المبنى، وأعسر. سالم أعسر ومعه مفتاح لكنه كان خارجًا، وهدى يمنى."},
-{t:"لوحة الميناء",intro:"بُدّلت اللوحة بنسخة أثناء انقطاع الكاميرا الساعة 11:03.",who:0,
-s:[["فارس","حارس الليل","التقاعد بمال","لم أغادر مكتبي.",3,"خزانتي؟ مفتاحها معي... دائمًا."],["نور","المرممة","تمويل مرسمها","كنت خارج المدينة.",1,"تركت بطاقتي في خزانة الحراسة."],["وليد","جامع تحف","هوسه باللوحة","عرضت شراءها علنًا.",2,"لا أعرف شيئًا عن مواعيدكم."],["سمر","عاملة النظافة","ضائقة مالية","غادرت قبل الحادثة.",4,"البواب رآني."]],
-e:[["سجل الباب","بطاقة نور فتحت القاعة 11:02.",0],["تذكرة وفندق","نور كانت في مدينة أخرى تلك الليلة.",1],["جدول الصيانة","موعد الانقطاع معلّق في غرفة الموظفين فقط.",1],["خزانة الحراسة","بطاقة نور محفوظة فيها، ومفتاحها الوحيد مع الحارس.",1],["دفتر البواب","سمر خرجت 10:00 ولم تعد.",0],["رسالة وليد","«سأحصل عليها بأي ثمن».",0]],
-q:["أكمل: 2، 6، 12، 20، 30، ؟","42","الفرق يزيد 2 كل مرة."],
-end:"فارس: البطاقة فتحت الباب وصاحبتها مسافرة، والبطاقة في خزانة لا يفتحها غيره، ويعرف موعد الانقطاع."},
-{t:"القطار الليلي",intro:"اختفت وثائق من العربة 1 أثناء التوقف الوحيد 1:15. دقق في كل كلمة.",who:1,
-s:[["دانا","صحفية","سبق صحفي","كنت في عربة الطعام.",2,"الفاتورة تثبت ذلك."],["كمال","تاجر","عقد تكشفه الوثائق","نمت في العربة 3 طوال الرحلة. حتى ساعة محطة الزيتون المكسورة لم تزعجني.",1,"لا بد أن أحدًا أخبرني عنها."],["رامي","المضيف","رشوة","وقت التوقف كنت على الرصيف.",3,"دخلت العربة 2 قبل ذلك فقط."],["جود","طالبة","لا دافع ظاهر","لم أغادر العربة 4.",0,"سمعت خطوات ولم أرَ شيئًا."]],
-e:[["تذاكر الركاب","كمال في العربة 3، وجود في العربة 4.",0],["محضر المحطة","رصيف الزيتون قصير: لا يُرى إلا من العربتين 1 و2. ساعته كُسرت ذلك المساء، ولم يُعلن عنها.",1],["فاتورة الطعام","طلب دانا 1:16، والنادل يؤكد بقاءها. عربة الطعام في المؤخرة.",1],["دفتر السائق","رامي معه على الرصيف من 1:14 حتى 1:20.",1],["جهاز التذاكر","رامي ثقب تذكرة في العربة 2 الساعة 12:40.",0],["ظرف رامي","مبلغ كبير في خزانته.",0]],
-q:["شيفرة: كل حرف استُبدل بالتالي له أبجديًا (أ ب ت ث). فك «تبت».","باب","ارجع حرفًا لكل حرف."],
-end:"كمال: عرف بالساعة المكسورة، ولا يراها إلا من كان قرب المقصورة وقت التوقف، مع ادعائه النوم في العربة 3."},
-{t:"الختم المفقود",intro:"اختفى ختم المحكّم. أربعة أقوال، واحد منها فقط صادق.",who:3,
-s:[["سعاد","الكاتبة","خلاف قديم","يزن أخذه.",0,"أتمسك بقولي."],["يزن","المحاسب","إخفاء عقد","ريم أخذته.",0,"قلت ما عندي."],["ريم","المحامية","كسب قضية","يزن يكذب.",0,"احسبوها جيدًا."],["باسل","الحاجب","رشوة","أنا لم آخذه.",2,"الشمع؟ من شمعة المكتب."]],
-e:[["محضر المحقق","ثبت أن قولًا واحدًا فقط صادق، وأن الآخذ واحد من الأربعة.",1],["سجل الخزنة","فُتحت دون كسر وقت المناوبة المسائية.",0],["شمع أحمر","أثر من شمع الختم على كمّ باسل.",1],["دفتر المناوبة","باسل وحده في المناوبة المسائية.",1],["خطاب يزن","يطلب فيه إلغاء العقد المختوم.",0]],
-q:["كم دقيقة بين 8:47 و11:05؟","138","من 8:47 إلى 10:47 ساعتان."],
-end:"باسل: لو كان غيره الفاعل لصدق قولان على الأقل. عند باسل فقط يصدق قول ريم وحده."},
-{t:"الساعة المتوقفة",intro:"اختفى عقد ثمين، ووُجدت ساعة القاعة محطمة على 10:10.",who:1,
-s:[["تالا","مديرة المزاد","عمولة","كنت على الهاتف مساءً.",2,"المكالمة مسجلة."],["عمر","وريث","ديون","الساعة 10:10 كنت أمام الكاميرا، انظروا!",3,"انتهى الفيلم ومشيت وحدي."],["هاني","طاهٍ","طرد وشيك","كنت في المطعم.",1,"الإيصال معي."],["سوسن","خبيرة مجوهرات","بيع سري","كنت في الحافلة.",0,"راجعوا التذكرة."]],
-e:[["تذكرة الحافلة","سوسن في الحافلة من 9:20 حتى 10:00.",0],["إيصال المطعم","هاني مع زبائنه 9:30 حتى 9:55.",0],["دفتر الساعاتي","ساعة القاعة تسبق 25 دقيقة ولم تُصلح.",1],["تذكرة سينما","فيلم عمر انتهى 9:20، والسينما تبعد عشر دقائق.",1],["سجل الهاتف","تالا في مكالمة متصلة 9:30 إلى 10:00.",1],["صورة 10:10","عمر يبتسم أمام كاميرا الشارع.",0]],
-q:["ما الوقت الحقيقي حين توقفت الساعة؟ اكتبه هكذا: 0:00","9:45","اطرح 25 دقيقة."],
-end:"عمر: الكسر وقع فعليًا 9:45، وهو الوحيد بلا شاهد حينها. صورته في 10:10 لا تعني شيئًا."},
-{t:"الرسالة المجهولة",intro:"رسالة تهديد بلا توقيع طُبعت في الشركة. من كتبها؟",who:2,
-s:[["مازن","البائع","خسر مكافأته","لا أكتب رسائل كهذه.",0,"لا أملك بطاقة للطابق الثاني."],["رنا","المصممة","أُلغي مشروعها","طبعت تصاميمي فقط.",3,"راجعوا رسائلي."],["فادي","المبرمج","إنذار بالفصل","لم أطبع شيئًا يومها.",3,"خطأ شائع!"],["هبة","الموارد البشرية","خلاف إداري","غادرت مبكرًا.",2,"الخروج مسجل."]],
-e:[["خط الطابعة","في الرسالة خط باهت لا تتركه إلا طابعة الطابق الثاني.",1],["بطاقات الدخول","الطابق الثاني لرنا وفادي وهبة فقط.",0],["وقت الطباعة","طُبعت 6:05 مساءً، وهبة خرجت 5:00.",1],["الإملاء","الرسالة تكتب «لاكن». رسائل فادي القديمة كذلك، ورنا تكتب «لكن».",1],["مسودة مازن","شكوى غاضبة لم يرسلها.",0]],
-q:["أكمل: 3، 4، 7، 11، 18، ؟","29","اجمع العددين السابقين."],
-end:"فادي: يصل إلى الطابعة، ولم يثبت خروجه قبل 6:05 مثل هبة، وخطؤه الإملائي يطابق الرسالة."},
-{"t": "ثلاجة المختبر", "intro": "اختفت عينة دواء من ثلاجة المختبر بين 8:00 و8:30 مساءً.", "who": 1, "s": [["نادر", "باحث", "براءة اختراع", "كنت ألقي محاضرة.", 1, "التسجيل يشهد."], ["لينا", "طالبة دكتوراه", "حُذف اسمها من البحث", "لم أعرف الرمز الجديد.", 0, "ربما رأيته صدفة..."], ["أبو خالد", "فني", "خلاف على الراتب", "كنت أنظف الممر.", 3, "القهوة انسكبت صباحًا."], ["ديما", "مندوبة شركة", "صفقة منافسة", "غادرت قبل المساء.", 2, "الموقف يسجل الخروج."]], "e": [["رسالة الرمز", "تغير رمز الثلاجة 7:00 وأُرسل إلى نادر ولينا فقط.", 1], ["بث المحاضرة", "نادر على الهواء من 8:00 إلى 9:00.", 1], ["سجل الموقف", "ديما خرجت 7:30.", 0], ["بقعة قهوة", "على مريول أبو خالد.", 0], ["سجل الثلاجة", "فُتحت بالرمز الصحيح 8:14.", 1]], "q": ["أكمل: 5، 10، 20، 40، ؟", "80", "كل رقم ضعف سابقه."], "end": "لينا: وصلها الرمز الجديد وأنكرت معرفته، ونادر كان على الهواء."},
-{"t": "كأس المسرح", "intro": "اختفى كأس الجائزة من المخزن خلال الاستراحة من 9:00 إلى 9:15.", "who": 3, "s": [["جواد", "ممثل", "غيرة", "كنت أحيي الجمهور.", 1, "الصور كثيرة."], ["رهف", "مخرجة", "أزمة تمويل", "كنت في اجتماع.", 2, "اسألوا الراعي."], ["سامي", "فني إضاءة", "أجر متأخر", "لم أترك غرفة الإضاءة.", 3, "الكاميرا عندي."], ["نادين", "بائعة تذاكر", "ديون", "بعت التذاكر حتى 9:15 ولم أدخل المخزن.", 0, "الجهاز... ربما تعطل."]], "e": [["جهاز التذاكر", "آخر عملية بيع 8:58.", 1], ["صور الجمهور", "جواد على المسرح طوال الاستراحة.", 1], ["دعوة الاجتماع", "رهف مع الراعي من 9:00 إلى 9:15.", 1], ["كاميرا الإضاءة", "سامي في مكانه بلا انقطاع.", 1], ["حذاء", "طلاء أخضر على حذاء نادين، وقد انسكب في المخزن 8:55.", 1]], "q": ["كم دقيقة بين 7:52 و9:15؟", "83", "من 7:52 إلى 8:52 ساعة."], "end": "نادين: لا بيع بعد 8:58، وطلاء المخزن على حذائها، والباقون لهم شهود."},
-{"t": "خريطة الجد", "intro": "اختفت خريطة قديمة من مكتب الجد بعد بدء المطر الساعة 4:00.", "who": 0, "s": [["خالد", "الابن الأكبر", "يريد الأرض", "لم أخرج من غرفتي.", 0, "خرجت... لأدخن فقط."], ["منى", "الابنة", "خلاف على الميراث", "كنت في الصيدلية.", 1, "الإيصال معي."], ["طارق", "حفيد", "مشروع خاسر", "كنت في مكالمة.", 2, "زملائي شاهدوني."], ["سلوى", "العمة", "وعد قديم", "كنت نائمة.", 3, "الممرضة كانت بجانبي."]], "e": [["أثر حذاء", "طين تحت نافذة المكتب بعد المطر، مقاس 45، وهو مقاس خالد وحده.", 1], ["إيصال", "منى في الصيدلية 4:10.", 1], ["مكالمة مرئية", "طارق متصل من 3:50 إلى 4:40.", 1], ["دفتر الممرضة", "سلوى نائمة من 3:30 إلى 5:00.", 1], ["ظرف ممزق", "فارغ وبلا تاريخ.", 0]], "q": ["أب عمره 3 أضعاف ابنه ومجموع عمريهما 48. كم عمر الأب؟", "36", "قسّم 48 على 4."], "end": "خالد: أنكر خروجه، وأثره تحت النافذة بعد المطر."},
-{"t": "لؤلؤة السفينة", "intro": "اختفت لؤلؤة من مقصورة القبطان الساعة 2:00 أثناء العاصفة.", "who": 2, "s": [["مروان", "طباخ", "يريد ترك البحر", "كنت في المطبخ.", 1, "معي شاهدان."], ["عادل", "بحّار", "خصم من راتبه", "كنت على الدفة.", 2, "الدفتر بخطي."], ["فؤاد", "طبيب", "ديون قمار", "كنت أعالج سارة الساعة 2:00.", 0, "لعلي أخطأت الساعة."], ["سارة", "راكبة", "جامعة مجوهرات", "كنت مع زوجة القبطان.", 3, "بقيت معها ساعة."]], "e": [["دفتر العيادة", "علاج سارة انتهى 1:20.", 1], ["شهادة المطبخ", "بحّاران مع مروان من 1:30 إلى 2:30.", 1], ["دفتر الدفة", "عادل على الدفة، ووقّع القبطان بجانبه 2:00.", 1], ["شهادة الزوجة", "سارة معها من 1:30 إلى 2:30.", 1], ["مسحوق قفاز", "مسحوق قفاز طبي على درج اللؤلؤة.", 1]], "q": ["أكمل: 1، 4، 9، 16، 25، ؟", "36", "مربعات الأعداد."], "end": "فؤاد: ادعى علاج سارة 2:00 وكانت وقتها مع زوجة القبطان، ومسحوق القفاز طبي."}];
-const STAGES=["بداية التحقيق","أسرار مخفية","التحقيق المعقد","الأدلة المتشابكة","القضايا الغامضة","المحقق المحترف","القضايا المستحيلة","ليلة العاصفة","الملف الأسود","القضية الأخيرة"];
-const ROLES=["المحقق الرئيسي","محلل الأدلة","مسؤول الاستجواب","محلل الشيفرات","مسؤول التسلسل الزمني","المحقق الميداني","مسؤول الملاحظات","المراجع النهائي"];
-const DIFF=["سهل","متوسط","صعب","عبقري"],KEY="khafaya";
-let S={rooms:{},xp:0,done:{}},R=null,V="home";
-try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const $=id=>document.getElementById(id);
-const btn=(t,f,c="",d=false)=>`<button class="${c}" onclick="${f}" ${d?"disabled":""}>${t}</button>`;
-const open=i=>true;
-const rank=()=>["متدرب","محقق مبتدئ","محقق","محقق متقدم","خبير جنائي","رئيس المحققين","المحقق الأسطوري"][Math.min(6,Math.floor(S.xp/200))];
-const EX=[{"f": [["تقرير الشرطة", "لا كسر في الباب ولا النافذة. من دخل استعمل مفتاحًا."], ["مذكرة الدكتور", "«لم أعطِ مفتاحًا لضيوفي. اسألوا من صنع القفل»."]], "i": ["🔑 حلقة مفاتيح من الورشة", "✂️ مقص أعسر", "🧤 قفاز نسائي"], "r": ["ركّزوا على ثلاثة أشياء معًا: من معه مفتاح، ومن كان في الداخل، وأي يد قصّت الشريط.", "قرأت دفتر الورشة: النسخة الثالثة لم تُسجَّل مُسلَّمة لأحد.", "قبضة المقص عليها آثار إبهام بوضعية يد يسرى.", "القفاز نظيف بلا غبار معدن ولا أثر مقص، وقد يكون منسيًا.", "بين 9:00 و9:30 المطلوب شخص دخل بعد 9:00.", "صانع القفل قال إنه سلّم كل المفاتيح. قارنوا كلامه بدفتر الورشة."]}, {"f": [["بلاغ المتحف", "الكاميرا انقطعت 11:03 ضمن صيانة مجدولة."], ["تعليمات الحراسة", "البطاقات المنسية تُحفظ في خزانة الحارس."]], "i": ["💳 بطاقة دخول", "🔐 مفتاح خزانة", "✉️ رسالة تهديد بالشراء"], "r": ["صاحب البطاقة ليس بالضرورة من استعملها.", "قرأت التعليمات: لا أحد يفتح خزانة الأمانات إلا الحارس.", "على البطاقة بصمة قفاز قماشي من نوع قفازات الحراسة.", "المفتاح معلّق بسلسلة حزام ولا توجد منه نسخة.", "فُتح الباب 11:02، أي قبل الانقطاع بدقيقة.", "فارس يقول إنه لم يغادر مكتبه، ولا شاهد على ذلك."]}, {"f": [["مذكرة قائد القطار", "توقف واحد فقط، الساعة 1:15، ولدقائق قليلة."], ["مخطط القطار", "العربتان 1 و2 في المقدمة، وعربة الطعام في المؤخرة."]], "i": ["🎫 تذكرة مثقوبة", "🧾 فاتورة طعام", "⌚ صورة ساعة المحطة"], "r": ["ابحثوا عمّن يعرف شيئًا لا يمكن أن يعرفه من مكانه.", "قرأت محضر المحطة: كسر الساعة لم يُعلن للركاب.", "على مقبض العربة 1 بصمات قديمة كثيرة لا تكفي وحدها.", "التذكرة المثقوبة تخص العربة 2 ووقتها قبل التوقف بكثير.", "دانا ورامي لهما شاهد وقت التوقف.", "اسألوا أنفسكم: كيف رأى النائم الساعة المكسورة؟"]}, {"f": [["قانون المكتب", "الختم يُحفظ في الخزنة ولا يُفتح إلا أثناء المناوبة."], ["إفادة المحقق", "قول واحد فقط من الأربعة صادق."]], "i": ["🕯️ شمعة المكتب", "📜 خطاب إلغاء", "📒 دفتر المناوبة"], "r": ["جرّبوا كل مشتبه على أنه الفاعل وعدّوا الأقوال الصادقة.", "قرأت الدفتر: لا اسم ثانيًا في المناوبة المسائية.", "الشمع على الكم أحمر كشمع الختم، وشمعة المكتب بيضاء.", "خطاب يزن يدل على دافع، لا على أنه دخل الخزنة.", "الخزنة فُتحت مساءً، لا صباحًا.", "إن صدق قول «يزن أخذه» فاحسبوا كم قولًا آخر يصدق معه."]}, {"f": [["محضر القاعة", "الساعة المحطمة تشير إلى 10:10."], ["ملاحظة الصيانة", "طُلب ضبط ساعة القاعة ولم يأتِ أحد."]], "i": ["🎟️ تذكرة سينما", "📷 صورة كاميرا الشارع", "🕰️ عقرب ساعة"], "r": ["لا تثقوا بوقت الساعة قبل التأكد من دقتها.", "قرأت دفتر الساعاتي: الساعة متقدمة، لا متأخرة.", "زجاج الساعة مكسور من الخارج بضربة متعمدة.", "تذكرة السينما وقتها ينتهي قبل الكسر الحقيقي بمدة.", "احسبوا الوقت الحقيقي ثم ابحثوا من بلا شاهد وقتها.", "عمر متحمس جدًا لصورة 10:10. لماذا هذا الوقت بالذات؟"]}, {"f": [["نص الرسالة", "«ظننتم أنكم انتصرتم، لاكن الحساب قادم»."], ["سياسة الطباعة", "طابعة الطابق الثاني تحتاج بطاقة دخول للطابق."]], "i": ["🖨️ ورقة بخط باهت", "🪪 سجل البطاقات", "📝 مسودة شكوى"], "r": ["الفاعل يجمع: وصولًا للطابعة، ووقتًا مناسبًا، وأسلوب كتابة.", "قرأت الرسائل القديمة: واحد فقط يكتب «لاكن».", "الورقة عليها بصمات كثيرة من موظفي الطابق، فلا تحسم وحدها.", "المسودة بخط اليد ولم تُطبع على أي طابعة.", "الطباعة 6:05 مساءً. استبعدوا من خرج قبلها.", "مازن نفسه يقول إنه بلا بطاقة، والسجل يؤيده."]},
-{"f": [["نظام الثلاجة", "لا تُفتح إلا بالرمز."], ["تعميم", "الرمز يتغير مساءً ويُرسل لأصحاب البحث."]], "i": ["🧪 أنبوب فارغ", "📱 هاتف", "☕ كوب قهوة"], "r": ["ابدؤوا بمن يعرف الرمز.", "قرأت الرسالة: مستلمان فقط.", "بصمات الباب من الاستعمال اليومي لا تحسم.", "القهوة جافة منذ الصباح.", "الفتح 8:14، فمن كان مشغولًا وقتها؟", "لينا تقول إنها لم تعرف الرمز. تأكدوا."]},
-{"f": [["برنامج العرض", "الاستراحة 9:00 إلى 9:15."], ["تقرير العمال", "انسكب طلاء أخضر في المخزن 8:55."]], "i": ["🎟️ دفتر تذاكر", "👟 حذاء ملطخ", "🎨 علبة طلاء"], "r": ["من داس المخزن حمل أثره.", "الطلاء لم يجف قبل 9:15.", "سامي دهن الديكور أمس، فبصمته على العلبة طبيعية.", "أثر أخضر يتجه نحو شباك التذاكر.", "قارنوا آخر بيع بقول البائعة.", "اسألوا من يدّعي البيع حتى 9:15."]},
-{"f": [["نشرة الطقس", "بدأ المطر 4:00 وقبله الأرض جافة."], ["وصية شفهية", "الخريطة في درج المكتب."]], "i": ["👞 حذاء موحل", "🧾 إيصال صيدلية", "🗺️ ظرف"], "r": ["الطين لا يكون قبل المطر.", "المقاس 45 لا يناسب إلا واحدًا.", "بصمة الزجاج قد تكون من تنظيف الصباح.", "الأثر يبدأ من باب الحديقة.", "الأثر تكوّن بعد 4:00.", "من قال إنه لم يخرج؟"]},
-{"f": [["سجل العاصفة", "اشتدت الساعة 1:45."], ["تعليمات القبطان", "المقصورة لا تُقفل أثناء العاصفة."]], "i": ["🧤 قفاز طبي", "📒 دفتر العيادة", "☕ كأس"], "r": ["كل قول له ساعة، دققوها.", "الدفتر يعطي وقتًا آخر للعلاج.", "الطباخ قدّم الكأس للقبطان، فبصمته طبيعية.", "على الدرج مسحوق أبيض.", "قارنوا 1:20 مع 2:00.", "اسألوا الطبيب متى عالج."]}];
-const RN=["المحقق الرئيسي","قارئ الأدلة","ماخذ البصمات","المعاين الميداني","خبير الزمن","خبير الاستجواب","خبير الشيفرة","كاتب المحضر"];
-const PAGE={home:"مكتب التحقيقات",new:"غرفة فتح القضية",join:"باب الغرفة",old:"أرشيف القضايا",map:"خريطة المراحل",lobby:"غرفة الانتظار",pass:"ممر سري",vpass:"ممر سري",vote:"قاعة الاتهام",res:"قاعة الحقيقة"};
-const TABS=["غرفة التحقيق","غرفة الملفات","خزنة الأدلة","غرفة المتعلقات","غرفة الاستجواب","غرفة الشيفرة"];
-let tab=0;
-const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function deal(){if(!R||R.roles)return;const n=R.names.length,d=mix([...Array(Math.max(6,n)).keys()]);R.roles=mix(R.names.map((x,i)=>d.filter((r,j)=>j%n==i)));save()}
-const card=(r,c)=>`<div class="c role"><h3>🪪 ${RN[r]}</h3>${r<6?EX[R.c].r[r]:r==6?"تلميح اللغز: "+c.q[2]:"لخّص للجميع أقوال كل مشتبه قبل التصويت."}</div>`;
-const limit=()=>30*60000;
-function tick(){
- const e=$("clock");if(!e)return;
- if(!R||!R.end||!["pass","turn","talk"].includes(V)){e.textContent="";return}
- const s=Math.max(0,Math.ceil((R.end-Date.now())/1000));
- e.textContent=`⏳ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;e.className=s<=60?"low":"";
- if(!s&&R.net){R.end=0;R.over=true;tab=0;V="vote";draw();return}
- if(!s&&R.net){R.end=0;R.over=true;V="vote";tab=0;draw();return}
- if(!s){R.i=0;R.end=0;R.over=true;step("vpass");alert("خلص وقت القضية! يلا على التصويت")}}
-setInterval(tick,500);
-function go(v){V=v;save();draw();scrollTo(0,0)}
-function resume(code){R=S.rooms[code];go(R.step=="turn"?"pass":R.step=="vote"?"vpass":R.step)}
-function create(){
- const n=$("n").value.trim();if(!n)return alert("اكتب اسمك");
- let code;do code=String(Math.floor(100000+Math.random()*900000));while(S.rooms[code]);
- const max=+$("max").value;
- R=S.rooms[code]={code,max,c:+$("case").value,diff:+$("diff").value,names:[n],i:0,seen:[],asked:[],notes:[],solved:false,votes:[],step:max==1?"turn":"lobby"};
- go(R.step)}
-function join(){
- const r=S.rooms[$("code").value.trim()],n=$("n").value.trim();
- if(!r||r.step!="lobby")return alert("لا توجد غرفة منتظرة بهذا الرمز على هذا الجهاز");
- if(!n||r.names.includes(n)||r.names.length>=r.max)return alert("اكتب اسمًا غير مكرر، أو الغرفة ممتلئة");
- r.names.push(n);R=r;go("lobby")}
-const step=s=>{R.step=s;tab=0;go(s)};
-function next(){R.i++;if(R.i<R.names.length)step("pass");else{R.i=0;step("talk")}}
-function see(k){if(!R.seen.includes(k)){R.seen.push(k);save();draw()}}
-function ask(k){see(100+k);draw()}
-function puzzle(){
- if($("ans").value.trim().replace(/[أإآ]/g,"ا")!=CASES[R.c].q[1].replace(/[أإآ]/g,"ا"))return alert("ليست الإجابة");
- R.solved=true;save();draw()}
-function vote(){
- const s=document.querySelector("[name=s]:checked"),ev=[...document.querySelectorAll("[name=e]:checked")].map(x=>+x.value),why=$("why").value.trim();
- if(!s||!ev.length||!why)return alert("اختر المشتبه به ودليلًا واكتب تفسيرك");
- R.votes.push({s:+s.value,ev,why});R.i++;
- if(R.i<R.names.length)return step("vpass");
- finish()}
-function score(v){const c=CASES[R.c];return Math.round(Math.max(0,(v.s==c.who?100:0)+v.ev.reduce((a,k)=>a+(c.e[k][2]?25:-10),0))*(1+R.diff*.25))}
-function finish(){
- const right=R.votes.filter(v=>v.s==CASES[R.c].who).length,pct=Math.round(right/R.votes.length*100);
- R.bonus=0;
- if(pct>=60&&R.solved){if(!(S.done[R.c]>=60))R.bonus=50;S.xp+=Math.max(...R.votes.map(score))+R.bonus;S.done[R.c]=Math.max(S.done[R.c]||0,pct)}
- step("res")}
-const STORY=[
-["في التاسعة مساءً أقفل الدكتور باب مكتبه وبداخله مخطوطة نادرة، ثم نزل ليستقبل ضيوفه. عندما رجع 9:30 وجد الباب مقفلًا كما تركه، لكن المخطوطة اختفت.","في البيت أو حوله ذلك المساء: سالم أمين المكتبة، ليلى ابنة أخ الدكتور، ماجد صانع الأقفال، وهدى المساعدة.","اعرفوا مين دخل المكتب بدون ما يكسر القفل."],
-["في المتحف البحري لوحة ثمينة للميناء. الساعة 11:03 ليلًا انقطعت الكاميرا، وفي الصباح تبيّن أن المعلقة على الحائط نسخة مزيفة.","المشتبه بهم: فارس حارس الليل، نور المرممة، وليد جامع التحف، وسمر عاملة النظافة.","اعرفوا مين بدّل اللوحة."],
-["قطار ليلي مسافر، وفي العربة 1 حقيبة وثائق مهمة. توقف القطار مرة واحدة الساعة 1:15 في محطة الزيتون، وبعدها اختفت الوثائق.","على القطار: دانا الصحفية، كمال التاجر، رامي المضيف، وجود الطالبة.","اعرفوا مين كان قرب العربة 1 وقت التوقف وعم يخبي هالشي."],
-["ختم المحكّم، اللي بدونه ما بتمشي ولا ورقة، اختفى من الخزنة. المحقق متأكد أن واحدًا من أربعة أخذه، وأن قولًا واحدًا فقط من أقوالهم صادق.","الأربعة: سعاد الكاتبة، يزن المحاسب، ريم المحامية، وباسل الحاجب.","حلّلوا الأقوال والأدلة واعرفوا مين أخذ الختم."],
-["في دار المزادات اختفى عقد ثمين ليلة العرض. على أرض القاعة ساعة محطمة، عقاربها واقفة على 10:10، والكل فاكر أن السرقة صارت بهالوقت.","المشتبه بهم: تالا مديرة المزاد، عمر الوريث، هاني الطاهي، وسوسن خبيرة المجوهرات.","اعرفوا الوقت الحقيقي للسرقة، ومين ما إله شاهد وقتها."],
-["وصلت للمدير رسالة تهديد بدون توقيع، مطبوعة داخل الشركة. ما في كاميرا على الطابعة، بس الورقة نفسها وأسلوب الكتابة بيحكوا كثير.","أربعة موظفين زعلانين: مازن البائع، رنا المصممة، فادي المبرمج، وهبة من الموارد البشرية.","اعرفوا مين كتب الرسالة وطبعها."],
-["مختبر أبحاث، وفي ثلاجته عينة دواء ما إلها بديل. المسا اختفت.", "المشتبه بهم: نادر، لينا، أبو خالد، وديما.", "اعرفوا مين فتح الثلاجة."],
-["ليلة العرض، وبالاستراحة اختفى كأس الجائزة من المخزن.", "المشتبه بهم: جواد، رهف، سامي، ونادين.", "اعرفوا مين دخل المخزن."],
-["ببيت العيلة القديم خريطة أرض خبّاها الجد. بعد ما بلّش المطر اختفت.", "المشتبه بهم: خالد، منى، طارق، وسلوى.", "اعرفوا مين أخذها."],
-["سفينة بنص العاصفة، ولؤلؤة القبطان اختفت الساعة 2:00.", "على السفينة: مروان، عادل، فؤاد، وسارة.", "اعرفوا مين دخل المقصورة."]];
-const DOORS=[["🗂️","غرفة الملفات"],["🧾","خزنة الأدلة"],["🧳","غرفة المتعلقات"],["💡","غرفة الاستجواب"],["🔐","غرفة الشيفرة"]];
-const door=(ic,t,f,c="")=>btn(`<i>${ic}</i>${t}`,f,c);
-const story=()=>{const s=STORY[R.c];return `<div class="c story"><h3>شو صار؟</h3><p>${s[0]}</p><h3>مين كان موجود؟</h3><p>${s[1]}</p><h3>مهمتكم</h3><p>${s[2]}</p></div>`};
-function back(){if(["turn","talk"].includes(V)&&tab){tab=0;draw();scrollTo(0,0)}else{tab=0;go("home")}}
-function draw(){
- if(R&&["pass","turn","talk"].includes(V)){deal();if(!R.end&&!R.over){R.end=Date.now()+limit();save()}}
- const c=R&&CASES[R.c],solo=R&&R.max==1,inG=V=="turn"||V=="talk";let h="",title=PAGE[V]||"";
- document.documentElement.className=inG&&tab?"r"+tab:"";
- if(V=="home"){const last=Object.values(S.rooms).filter(r=>r.step!="res").pop();
-  h=`<div class="cover"><span class="stamp">سري للغاية</span><h1>كونان</h1><div class="muted" style="margin-top:8px">${rank()} • ${S.xp} نقطة خبرة</div></div>`
-  +(last?btn("▶ متابعة آخر قضية",`resume('${last.code}')`,"p"):"")
-  +`<div class="grid">${door("🕵️","اللعب الفردي","R=null;one=true;go('new')")}${door("👥","إنشاء غرفة","R=null;one=false;go('new')")}${door("🚪","دخول غرفة","go('join')")}${door("🗺️","خريطة المراحل","go('map')")}${door("🗄️","الغرف السابقة","go('old')","wide")}</div><a href="/" class="home-link">كل الألعاب</a>`}
- if(V=="new")h=`<div class="c"><h2>${one?"تحقيق فردي":"غرفة جديدة"}</h2><input id="n" maxlength="20" placeholder="اسمك">
-  <select id="max">${(one?[1]:[2,3,4,5,6,7,8]).map(n=>`<option value="${n}">عدد اللاعبين: ${n}</option>`).join("")}</select>
-  <select id="case">${CASES.map((x,i)=>open(i)?`<option value="${i}">${x.t}</option>`:"").join("")}</select>
-  <select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("ابدأ","create()","p")}</div>`;
- if(V=="join")h=`<div class="c"><h2>دخول غرفة</h2><p class="muted" style="margin-bottom:12px">الغرف محفوظة على هذا الهاتف فقط.</p><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","join()","p")}</div>`;
- if(V=="old")h=Object.values(S.rooms).map(r=>btn(`📁 ${CASES[r.c].t} - ${r.code}<br><small>${esc(r.names.join("، "))}</small>`,`resume('${r.code}')`)).join("")||`<div class="c muted">لا توجد غرف بعد.</div>`;
- if(V=="map"){const d=Object.keys(S.done).length;h=`<div class="c">التقدم ${Math.round(d/STAGES.length*100)}%<progress max="${STAGES.length}" value="${d}"></progress></div>`+STAGES.map((s,i)=>`<div class="c"><b>المرحلة ${i+1}: ${s}</b><br><span class="muted">${!CASES[i]?"قريبًا":CASES[i].t+(S.done[i]?" ✅":open(i)?" 🔓":" 🔒")}</span></div>`).join("")}
- if(V=="lobby")h=`<div class="c" style="text-align:center"><span class="muted">رمز الغرفة</span></div><div class="code">${R.code}</div>${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.names.length<R.max?btn("أضف لاعبًا من هذا الهاتف",`go('join');$('code').value='${R.code}'`):""}${btn("بدء اللعبة","step('pass')","p",R.names.length<2)}`;
- if(V=="pass"||V=="vpass")h=`<div class="cover"><span class="stamp">للعين فقط</span><h2 class="pass-name">مرّر الهاتف إلى</h2><div style="font-size:1.6rem;font-weight:800;color:var(--accent2);margin:12px 0">${esc(R.names[R.i])}</div></div>${btn("أنا "+esc(R.names[R.i])+"، جاهز",`step('${V=="pass"?"turn":"vote"}')`,"p")}`;
- if(inG){const x=EX[R.c],talk=V=="talk";title=tab?DOORS[tab-1][1]:talk?"طاولة النقاش":"غرفة التحقيق";
-  if(tab==0){h=`<h2>قضية: ${c.t}</h2>${story()}`
-   +(talk?`<div class="c">كل واحد يحكي شو عرف من دوره.<br><br>${R.names.map((n,i)=>`<b style="color:var(--accent2)">${esc(n)}</b>: ${R.roles[i].map(r=>RN[r]).join("، ")}`).join("<br>")}</div>`:`<h3 style="color:var(--accent2);margin:16px 0 8px">${esc(R.names[R.i])}، هذا دورك. احكيه للكل بالنقاش</h3>`+R.roles[R.i].map(r=>card(r,c)).join(""))
-   +`<div class="grid">${DOORS.map((d,k)=>door(d[0],d[1],`tab=${k+1};draw();scrollTo(0,0)`,k==4?"wide":"")).join("")}</div>`
-   +(talk?btn("إغلاق النقاش وبدء التصويت","step('vpass')","p"):`<textarea placeholder="ملاحظاتك الخاصة" oninput="R.notes[R.i]=this.value;save()">${esc(R.notes[R.i]||"")}</textarea>`+(solo?btn("قدّم اتهامك","step('vote')","p"):btn("خلصت، أخفِ الشاشة","next()","p")))}
-  if(tab==1)h=x.f.map(f=>`<details><summary>📁 ${f[0]}</summary><p>${f[1]}</p></details>`).join("");
-  if(tab==2)h=`<div class="c muted">افتحوا أكياس الأدلة. بعضها حاسم وبعضها للتمويه.</div>`+c.e.map((e,k)=>`<details ${R.seen.includes(k)?"open":""} ontoggle="if(this.open)see(${k})"><summary>دليل ${k+1}: ${e[0]}</summary><p>${e[1]}</p></details>`).join("");
-  if(tab==3)h=`<div class="grid">${x.i.map(t=>{const p=t.split(" ");return `<div class="c"><i>${p[0]}</i>${p.slice(1).join(" ")}</div>`}).join("")}</div>`;
-  if(tab==4)h=c.s.map((s,k)=>`<div class="c"><div class="face">${s[0][0]}</div><b style="color:var(--accent2)">${s[0]}</b><br><span class="muted">${s[1]}</span><p>الدافع المحتمل: ${s[2]}<br>قال: «${s[3]}»</p>${R.seen.includes(100+k)?`<p style="color:#e8c547">رده على المواجهة: «${s[5]}»</p>`:R.seen.includes(s[4])?btn("واجهه بالدليل",`ask(${k})`,"p"):`<small class="muted">افتح «${c.e[s[4]][0]}» بخزنة الأدلة حتى تواجهه.</small>`}</div>`).join("");
-  }
- if(V=="vote")h=`<h2>${esc(R.names[R.i])}، مين الفاعل؟</h2>${c.s.map((s,k)=>`<label class="c"><input type="radio" name="s" value="${k}">${s[0]} — <span class="muted">${s[1]}</span></label>`).join("")}<div class="c"><b style="color:var(--accent2)">أدلتك</b>${c.e.map((e,k)=>`<label style="margin:8px 0;display:block"><input type="checkbox" name="e" value="${k}">${e[0]}</label>`).join("")}</div><textarea id="why" placeholder="تفسيرك">${esc(R.notes[R.i]||"")}</textarea>${btn("أرسل التصويت","vote()","p")}`;
- if(V=="res")h=`<div class="cover"><span class="stamp">أُغلقت القضية</span><h2 style="color:var(--accent2);margin-top:16px">الفاعل: ${c.s[c.who][0]}</h2></div><div class="c">${c.end}</div>`+R.votes.map((v,i)=>({v,n:R.names[i],p:score(v)})).sort((a,b)=>b.p-a.p).map(x=>`<div class="c ${x.v.s==c.who?"score-high":""}"><b>${esc(x.n)}: ${x.p} نقطة</b><br>اتهم ${c.s[x.v.s][0]} (${x.v.s==c.who?"✅ صحيح":"❌ خطأ"})<br><span class="muted">${esc(x.v.why)}</span></div>`).join("")+(R.bonus?`<div class="c" style="border-color:var(--success);color:#5cff8d">مكافأة المرحلة: +50 نقطة</div>`:"");
- $("m").innerHTML=(V=="home"?"":`<div class="top">${btn("→","back()","back")}<b>${title}</b><span id="clock"></span></div>`)+h;tick()}
-let one=false;draw();
-</script>
-<script>
-RN.splice(0,8,"المحقق العام","جامع الأدلة","خبير البصمات","المعاين الميداني","خبير الزمن","خبير الاستجواب","خبير الشيفرة","كاتب المحضر");
-DOORS.push(["🔍","مختبر البصمات"],["⏱️","الخط الزمني"]);
-// الغرفة المسموحة لكل مهمة
-const ACCESS=[[1],[2],[6],[3],[7],[4],[5],[]];
-// لكل قضية: [مكان البصمة، رقم صاحبها]
-const PRINTS=[["مقبض باب المكتب",1],["زجاج قاعة العرض",2],["مقبض العربة 2",2],["خطاب الإلغاء",1],["زجاج خزانة العقد",3],["مسودة الشكوى",0],["باب الثلاجة",0],["علبة الطلاء",2],["زجاج النافذة",1],["كأس القبطان",0]];
+const app=document.getElementById('app'),back=document.getElementById('back');
+const $=s=>app.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let me=null,V=null,key='',busy=false,seq=0;
+try{me=JSON.parse(sessionStorage.getItem('luqta'))}catch(e){}
+const keep=()=>{try{me?sessionStorage.setItem('luqta',JSON.stringify(me)):sessionStorage.removeItem('luqta')}catch(e){}};
 
-deal=function(){
- if(!R||(R.roles&&R.v==2))return;
- const n=R.names.length,d=mix([...Array(Math.max(7,n)).keys()]);
- R.roles=R.names.map((x,i)=>d.filter((r,j)=>j%n==i));R.v=2;R.w=null;save()};
+/* أصوات ناعمة */
+let actx=null;
+function ensureAudio(){
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+}
+function tone(freq,dur=.14,type='sine',vol=.14,delay=0){
+  try{
+    ensureAudio();
+    const t=actx.currentTime+delay;
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(actx.destination);
+    o.start(t);o.stop(t+dur+.03);
+  }catch(e){}
+}
+const SFX={
+  click:()=>{tone(480,.06,'triangle',.09);tone(620,.05,'sine',.06,.03)},
+  join:()=>{tone(392,.1);tone(494,.1,null,.12,.07);tone(587,.16,null,.13,.14)},
+  hit:()=>{tone(740,.09,'sine',.1);tone(988,.14,'sine',.12,.07);tone(1175,.18,'sine',.09,.15)},
+  miss:()=>{tone(260,.14,'triangle',.08);tone(210,.18,'triangle',.06,.1)},
+  taken:()=>{tone(380,.1,'sine',.08);tone(300,.14,'sine',.06,.08)},
+  start:()=>{tone(440,.09);tone(554,.1,null,.1,.07);tone(659,.16,null,.12,.14)},
+  win:()=>{[523,659,784,988].forEach((f,i)=>tone(f,.22,'sine',.11,i*.11))},
+  next:()=>{tone(520,.07);tone(640,.09,null,.1,.06)}
+};
 
-const me=()=>V=="turn"?R.i:R.w;
-const allowed=()=>me()==null?[]:R.roles[me()].flatMap(r=>ACCESS[r]);
-function who(i){R.w=i;tab=0;save();draw();scrollTo(0,0)}
-function fpStep(s){R.fp=s;save();draw()}
-function match(k){
- if(k!=PRINTS[R.c][1])return alert("البصمة لا تطابق، دقق بالخطوط");
- R.fp=4;save();draw()}
-const print=k=>`<svg viewBox="0 0 80 100" width="80" height="100" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(${k*9-12}deg)">${[6,12,18,24,30].map((r,i)=>`<ellipse cx="${40+(k-1.5)*i}" cy="50" rx="${r}" ry="${r*1.35}" stroke-dasharray="${["40 4","9 3","22 8 3 8","60 14"][k]}"/>`).join("")}</svg>`;
-function lab(){
- const [place,k]=PRINTS[R.c],s=R.fp||0,c=CASES[R.c];
- let h=`<div class="c" style="text-align:center">المكان: ${place}<br>${s?print(k):"<p class='muted'>لا يظهر شيء بالعين</p>"}</div>`;
- if(s==0)h+=btn("🖌️ رش البودرة بالفرشاة","fpStep(1)","p");
- if(s==1)h+=btn("📎 ارفع البصمة بالشريط","fpStep(2)","p");
- if(s==2)h+=btn("🔎 قارنها بعدسة المكبر","fpStep(3)","p");
- if(s==3)h+=`<div class="c muted">اضغط البصمة المطابقة</div><div class="grid">${c.s.map((x,i)=>btn(print(i)+"<br>"+x[0],`match(${i})`)).join("")}</div>`;
- if(s==4)h+=`<div class="c" style="color:#5cff8d">✔ البصمة تعود إلى ${c.s[k][0]}. تثبت أنه لمس المكان، لا متى.</div>`;
- return h}
+async function call(act,body={}){
+  const n=++seq;
+  const res=await fetch('/api/l/'+act,{method:'POST',body:JSON.stringify({...me,...body,...(act==='start'?{seen:lqSeen()}:{})})});
+  const d=await res.json();
+  if(!res.ok)throw Object.assign(new Error(d.error),{s:res.status});
+  if(d.q){const l=lqSeen();if(!l.includes(d.q))try{localStorage.setItem('lq_seen',JSON.stringify([...l,d.q].slice(-40)))}catch(e){}}
+  if(d.phase&&n===seq){V=d;draw()}
+  return d;
+}
+const say=t=>{
+  const m=$('#msg');
+  if(m){m.style.opacity='0';m.style.transform='translateY(4px)';
+    setTimeout(()=>{m.textContent=t;m.style.opacity='1';m.style.transform='none'},80)}
+};
+const run=(act,body)=>call(act,body).catch(e=>say(e.message));
+function out(t){me=V=null;key='';keep();home();if(t)say(t)}
+back.onclick=()=>{SFX.click();if(!me){location.href='/';return}call('leave').catch(()=>{});out()};
 
-const baseDraw=draw;
-draw=function(){
- const inG=R&&(V=="turn"||V=="talk");
- if(inG){deal();if(tab&&!allowed().includes(tab))tab=0}
- baseDraw();
- if(!inG)return;
- const m=$("m"),c=CASES[R.c];
- if(tab==0){
-  const g=m.querySelector(".grid"),a=[...new Set(allowed())].sort();
-  if(V=="talk"){
-   let h=`<div class="c">مين ماسك الهاتف؟${R.names.map((n,i)=>btn(esc(n),`who(${i})`,i==R.w?"p":"")).join("")}</div>`;
-   if(R.w!=null)h+=R.roles[R.w].map(r=>card(r,c)).join("");
-   g.insertAdjacentHTML("beforebegin",h)}
-  g.innerHTML=a.map((t,i)=>door(DOORS[t-1][0],DOORS[t-1][1],`tab=${t};draw();scrollTo(0,0)`,i==a.length-1&&a.length%2?"wide":"")).join("");
- }
- let h="";
- if(tab==5)h=`<div class="c">${c.q[0]}${R.diff==0?"<br><small>تلميح: "+c.q[2]+"</small>":""}${R.solved?"<br><b>✔ انفتح القفل</b>":`<input id="ans" placeholder="الإجابة">${btn("تحقق","puzzle()")}`}</div>`;
- if(tab==6)h=lab();
- if(tab==7)h=c.e.filter(e=>/\d:\d\d|\d{1,2}:/.test(e[1])).map(e=>`<div class="c"><b>${e[0]}</b><br>${e[1]}</div>`).join("")||`<div class="c muted">لا توجد أوقات مسجلة بالأدلة.</div>`;
- m.insertAdjacentHTML("beforeend",h)};
+function home(){
+  const code=new URLSearchParams(location.search).get('code')||'';
+  app.innerHTML=`
+    <div class="hero fade-in">
+      <div class="logo-wrap">
+        <div class="logo-ring"></div>
+        <div class="logo-ring2"></div>
+        <div class="logo-core"><span>✨</span></div>
+      </div>
+      <h1>لُقطة</h1>
+      <p>اكتب الأجوبة قبل صحابك، وكل ما ندر الجواب زادت نقاطه</p>
+    </div>
+    <div class="card fade-in" style="animation-delay:.08s">
+      <input id="name" maxlength="14" placeholder="اسمك">
+      <button class="go" id="create">اعمل غرفة</button>
+      <input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الدعوة" value="${esc(code)}" style="margin-top:16px">
+      <button class="add" id="join">ادخل الغرفة</button>
+    </div>
+    <p id="msg"></p>`;
+  const enter=async act=>{
+    if(busy)return;busy=true;SFX.click();
+    try{
+      const d=await call(act,{name:$('#name').value,code:$('#code').value.trim()});
+      me={code:d.code,token:d.token};keep();SFX.join();await call('state');
+    }catch(e){say(e.message);SFX.miss()}
+    busy=false;
+  };
+  $('#create').onclick=()=>enter('create');
+  $('#join').onclick=()=>enter('join');
+}
 
-// يقبل الأرقام العربية
-puzzle=function(){
- const t=x=>x.trim().replace(/[أإآ]/g,"ا").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
- if(t($("ans").value)!=t(CASES[R.c].q[1]))return alert("ليست الإجابة");
- R.solved=true;save();draw()};
-draw();
-</script>
+function count(el,to){
+  const from=+el.dataset.v||0;if(el.dataset.t==to)return;el.dataset.t=to;
+  const t0=performance.now();
+  const step=t=>{
+    if(el.dataset.t!=to)return;
+    const p=Math.min(1,(t-t0)/1000),v=Math.round(from+(to-from)*(1-(1-p)**3));
+    el.dataset.v=el.textContent=v;
+    if(p<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
-<script id="khafaya-total-redesign-js">
-(function(){
- const atmos=document.getElementById('khAtmos');
- if(atmos){
-  for(let i=0;i<22;i++){
-   const p=document.createElement('i');p.className='particle';
-   p.style.setProperty('--x',(3+Math.random()*94)+'%');
-   p.style.setProperty('--y',(7+Math.random()*86)+'%');
-   p.style.setProperty('--t',(8+Math.random()*17)+'s');
-   p.style.setProperty('--d',(-Math.random()*18)+'s');
-   atmos.appendChild(p);
-  }
- }
- const priorDraw=draw;
- draw=function(){
-  priorDraw();
-  const caseIndex=(typeof R!=='undefined'&&R&&Number.isFinite(R.c))?R.c:0;
-  document.body.dataset.case=String(caseIndex%10);
-  const m=document.getElementById('m');
-  if(!m)return;
-  // A compact case-file strip makes each investigation feel like a distinct dossier.
-  if(R&&['turn','talk','vote','res'].includes(V)&&!m.querySelector('#khCaseBanner')){
-   const caseName=(CASES[R.c]&&CASES[R.c].t)||'ملف التحقيق';
-   const banner=document.createElement('div');banner.id='khCaseBanner';
-   banner.innerHTML='<b>ملف القضية</b><span>'+caseName+'</span><span>● سري</span>';
-   const top=m.querySelector('.top');
-   if(top)top.insertAdjacentElement('afterend',banner);else m.insertAdjacentElement('afterbegin',banner);
-  }
-  // Evidence drawers gain a clear interaction cue and a reveal animation.
-  m.querySelectorAll('details').forEach((d,i)=>{
-   d.style.animationDelay=(Math.min(i,8)*35)+'ms';
-   const s=d.querySelector('summary');
-   if(s&&!s.dataset.polished){s.dataset.polished='1';}
+function board(){
+  const box=$('#board');if(!box)return;
+  const old=new Map([...box.children].map(e=>[e.dataset.n,e.getBoundingClientRect().top]));
+  [...V.players].sort((a,b)=>b.score-a.score).forEach(p=>{
+    let e=[...box.children].find(x=>x.dataset.n===p.name);
+    if(!e){
+      e=document.createElement('div');e.className='step';e.dataset.n=p.name;
+      e.innerHTML=`<span>${esc(p.name)}</span><span class="plus"></span><span class="score">0</span>`;
+    }
+    box.append(e);e.classList.toggle('late',!p.online);
+    e.querySelector('.plus').textContent=p.gain?'+'+p.gain:'';
+    count(e.querySelector('.score'),p.score);
   });
-  m.querySelectorAll('.grid button').forEach((b,i)=>b.style.animationDelay=(i*45)+'ms');
-  const foot=document.createElement('div');
-  if(!m.querySelector('#khFootnote')){foot.id='khFootnote';foot.textContent='كونان  •  كل تفصيل قد يغيّر مجرى التحقيق';m.appendChild(foot);}
- };
- draw();
-})();
-</script>
+  [...box.children].forEach(e=>{
+    const y=old.get(e.dataset.n)-e.getBoundingClientRect().top;
+    if(y&&e.animate)e.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'});
+  });
+}
 
-<style>
-#m .kh-page{display:none}
-#m .kh-page.on{display:block;animation:khIn .32s ease both}
-@keyframes khIn{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
-#m.kh-paged{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.kh-bar{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;gap:6px;padding:6px;border-radius:18px;background:rgba(12,18,28,.94);border:1px solid #2a3a4c;backdrop-filter:blur(10px)}
-.kh-bar button{margin:0;flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
-.kh-bar button.on{background:linear-gradient(135deg,#f0d494,#c38c47);color:#14100a}
-#m .grid{gap:10px;margin:10px 0}
-#m .grid>button{min-height:68px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;margin:0;font-size:13px}
-#m .grid>button i{font-size:28px}
-#m .kh-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-#m .kh-row>.c{flex:0 0 86%;scroll-snap-align:start;margin:6px 0}
-#m .kh-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#m .kh-two>h2{grid-column:1/-1}
-#m .kh-two>.c{margin:0;padding:12px;font-size:14px;gap:8px}
-#m input[type=radio],#m input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
-#m .kh-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#m .kh-checks>b{grid-column:1/-1}
-#m .kh-checks>label{display:flex;align-items:center;gap:8px;margin:0!important;padding:14px 10px;border:1px solid #2a3a4c;border-radius:12px;font-size:14px}
-#m .kh-map{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#m .kh-map>.c{margin:0;padding:12px;font-size:13px}
-#m .kh-map>.c:first-child{grid-column:1/-1}
-@media(prefers-reduced-motion:reduce){#m .kh-page.on{animation:none}}
-</style>
-<script>
-(()=>{
-const pos={};let key="",list=[];
-function show(i){
- if(i<0||i>=list.length)return;pos[key]=i;
- list.forEach((p,k)=>p.el.classList.toggle("on",k==i));
- document.querySelectorAll(".kh-bar button").forEach((b,k)=>b.classList.toggle("on",k==i));
- scrollTo(0,0)}
-function paginate(){
- const m=$("m");document.querySelector(".kh-bar")?.remove();m.classList.remove("kh-paged");list=[];
- if(V=="map"){
-  const w=document.createElement("div");w.className="kh-map";
-  [...m.children].filter(e=>e.classList.contains("c")&&!e.textContent.includes("ملف القضية")).forEach(e=>w.appendChild(e));
-  m.appendChild(w);return}
- const inG=R&&(V=="turn"||V=="talk");
- const kids=[...m.children].filter(e=>!e.classList.contains("top")&&!e.textContent.trim().startsWith("ملف القضية"));
- let groups=[];
- if(V=="vote"){
-  const sus=kids.filter(e=>e.tagName=="H2"||e.matches("label.c"));
-  const ev=kids.filter(e=>e.matches("div.c")&&e.querySelector("[name=e]"));
-  ev.forEach(e=>e.classList.add("kh-checks"));
-  groups=[["المشتبه",sus,"kh-two"],["الأدلة",ev],["تصويتك",kids.filter(e=>!sus.includes(e)&&!ev.includes(e))]]}
- else if(inG&&tab==0){
-  const g=kids.findIndex(e=>e.classList.contains("grid")),s=kids.findIndex(e=>e.classList.contains("story"));
-  if(g<0||s<0)return;
-  groups=[["القصة",kids.slice(0,s+1)],[V=="talk"?"النقاش":"دورك",kids.slice(s+1,g)],["الغرف",[kids[g]]],[V=="talk"?"التصويت":"ملاحظاتي",kids.slice(g+1)]]}
- else if(inG&&tab==4)groups=kids.filter(e=>e.classList.contains("c")).map(e=>[e.querySelector("b")?.textContent||"مشتبه",[e]]);
- else return;
- groups=groups.filter(x=>x[1].length);if(groups.length<2)return;
- list=groups.map(([name,els,cls])=>{
-  const el=document.createElement("section");el.className="kh-page";
-  const box=document.createElement("div");if(cls)box.className=cls;el.appendChild(box);
-  const roles=els.filter(e=>e.classList.contains("role"));
-  els.forEach(e=>{
-   if(roles.length>1&&e==roles[0]){const row=document.createElement("div");row.className="kh-row";box.appendChild(row);roles.forEach(r=>row.appendChild(r))}
-   else if(!(roles.length>1&&roles.includes(e)))box.appendChild(e)});
-  m.appendChild(el);return{name,el}});
- const bar=document.createElement("nav");bar.className="kh-bar";
- list.forEach((p,i)=>{const b=document.createElement("button");b.textContent=p.name;b.onclick=()=>show(i);bar.appendChild(b)});
- document.body.appendChild(bar);m.classList.add("kh-paged");
- key=[V,tab,R.code,V=="talk"?R.w:R.i].join("-");show(Math.min(pos[key]||0,list.length-1))}
-const prev=draw;draw=function(){prev();paginate()};
-let x=0,y=0,skip=true;
-addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;skip=!!e.target.closest(".kh-row,textarea,input,.kh-bar")},{passive:true});
-addEventListener("touchend",e=>{
- const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
- if(skip||!list.length||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
- show(pos[key]+(dx>0?1:-1))},{passive:true});
-draw();
-})();
-</script>
-<script>
-CASES.push(...[{"t": "جريمة قتل: العشاء الأخير", "intro": "وُجد التاجر مقتولًا في مكتبه بعد العشاء، نحو 10:00 مساءً.", "who": 0, "s": [["سامر", "الشريك", "خلاف على المال", "غادرت 9:00 ولم أرجع.", 0, "رجعت... لأخذ هاتفي."], ["هالة", "الزوجة", "الميراث", "كنت عند الجيران.", 1, "اسألوهم."], ["نبيل", "السائق", "طرد وشيك", "كنت أعبئ الوقود.", 2, "معي الإيصال."], ["رشا", "السكرتيرة", "راتب متأخر", "كنت مسافرة.", 3, "راجعوا التذكرة."]], "e": [["كاميرا البوابة", "سيارة سامر رجعت 9:40.", 1], ["شهادة الجيران", "هالة عندهم من 9:30 إلى 10:30.", 1], ["إيصال الوقود", "نبيل في المحطة 9:45.", 1], ["تذكرة طيران", "رشا أقلعت 8:00.", 1], ["عقد ممزق", "عقد شراكة قرب المكتب.", 0]], "q": ["أكمل: 7، 14، 21، 28، ؟", "35", "نزيد 7."], "end": "سامر: قال إنه لم يرجع، والكاميرا رأت سيارته 9:40."}, {"t": "سرقة: ذهب العروس", "intro": "اختفى ذهب العروس من غرفتها أثناء الحفل نحو 11:00.", "who": 2, "s": [["دلال", "أخت العريس", "غيرة", "كنت على المسرح.", 0, "الكل رآني."], ["وسيم", "متعهد الطعام", "ديون", "كنت في المطبخ.", 1, "العمال معي."], ["زياد", "المصور", "محل مفلس", "صوّرت الرقص بلا توقف.", 2, "البطارية... فصلت."], ["أم فادي", "قريبة", "خلاف قديم", "غادرت 10:00.", 3, "السائق يشهد."]], "e": [["تسجيل الحفل", "انقطاع من 10:55 إلى 11:10.", 1], ["صور الضيوف", "دلال على المسرح طوال الوقت.", 1], ["شهادة العمال", "وسيم معهم من 10:30 إلى 11:30.", 1], ["تطبيق التوصيل", "أم فادي وصلت بيتها 10:25.", 1], ["علبة فارغة", "على الأرض.", 0]], "q": ["كم دقيقة بين 10:55 و11:10؟", "15", "ربع ساعة."], "end": "زياد: ادعى التصوير المتواصل والتسجيل منقطع وقت السرقة."}, {"t": "جريمة رعب: صرخة البيت المهجور", "intro": "كل ليلة 12:00 تُسمع صرخة، وصاحبة البيت تريد بيعه خوفًا. من يخيفها؟", "who": 1, "s": [["أبو ماهر", "الجار", "خلاف على السور", "أنام من 10:00.", 0, "زوجتي تشهد."], ["عصام", "السمسار", "شراء البيت بثمن بخس", "لم أدخل البيت قط.", 1, "دخلت... للمعاينة."], ["لمى", "ابنة الأخت", "تريد السكن فيه", "كنت في الجامعة.", 2, "عندي سجل السكن."], ["حمدي", "الحارس", "راتب قليل", "رأيت شبحًا بعيني.", 3, "خفت فقط."]], "e": [["سماعة مخفية", "في السقف، تعمل من هاتف واحد.", 1], ["سجل الاقتران", "السماعة مربوطة بهاتف عصام.", 1], ["سكن الجامعة", "لمى دخلت 9:00 ولم تخرج.", 1], ["ملاءة بيضاء", "قديمة ومغبرة.", 0], ["فاتورة", "عصام اشترى السماعة قبل أسبوع.", 1]], "q": ["أكمل: 1، 3، 9، 27، ؟", "81", "اضرب في 3."], "end": "عصام: السماعة سماعته ومربوطة بهاتفه ليرخّص البيت."}, {"t": "جريمة شنق: حبل المخزن", "intro": "وُجد صاحب المخزن مشنوقًا، والطبيب الشرعي أكد أنها جريمة قتل نحو 8:20.", "who": 3, "s": [["جلال", "العامل", "إهانة", "خرجت 7:00.", 0, "الحافلة تشهد."], ["مها", "المورّدة", "دين قديم", "كنت في اجتماع.", 1, "المحضر موقّع."], ["شادي", "ابن الأخ", "الإرث", "كنت في النادي.", 2, "راجعوا الدخول."], ["منير", "المحاسب", "اختلاس", "بقيت في بيتي طوال المساء.", 3, "بطاقتي؟ ربما سُرقت."]], "e": [["سجل الباب", "بطاقة منير فتحت المخزن 8:12.", 1], ["تذكرة حافلة", "جلال بعيد من 7:10 إلى 9:00.", 1], ["محضر اجتماع", "مها حاضرة من 8:00 إلى 9:00.", 1], ["سجل النادي", "شادي من 7:45 إلى 9:30.", 1], ["دفتر الحسابات", "مبالغ ناقصة بخط منير.", 1]], "q": ["كم دقيقة بين 7:45 و9:30؟", "105", "ساعة وثلاثة أرباع."], "end": "منير: بطاقته فتحت المخزن وقت الجريمة، والباقون لهم شهود."}, {"t": "جريمة غرق: مسبح الفندق", "intro": "وُجد نزيل غريقًا في المسبح نحو 11:30، والإغلاق 10:00.", "who": 0, "s": [["رائد", "مدرب السباحة", "ابتزاز", "غادرت 10:00.", 0, "رجعت لأقفل فقط."], ["سهى", "موظفة الاستقبال", "شكوى ضدها", "لم أترك مكتبي.", 1, "الكاميرا أمامي."], ["بسام", "صديق النزيل", "دين", "كنت نائمًا.", 2, "المفتاح الإلكتروني يثبت."], ["غادة", "عاملة المقهى", "لا دافع ظاهر", "أغلقت 10:30.", 3, "زميلتي أوصلتني."]], "e": [["سجل المسبح", "بطاقة رائد 11:25.", 1], ["خزانة المدرب", "ملابس مبللة.", 1], ["كاميرا الاستقبال", "سهى في مكانها من 10:00 إلى 12:00.", 1], ["قفل الغرفة", "باب بسام لم يُفتح من 10:15 حتى الصباح.", 1], ["سيارة أجرة", "غادة وصلت بيتها 10:50.", 1]], "q": ["أكمل: 100، 90، 81، 73، ؟", "66", "ننقص 10 ثم 9 ثم 8."], "end": "رائد: بطاقته عند المسبح 11:25 وملابسه مبللة."}, {"t": "جريمة قطع يد: الصائغ", "intro": "هوجم الصائغ 9:15 وقُطعت يده، وهو في المستشفى. من الفاعل؟", "who": 1, "s": [["فهد", "منافس", "الزبائن", "كنت في صلاة جنازة.", 0, "مئة شاهد."], ["طلال", "صبي المحل السابق", "طُرد ظلمًا كما يقول", "كنت خارج البلدة.", 1, "التذكرة... لم أستعملها."], ["ناصر", "زبون", "خاتم مغشوش", "كنت في المحكمة.", 2, "المحضر موجود."], ["ريما", "جارة المحل", "خلاف على الإيجار", "كنت مع أطفالي.", 3, "المدرسة تشهد."]], "e": [["تذكرة سفر", "تذكرة طلال لم تُستعمل.", 1], ["شهود الجنازة", "فهد هناك من 8:45 إلى 10:00.", 1], ["محضر المحكمة", "ناصر حاضر 9:00 حتى 10:00.", 1], ["اجتماع المدرسة", "ريما فيه من 8:30 إلى 9:45.", 1], ["مفتاح قديم", "مفتاح المحل لم يُسترد من طلال.", 1]], "q": ["رقم من خانتين مجموعهما 9 والعشرات ضعف الآحاد.", "63", "6 و3."], "end": "طلال: تذكرته لم تُستعمل ومعه مفتاح، والباقون لهم شهود."}]);
-STORY.push(...[["وُجد التاجر مقتولًا في مكتبه بعد العشاء، نحو 10:00 مساءً.", "المشتبه بهم: سامر (الشريك)، هالة (الزوجة)، نبيل (السائق)، رشا (السكرتيرة).", "اجمعوا الأدلة واعرفوا الفاعل."], ["اختفى ذهب العروس من غرفتها أثناء الحفل نحو 11:00.", "المشتبه بهم: دلال (أخت العريس)، وسيم (متعهد الطعام)، زياد (المصور)، أم فادي (قريبة).", "اجمعوا الأدلة واعرفوا الفاعل."], ["كل ليلة 12:00 تُسمع صرخة، وصاحبة البيت تريد بيعه خوفًا. من يخيفها؟", "المشتبه بهم: أبو ماهر (الجار)، عصام (السمسار)، لمى (ابنة الأخت)، حمدي (الحارس).", "اجمعوا الأدلة واعرفوا الفاعل."], ["وُجد صاحب المخزن مشنوقًا، والطبيب الشرعي أكد أنها جريمة قتل نحو 8:20.", "المشتبه بهم: جلال (العامل)، مها (المورّدة)، شادي (ابن الأخ)، منير (المحاسب).", "اجمعوا الأدلة واعرفوا الفاعل."], ["وُجد نزيل غريقًا في المسبح نحو 11:30، والإغلاق 10:00.", "المشتبه بهم: رائد (مدرب السباحة)، سهى (موظفة الاستقبال)، بسام (صديق النزيل)، غادة (عاملة المقهى).", "اجمعوا الأدلة واعرفوا الفاعل."], ["هوجم الصائغ 9:15 وقُطعت يده، وهو في المستشفى. من الفاعل؟", "المشتبه بهم: فهد (منافس)، طلال (صبي المحل السابق)، ناصر (زبون)، ريما (جارة المحل).", "اجمعوا الأدلة واعرفوا الفاعل."]]);
-EX.push(...[{"f": [["البلاغ", "وُجد التاجر مقتولًا في مكتبه بعد العشاء، نحو 10:00 مساءً."], ["ملاحظة المحقق", "طابقوا كل قول مع دليل ووقت."]], "i": ["📱 هاتف", "🔑 مفتاح", "🧾 إيصال"], "r": ["اكتبوا وقت الجريمة وقارنوا كل قول به.", "من له شاهد مستقل وقت الجريمة يُستبعد.", "البصمة تثبت اللمس لا وقته.", "افحصوا ما تُرك في المكان.", "رتبوا الأوقات قبل الاتهام.", "اسألوا كل مشتبه: من رآك؟"]}, {"f": [["البلاغ", "اختفى ذهب العروس من غرفتها أثناء الحفل نحو 11:00."], ["ملاحظة المحقق", "طابقوا كل قول مع دليل ووقت."]], "i": ["📱 هاتف", "🔑 مفتاح", "🧾 إيصال"], "r": ["اكتبوا وقت الجريمة وقارنوا كل قول به.", "من له شاهد مستقل وقت الجريمة يُستبعد.", "البصمة تثبت اللمس لا وقته.", "افحصوا ما تُرك في المكان.", "رتبوا الأوقات قبل الاتهام.", "اسألوا كل مشتبه: من رآك؟"]}, {"f": [["البلاغ", "كل ليلة 12:00 تُسمع صرخة، وصاحبة البيت تريد بيعه خوفًا. من يخيفها؟"], ["ملاحظة المحقق", "طابقوا كل قول مع دليل ووقت."]], "i": ["📱 هاتف", "🔑 مفتاح", "🧾 إيصال"], "r": ["اكتبوا وقت الجريمة وقارنوا كل قول به.", "من له شاهد مستقل وقت الجريمة يُستبعد.", "البصمة تثبت اللمس لا وقته.", "افحصوا ما تُرك في المكان.", "رتبوا الأوقات قبل الاتهام.", "اسألوا كل مشتبه: من رآك؟"]}, {"f": [["البلاغ", "وُجد صاحب المخزن مشنوقًا، والطبيب الشرعي أكد أنها جريمة قتل نحو 8:20."], ["ملاحظة المحقق", "طابقوا كل قول مع دليل ووقت."]], "i": ["📱 هاتف", "🔑 مفتاح", "🧾 إيصال"], "r": ["اكتبوا وقت الجريمة وقارنوا كل قول به.", "من له شاهد مستقل وقت الجريمة يُستبعد.", "البصمة تثبت اللمس لا وقته.", "افحصوا ما تُرك في المكان.", "رتبوا الأوقات قبل الاتهام.", "اسألوا كل مشتبه: من رآك؟"]}, {"f": [["البلاغ", "وُجد نزيل غريقًا في المسبح نحو 11:30، والإغلاق 10:00."], ["ملاحظة المحقق", "طابقوا كل قول مع دليل ووقت."]], "i": ["📱 هاتف", "🔑 مفتاح", "🧾 إيصال"], "r": ["اكتبوا وقت الجريمة وقارنوا كل قول به.", "من له شاهد مستقل وقت الجريمة يُستبعد.", "البصمة تثبت اللمس لا وقته.", "افحصوا ما تُرك في المكان.", "رتبوا الأوقات قبل الاتهام.", "اسألوا كل مشتبه: من رآك؟"]}, {"f": [["البلاغ", "هوجم الصائغ 9:15 وقُطعت يده، وهو في المستشفى. من الفاعل؟"], ["ملاحظة المحقق", "طابقوا كل قول مع دليل ووقت."]], "i": ["📱 هاتف", "🔑 مفتاح", "🧾 إيصال"], "r": ["اكتبوا وقت الجريمة وقارنوا كل قول به.", "من له شاهد مستقل وقت الجريمة يُستبعد.", "البصمة تثبت اللمس لا وقته.", "افحصوا ما تُرك في المكان.", "رتبوا الأوقات قبل الاتهام.", "اسألوا كل مشتبه: من رآك؟"]}]);
-PRINTS.push(...[["مقبض المكتب", 1], ["علبة الذهب", 0], ["ملاءة بيضاء", 3], ["دفتر الحسابات", 1], ["حافة المسبح", 2], ["قفل المحل", 2]]);
-STAGES.push(...["جريمة قتل", "سرقة", "جريمة رعب", "جريمة شنق", "جريمة غرق", "جريمة قطع يد"]);
-draw();
-</script>
-<style>html,body{touch-action:pan-x pan-y}input,textarea,select{font-size:16px!important}</style>
-<script>
-["gesturestart","gesturechange","gestureend","dblclick"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-</script>
-<script>
-(()=>{
-let N=null,timer=0,ver=0,busy=false;
-const KEYN="kh_net",saved=()=>{try{return JSON.parse(localStorage.getItem(KEYN))||{}}catch(e){return{}}};
-const link=()=>location.origin+location.pathname+"?room="+N.code;
-async function api(a,d={}){
- const r=await fetch("/api/k",{method:"POST",body:JSON.stringify({a,code:N&&N.code,token:N&&N.token,...d})});
- const j=await r.json();if(!r.ok)throw Error(j.error);return j}
-async function send(a,d){try{apply(await api(a,d))}catch(e){alert(e.message||"انقطع الاتصال")}}
-function apply(j){
- const first=!N||!R||!R.net;N={code:j.code,token:j.token};
- const s=saved();s[j.code]=j.token;try{localStorage.setItem(KEYN,JSON.stringify(s))}catch(e){}
- if(!first&&j.v<ver)return;
- const changed=first||j.v!=ver,old=first?{}:R,was=V;
- R={net:true,code:j.code,me:j.me,c:j.c,diff:j.diff,max:j.max,names:j.names,roles:j.roles,v:2,seen:j.seen,asked:[],solved:j.solved,step:j.step,voted:j.voted,
-  votes:j.votes.filter(Boolean),i:j.me,w:j.me,notes:old.notes||[],fp:old.fp||0,end:j.step=="play"?Date.now()+j.left:0,over:j.left==0};
- if(j.step=="res")R.names=j.names.filter((x,i)=>j.votes[i]);
- let v=j.step=="lobby"?"onlobby":j.step=="res"?"res":j.voted[j.me]?"onwait":(was=="vote"||(j.left==0))?"vote":"turn";
- if(v!=was){tab=0;V=v;draw();scrollTo(0,0)}
- else if(changed){
-  const busyInput=document.activeElement&&document.activeElement.matches("input,textarea");
-  if(v!="vote"&&!busyInput)draw();else if(busyInput)return}
- ver=j.v}
-function poll(){clearInterval(timer);timer=setInterval(async()=>{
- if(!R||!R.net||busy)return;busy=true;
- try{apply(await api("get"))}catch(e){}busy=false},2000)}
-window.onNew=()=>{R=null;go("onnew")};
-window.onJoinPage=(c="")=>{R=null;go("onjoin");$("code").value=c};
-window.onCreate=async()=>{try{N=null;const j=await api("create",{name:$("n").value,c:+$("case").value,diff:+$("diff").value});R=null;ver=0;apply(j);poll()}catch(e){alert(e.message||"تعذر الاتصال")}};
-window.onJoin=async()=>{try{const code=$("code").value.trim();N={code,token:saved()[code]};const j=await api("join",{name:$("n").value});R=null;ver=0;apply(j);poll()}catch(e){N=null;alert(e.message||"تعذر الاتصال")}};
-window.onStart=()=>send("start");
-window.onEnd=()=>send("end");
-window.onShare=async()=>{try{if(navigator.share)await navigator.share({title:"كونان",url:link()});else{await navigator.clipboard.writeText(link());alert("انتسخ الرابط")}}catch(e){}};
-const oSee=see;see=function(k){const had=R.seen.includes(k);oSee(k);if(R.net&&!had)send("see",{k})};
-const oPuz=puzzle;puzzle=function(){oPuz();if(R.net&&R.solved)send("solve")};
-const oVote=vote;vote=function(){
- if(!R.net)return oVote();
- const s=document.querySelector("[name=s]:checked"),ev=[...document.querySelectorAll("[name=e]:checked")].map(x=>+x.value),why=$("why").value.trim();
- if(!s||!ev.length||!why)return alert("اختر المشتبه به ودليلًا واكتب تفسيرك");
- document.activeElement.blur();send("vote",{s:+s.value,ev,why})};
-const oNext=next;next=function(){if(!R.net)return oNext();tab=0;V="vote";draw();scrollTo(0,0)};
-const oBack=back;back=function(){
- if(!R||!R.net)return oBack();
- if(V=="turn"&&tab){tab=0;draw()}else if(V=="vote"&&R.end>Date.now()){V="turn";draw()}
- else{clearInterval(timer);R=null;go("home")}};
-const oDraw=draw;draw=function(){
- oDraw();const m=$("m");
- if(V=="home")m.querySelectorAll(".grid button").forEach(b=>{
-  if(b.textContent.includes("إنشاء غرفة"))b.onclick=onNew;
-  if(b.textContent.includes("دخول غرفة"))b.onclick=()=>onJoinPage()});
- let h="";
- if(V=="onnew")h=`<div class="c"><h2>غرفة أونلاين</h2><input id="n" maxlength="20" placeholder="اسمك"><select id="case">${CASES.map((x,i)=>`<option value="${i}">${x.t}</option>`).join("")}</select><select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("أنشئ الغرفة","onCreate()","p")}</div>`;
- if(V=="onjoin")h=`<div class="c"><h2>دخول غرفة</h2><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","onJoin()","p")}</div>`;
- if(V=="onlobby")h=`<div class="code">${R.code}</div>${btn("📤 شارك رابط الدعوة","onShare()","p")}${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.me==0?btn("بدء اللعبة","onStart()","p",R.names.length<2):"<div class='c muted'>بانتظار صاحب الغرفة…</div>"}`;
- if(V=="onwait")h=`<div class="c">بانتظار تصويت الباقين</div>${R.names.map((n,i)=>`<div class="c">${R.voted[i]?"✅":"⏳"} ${esc(n)}</div>`).join("")}${R.me==0?btn("أظهر النتيجة بدون المتأخرين","onEnd()"):""}`;
- m.insertAdjacentHTML("beforeend",h)};
-const q=new URLSearchParams(location.search).get("room");
-if(q&&/^\d{6}$/.test(q)){
- if(saved()[q]){N={code:q,token:saved()[q]};api("get").then(j=>{R=null;ver=0;apply(j);poll()}).catch(()=>{N=null;onJoinPage(q)})}
- else onJoinPage(q)}
-else draw();
-})();
-</script>
-<script>
-(()=>{
-Object.assign(PAGE,{onl:"لعب أونلاين",olobby:"غرفة الانتظار",wait:"بانتظار الباقين"});
-let net=null,busy=false,mode="create";
-const q=new URLSearchParams(location.search).get("room");
-const load=()=>{try{return JSON.parse(localStorage.getItem("kh_net"))}catch(e){return null}};
-const api=async b=>{
- const r=await fetch("/kh/api",{method:"POST",body:JSON.stringify({...net,...b})}),d=await r.json();
- if(d.error)throw Error(d.error);return d};
-function apply(d,force){
- const same=R&&R.net&&R.code==d.code;
- const view=d.step=="lobby"?"olobby":d.step=="res"?"res":d.voted?"wait":V=="vote"?"vote":"turn";
- if(!force&&same&&R.ver==d.ver&&view==V)return;
- const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
- if(!force&&same&&view==V&&(V=="vote"||typing))return;
- if(view!=V)tab=0;
- R={notes:same?R.notes:[],fp:same?R.fp:0,...d,net:true,w:d.i,v:2,max:8,over:!d.left,end:d.step=="play"&&d.left?Date.now()+d.left:0};
- V=view;draw()}
-async function act(b){
- try{const d=await api(b);net={code:d.code,token:d.token};
-  try{localStorage.setItem("kh_net",JSON.stringify(net))}catch(e){}
-  apply(d,!["see","solve"].includes(b.a))}
- catch(e){alert(e.message||"تعذر الاتصال بالسيرفر")}}
-setInterval(async()=>{
- if(!net||!R?.net||R.step=="res"||busy)return;busy=true;
- try{const code=net.code,d=await api({a:"get"});if(R?.net&&R.code==code)apply(d)}catch(e){}
- busy=false},1500);
-window.onl=m=>{mode=m;R=null;tab=0;V="onl";draw()};
-window.okCreate=()=>{net={};act({a:"create",name:$("n").value,c:+$("case").value,diff:+$("diff").value})};
-window.okJoin=()=>{net={};act({a:"join",code:$("code").value.trim(),name:$("n").value})};
-window.okStart=()=>act({a:"start"});
-window.okEnd=()=>act({a:"end"});
-window.share=()=>{
- const url=location.origin+location.pathname+"?room="+R.code;
- if(navigator.share)navigator.share({title:"كونان",text:"تعال حقق معنا",url}).catch(()=>{});
- else navigator.clipboard.writeText(url).then(()=>alert("انتسخ الرابط")).catch(()=>prompt("انسخ الرابط",url))};
-const oSee=see,oPuz=puzzle,oVote=vote,oNext=next,oBack=back;
-see=k=>{if(!R.net)return oSee(k);if(!R.seen.includes(k)){R.seen.push(k);draw();act({a:"see",k})}};
-puzzle=()=>{oPuz();if(R.net&&R.solved)act({a:"solve"})};
-next=()=>{if(!R.net)return oNext();V="vote";tab=0;draw();scrollTo(0,0)};
-vote=()=>{if(!R.net)return oVote();
- const s=document.querySelector("[name=s]:checked"),ev=[...document.querySelectorAll("[name=e]:checked")].map(x=>+x.value),why=$("why").value.trim();
- if(!s||!ev.length||!why)return alert("اختر المشتبه به ودليلًا واكتب تفسيرك");
- act({a:"vote",s:+s.value,ev,why})};
-back=()=>{
- if(!R?.net&&V!="onl")return oBack();
- if(tab){tab=0;draw()}else if(V=="vote"){V="turn";draw()}else{R=null;V="home";draw()}};
-const prev=draw;
-draw=function(){
- prev();const m=$("m"),add=h=>m.insertAdjacentHTML("beforeend",h);
- if(V=="home"){
-  m.querySelectorAll(".grid button").forEach(b=>{const f=b.getAttribute("onclick")||"";
-   if(f.includes("one=false"))b.setAttribute("onclick","onl('create')");
-   if(f.includes("go('join')"))b.setAttribute("onclick","onl('join')")});
-  const s=load();if(s?.code)add(btn("▶ رجوع للغرفة "+esc(s.code),"resumeNet()"))}
- if(V=="onl")add(`<div class="c"><h2>${mode=="create"?"غرفة أونلاين":"دخول غرفة"}</h2><input id="n" maxlength="20" placeholder="اسمك">`+(mode=="create"
-  ?`<select id="case">${CASES.map((x,i)=>`<option value="${i}">${x.t}</option>`).join("")}</select><select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("أنشئ الغرفة","okCreate()","p")}`
-  :`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" value="${esc(q||"")}">${btn("انضم","okJoin()","p")}`)+`</div>`);
- if(V=="olobby")add(`<div class="code">${R.code}</div>${btn("📤 شارك رابط الدعوة","share()","p")}${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.i==0?btn("بدء اللعبة","okStart()","p",R.names.length<2):"<div class='c muted'>بانتظار صاحب الغرفة</div>"}`);
- if(V=="wait")add(`<div class="c">وصل تصويتك. صوّت ${R.count} من ${R.names.length}.</div>${R.i==0?btn("أنهِ التصويت وأظهر النتيجة","okEnd()"):""}`);
- if(R?.net&&V=="turn")m.querySelectorAll('[onclick="next()"]').forEach(b=>b.textContent="قدّم اتهامك")};
-window.resumeNet=()=>{net=load();act({a:"get"})};
-const saved=load();
-if(q){if(saved?.code==q)resumeNet();else onl("join")}else draw();
-})();
+function build(){
+  const p=V.phase;
+  if(p==='lobby'){
+    app.innerHTML=`
+      <p class="fade-in" style="text-align:center;color:var(--muted)">رمز الدعوة</p>
+      <p class="big code fade-in">${V.code}</p>
+      <button class="add fade-in" id="share">انسخ رابط الدعوة</button>
+      <div id="board" class="fade-in"></div>
+      <button class="go fade-in" id="start">يلا نلعب</button>
+      <p id="msg"></p>`;
+  }else if(p==='over'){
+    app.innerHTML=`
+      <h2 id="win" class="fade-in"></h2>
+      <div id="board" class="fade-in"></div>
+      <button class="go fade-in" id="start">لعبة جديدة</button>
+      <p id="msg"></p>`;
+    SFX.win();
+  }else{
+    app.innerHTML=`
+      <p class="fade-in" style="text-align:center;color:var(--muted)">السؤال ${V.round} من ${V.rounds}</p>
+      <h2 class="fade-in">${esc(V.q)}</h2>
+      <div id="slots" class="fade-in">${V.slots.map((_,i)=>`<div class="step"><span class="num">${i+1}</span></div>`).join('')}</div>
+      <div class="bar">
+        <p id="msg"></p>
+        <div id="write">
+          <input id="a" autocomplete="off" enterkeyhint="send" placeholder="اكتب جواب">
+          <button class="go" id="send">ابعت</button>
+        </div>
+        <button class="add" id="reveal">اكشف الباقي</button>
+        <button class="go" id="next">${V.round===V.rounds?'شوفوا الفائز':'السؤال التالي'}</button>
+      </div>
+      <div class="card" id="board"></div>`;
+  }
+  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+  on('start',()=>{SFX.start();run('start')});
+  on('reveal',()=>{if(confirm('تكشف كل الأجوبة وتنهي الجولة؟')){SFX.next();run('reveal',{r:V.round})}});
+  on('next',()=>{SFX.next();run('next',{r:V.round})});
+  on('share',()=>{
+    SFX.click();
+    const u=location.origin+'/luqta?code='+V.code;
+    navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>say('انتسخ الرابط'));
+  });
+  const a=$('#a');
+  if(a){
+    const send=async()=>{
+      const text=a.value.trim();if(!text)return;a.value='';a.focus();
+      try{
+        const d=await call('guess',{text,r:V.round});
+        const msg={hit:'لقطتها!',taken:'سبقك حدا عليها',miss:'مش بالقائمة'}[d.result];
+        say(msg);
+        if(d.result==='hit')SFX.hit();
+        else if(d.result==='taken')SFX.taken();
+        else SFX.miss();
+      }catch(e){say(e.message);SFX.miss()}
+    };
+    on('send',()=>{SFX.click();send()});
+    a.onkeydown=e=>{if(e.key==='Enter'){SFX.click();send()}};
+  }
+  scrollTo({top:0,behavior:'smooth'});
+}
+
+function draw(){
+  if(!me)return;
+  const k=V.phase==='lobby'||V.phase==='over'?V.phase:'r'+V.round;
+  if(k!==key){key=k;build()}
+  const show=(id,x)=>{const e=$('#'+id);if(e)e.hidden=!x};
+  show('start',V.leader);show('reveal',V.leader&&V.phase==='play');show('next',V.leader&&V.phase==='done');show('write',V.phase==='play');
+  V.slots.forEach((s,i)=>{
+    const e=$('#slots')?.children[i];if(!e)return;
+    const sig=s.text+'|'+s.by;if(e.dataset.s===sig)return;e.dataset.s=sig;
+    e.innerHTML=`<span class="num">${i+1}</span>`+(s.text?`<span class="${s.by?'':'late'}">${esc(s.text)}</span><span class="who">${esc(s.by)}</span>`:'<span class="blank"></span>');
+    e.classList.toggle('hit',!!s.by);if(s.by)e.classList.add('pop');
+  });
+  if(V.phase==='over'){
+    const top=Math.max(...V.players.map(p=>p.score));
+    $('#win').textContent='الفوز لـ '+V.players.filter(p=>p.score===top).map(p=>p.name).join(' و ');
+  }
+  board();
+}
+
+async function poll(){
+  if(me&&!busy)await call('state').catch(e=>{if(e.s===404||e.s===403)out(e.message)});
+  setTimeout(poll,1200);
+}
+home();poll();
+function lqSeen(){try{return JSON.parse(localStorage.getItem('lq_seen'))||[]}catch(e){return[]}}
 </script>
 </body>
-</html> 
+</html>
