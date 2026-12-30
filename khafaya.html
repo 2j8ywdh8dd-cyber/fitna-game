@@ -383,8 +383,158 @@ small{color:var(--muted);font-size:.85em}
 /* Result score */
 .score-high{border-color:var(--success)!important;box-shadow:0 0 0 1px rgba(39,174,96,.2),var(--shadow)}
 </style>
+
+<style id="khafaya-total-redesign">
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Marhey:wght@400;600;700&display=swap');
+:root{
+ --ink:#eaf1f6;--muted:#9aaaba;--gold:#e6bd72;--gold2:#ffe0a0;
+ --night:#07111c;--panel:rgba(13,26,40,.86);--line:rgba(165,194,215,.2);
+ --mint:#7ce0c0;--red:#e17b75;--r:20px;--ease:cubic-bezier(.2,.75,.25,1);
+ --shadow:0 18px 50px rgba(0,0,0,.34);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;background:#07111c!important}
+body{
+ color:var(--ink)!important;font-family:"IBM Plex Sans Arabic","Cairo",sans-serif!important;
+ background:
+  radial-gradient(ellipse at 50% -20%,rgba(65,105,132,.28),transparent 55%),
+  linear-gradient(150deg,#07111c,#0d1b2a 55%,#07111c)!important;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.24;
+ background-image:linear-gradient(rgba(180,210,230,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(180,210,230,.035) 1px,transparent 1px);
+ background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+body:after{
+ content:"";position:fixed;z-index:0;pointer-events:none;inset:-30%;
+ background:
+ radial-gradient(ellipse at 25% 40%,rgba(210,161,89,.12),transparent 26%),
+ radial-gradient(ellipse at 72% 68%,rgba(54,126,156,.13),transparent 28%);
+ filter:blur(35px);animation:khMist 22s ease-in-out infinite alternate;
+}
+@keyframes khMist{to{transform:translate3d(5%,-3%,0) rotate(7deg)}}
+main{max-width:680px!important;padding:calc(14px + env(safe-area-inset-top)) 17px 60px!important;z-index:2!important}
+#khAtmos{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#khAtmos .glow{position:absolute;width:50vw;height:140vh;top:-25vh;left:-12vw;transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,207,132,.055),transparent);animation:khBeam 20s ease-in-out infinite alternate}
+#khAtmos .particle{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:rgba(255,220,165,.7);box-shadow:0 0 12px rgba(255,220,165,.5);animation:khDust var(--t) ease-in-out var(--d) infinite alternate}
+@keyframes khBeam{to{transform:translateX(65vw) rotate(28deg)}}
+@keyframes khDust{to{transform:translate(22px,-42px);opacity:.12}}
+/* atmospheric palettes change by case */
+body[data-case="0"]{--scene:rgba(53,94,125,.18)}
+body[data-case="1"]{--scene:rgba(112,91,58,.18)}
+body[data-case="2"]{--scene:rgba(54,91,119,.2)}
+body[data-case="3"]{--scene:rgba(118,62,54,.17)}
+body[data-case="4"]{--scene:rgba(99,84,54,.18)}
+body[data-case="5"]{--scene:rgba(60,105,91,.18)}
+body[data-case="6"]{--scene:rgba(89,70,120,.18)}
+body[data-case="7"]{--scene:rgba(120,76,42,.17)}
+body[data-case="8"]{--scene:rgba(53,102,112,.2)}
+body[data-case="9"]{--scene:rgba(104,77,112,.17)}
+body:after{background:radial-gradient(ellipse at 25% 40%,var(--scene,rgba(210,161,89,.12)),transparent 30%),radial-gradient(ellipse at 72% 68%,rgba(54,126,156,.12),transparent 28%)}
+.top{
+ position:sticky!important;top:env(safe-area-inset-top)!important;z-index:8!important;
+ display:flex;align-items:center;gap:10px;padding:9px 0 15px!important;margin:0 0 14px!important;
+ background:linear-gradient(180deg,rgba(7,17,28,.96),rgba(7,17,28,.7),transparent)!important;
+ backdrop-filter:blur(18px)!important;border-bottom:1px solid rgba(180,210,230,.08)
+}
+.top b{background:rgba(19,36,52,.9)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:8px 14px!important;color:#eaf1f6!important}
+.top .back{width:44px!important;height:44px!important;border-radius:14px!important;background:#14283a!important;border:1px solid var(--line)!important;color:var(--gold)!important}
+#clock{border-radius:13px!important;background:rgba(8,37,36,.88)!important;color:#8cf0d0!important;border:1px solid rgba(124,224,192,.28)!important}
+h1,h2,h3{font-family:"IBM Plex Sans Arabic","Cairo",sans-serif!important}
+h2{font-size:clamp(20px,5vw,25px)!important;color:var(--gold2)!important;margin:12px 0!important}
+h3{font-size:16px!important}
+.c,details{
+ position:relative!important;overflow:hidden!important;
+ padding:18px!important;margin:13px 0!important;border-radius:var(--r)!important;
+ background:linear-gradient(145deg,rgba(20,39,56,.94),rgba(10,23,37,.94))!important;
+ border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;
+ backdrop-filter:blur(13px)!important;
+ transition:transform .24s var(--ease),border-color .24s,box-shadow .24s!important;
+}
+.c:before,details:before{display:none!important}
+.c:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.035),transparent 35%);opacity:.7}
+.c:hover{border-color:rgba(230,189,114,.34)!important;box-shadow:0 22px 55px rgba(0,0,0,.4)!important}
+details{padding:0!important}
+details summary{position:relative;padding:17px 18px!important;color:#f4d69a!important;font-weight:700!important;gap:12px!important}
+details summary:before{content:"＋"!important;color:var(--mint)!important;font-size:17px!important}
+details[open] summary:before{content:"−"!important}
+details[open]{border-color:rgba(230,189,114,.55)!important;background:linear-gradient(145deg,rgba(34,48,62,.98),rgba(11,24,37,.98))!important}
+details p,details div{padding:0 18px 18px!important;margin:0!important;color:#c8d4df!important;line-height:1.9!important}
+button,input,select,textarea{
+ font-family:inherit!important;border-radius:15px!important;font-size:15px!important;
+ padding:13px 15px!important;margin:7px 0!important;
+}
+button{
+ color:#edf4f8!important;background:linear-gradient(145deg,#203a50,#12283b)!important;
+ border:1px solid rgba(169,202,224,.25)!important;
+ box-shadow:0 5px 0 rgba(2,8,14,.72),0 12px 25px rgba(0,0,0,.2)!important;
+ transition:transform .22s var(--ease),filter .22s,border-color .22s!important;
+}
+button:hover:not(:disabled){transform:translateY(-2px)!important;filter:brightness(1.12)!important;border-color:rgba(230,189,114,.58)!important}
+button:active{transform:translateY(2px)!important}
+button.p{
+ color:#1d1b16!important;background:linear-gradient(135deg,#f3d69a,#c18a42)!important;
+ border:1px solid #f5dfae!important;box-shadow:0 5px 0 #765326,0 12px 25px rgba(193,138,66,.2)!important
+}
+button:disabled{opacity:.42!important}
+input,select,textarea{background:rgba(5,14,24,.88)!important;color:#f0f4f7!important;border:1px solid rgba(169,202,224,.23)!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(230,189,114,.13)!important}
+textarea{min-height:105px!important}
+.cover{
+ position:relative!important;overflow:hidden!important;text-align:center!important;
+ margin:18px 0 24px!important;padding:42px 22px 34px!important;border-radius:28px!important;
+ border:1px solid rgba(230,189,114,.35)!important;
+ background:
+  linear-gradient(145deg,rgba(8,20,32,.88),rgba(22,39,53,.82)),
+  radial-gradient(ellipse at 50% 0%,rgba(230,189,114,.24),transparent 65%)!important;
+ box-shadow:0 25px 65px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
+}
+.cover:after{opacity:.13!important}
+.cover:before{content:"CASE ARCHIVE  •  CLASSIFIED"!important;top:14px!important;right:50%!important;transform:translateX(50%)!important;background:rgba(10,25,38,.85)!important;border:1px solid rgba(230,189,114,.28)!important;color:var(--gold)!important;letter-spacing:1.2px!important;font-size:10px!important}
+.cover h1{font-family:"Marhey","Amiri",serif!important;font-size:clamp(58px,16vw,86px)!important;letter-spacing:1px!important;background:linear-gradient(180deg,#fff0ca,#d3a45a)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+.stamp{border:1px solid rgba(225,123,117,.65)!important;color:#f08e86!important;background:rgba(93,28,29,.2)!important;border-radius:7px!important;transform:rotate(-4deg)!important;font-size:13px!important;letter-spacing:1px!important;padding:4px 13px!important}
+.grid{gap:13px!important;margin:19px 0!important}
+.grid button{
+ min-height:126px!important;margin:0!important;padding:15px 10px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ border-radius:21px!important;position:relative!important;overflow:hidden!important;
+ background:linear-gradient(145deg,rgba(28,52,72,.97),rgba(10,25,40,.98))!important;
+ border:1px solid rgba(170,203,225,.2)!important;
+ box-shadow:0 14px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)!important;
+}
+.grid button i{font-size:34px!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))!important}
+.grid button.wide{min-height:92px!important}
+.grid button:after{content:"";position:absolute;inset:auto -30% -70%;height:130%;background:radial-gradient(ellipse,rgba(230,189,114,.13),transparent 65%);pointer-events:none}
+.story h3{color:var(--gold2)!important}
+.story h3:before{width:7px!important;height:7px!important;background:var(--mint)!important;box-shadow:0 0 12px var(--mint)}
+.role{background:linear-gradient(145deg,rgba(53,43,29,.96),rgba(18,28,39,.96))!important;border-color:rgba(230,189,114,.3)!important;transform:none!important}
+.role h3{color:var(--gold2)!important}
+.face{background:linear-gradient(145deg,#ffe2a5,#b9813c)!important;color:#1a1b1c!important;border:2px solid rgba(255,229,177,.55)!important;box-shadow:0 8px 20px rgba(193,138,66,.2)!important}
+.code{border:1px dashed rgba(124,224,192,.5)!important;border-radius:19px!important;background:linear-gradient(145deg,#071c23,#0d2a31)!important;color:#8cf0d0!important;box-shadow:inset 0 0 35px rgba(124,224,192,.08)!important}
+progress{height:12px!important;border:0!important;background:#07131e!important}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#8bd9c2,#e7bd72)!important}
+label.c{display:flex!important;align-items:center!important;gap:12px!important;background:linear-gradient(145deg,rgba(20,39,56,.95),rgba(10,23,37,.95))!important}
+label.c:has(input:checked){border-color:var(--gold)!important;background:linear-gradient(145deg,rgba(65,53,34,.65),rgba(13,29,42,.95))!important}
+label input{accent-color:#e6bd72!important}
+.home-link{border:1px solid rgba(169,202,224,.13)!important;background:rgba(13,27,41,.5)!important;border-radius:14px!important}
+.pass-name{color:var(--gold2)!important}
+.score-high{border-color:rgba(124,224,192,.65)!important}
+#khCaseBanner{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin:8px 0 14px;padding:11px 14px;border-radius:14px;
+ background:rgba(7,19,31,.75);border:1px solid rgba(170,203,225,.14);
+ color:#9eb1c2;font-size:12px;letter-spacing:.2px
+}
+#khCaseBanner b{color:var(--gold2);font-size:13px}
+#khCaseBanner span:last-child{color:var(--mint)}
+#khFootnote{color:#8398a9;text-align:center;font-size:11px;margin:26px 0 0}
+@media(max-width:390px){main{padding-inline:12px!important}.grid{gap:9px!important}.grid button{min-height:112px!important}.c{padding:15px!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
 </head>
-<body><main id="m"></main>
+<body><div id="khAtmos" aria-hidden="true"><span class="glow"></span></div><main id="m"></main>
 <script>
 // بيانات القضايا: أضف قضية جديدة بنفس الشكل
 // s: [الاسم، المهنة، الدافع، الأقوال، رقم دليل المواجهة، الرد عند المواجهة]
@@ -419,8 +569,12 @@ end:"عمر: الكسر وقع فعليًا 9:45، وهو الوحيد بلا ش
 s:[["مازن","البائع","خسر مكافأته","لا أكتب رسائل كهذه.",0,"لا أملك بطاقة للطابق الثاني."],["رنا","المصممة","أُلغي مشروعها","طبعت تصاميمي فقط.",3,"راجعوا رسائلي."],["فادي","المبرمج","إنذار بالفصل","لم أطبع شيئًا يومها.",3,"خطأ شائع!"],["هبة","الموارد البشرية","خلاف إداري","غادرت مبكرًا.",2,"الخروج مسجل."]],
 e:[["خط الطابعة","في الرسالة خط باهت لا تتركه إلا طابعة الطابق الثاني.",1],["بطاقات الدخول","الطابق الثاني لرنا وفادي وهبة فقط.",0],["وقت الطباعة","طُبعت 6:05 مساءً، وهبة خرجت 5:00.",1],["الإملاء","الرسالة تكتب «لاكن». رسائل فادي القديمة كذلك، ورنا تكتب «لكن».",1],["مسودة مازن","شكوى غاضبة لم يرسلها.",0]],
 q:["أكمل: 3، 4، 7، 11، 18، ؟","29","اجمع العددين السابقين."],
-end:"فادي: يصل إلى الطابعة، ولم يثبت خروجه قبل 6:05 مثل هبة، وخطؤه الإملائي يطابق الرسالة."}];
-const STAGES=["بداية التحقيق","أسرار مخفية","التحقيق المعقد","الأدلة المتشابكة","القضايا الغامضة","المحقق المحترف","القضايا المستحيلة"];
+end:"فادي: يصل إلى الطابعة، ولم يثبت خروجه قبل 6:05 مثل هبة، وخطؤه الإملائي يطابق الرسالة."},
+{"t": "ثلاجة المختبر", "intro": "اختفت عينة دواء من ثلاجة المختبر بين 8:00 و8:30 مساءً.", "who": 1, "s": [["نادر", "باحث", "براءة اختراع", "كنت ألقي محاضرة.", 1, "التسجيل يشهد."], ["لينا", "طالبة دكتوراه", "حُذف اسمها من البحث", "لم أعرف الرمز الجديد.", 0, "ربما رأيته صدفة..."], ["أبو خالد", "فني", "خلاف على الراتب", "كنت أنظف الممر.", 3, "القهوة انسكبت صباحًا."], ["ديما", "مندوبة شركة", "صفقة منافسة", "غادرت قبل المساء.", 2, "الموقف يسجل الخروج."]], "e": [["رسالة الرمز", "تغير رمز الثلاجة 7:00 وأُرسل إلى نادر ولينا فقط.", 1], ["بث المحاضرة", "نادر على الهواء من 8:00 إلى 9:00.", 1], ["سجل الموقف", "ديما خرجت 7:30.", 0], ["بقعة قهوة", "على مريول أبو خالد.", 0], ["سجل الثلاجة", "فُتحت بالرمز الصحيح 8:14.", 1]], "q": ["أكمل: 5، 10، 20، 40، ؟", "80", "كل رقم ضعف سابقه."], "end": "لينا: وصلها الرمز الجديد وأنكرت معرفته، ونادر كان على الهواء."},
+{"t": "كأس المسرح", "intro": "اختفى كأس الجائزة من المخزن خلال الاستراحة من 9:00 إلى 9:15.", "who": 3, "s": [["جواد", "ممثل", "غيرة", "كنت أحيي الجمهور.", 1, "الصور كثيرة."], ["رهف", "مخرجة", "أزمة تمويل", "كنت في اجتماع.", 2, "اسألوا الراعي."], ["سامي", "فني إضاءة", "أجر متأخر", "لم أترك غرفة الإضاءة.", 3, "الكاميرا عندي."], ["نادين", "بائعة تذاكر", "ديون", "بعت التذاكر حتى 9:15 ولم أدخل المخزن.", 0, "الجهاز... ربما تعطل."]], "e": [["جهاز التذاكر", "آخر عملية بيع 8:58.", 1], ["صور الجمهور", "جواد على المسرح طوال الاستراحة.", 1], ["دعوة الاجتماع", "رهف مع الراعي من 9:00 إلى 9:15.", 1], ["كاميرا الإضاءة", "سامي في مكانه بلا انقطاع.", 1], ["حذاء", "طلاء أخضر على حذاء نادين، وقد انسكب في المخزن 8:55.", 1]], "q": ["كم دقيقة بين 7:52 و9:15؟", "83", "من 7:52 إلى 8:52 ساعة."], "end": "نادين: لا بيع بعد 8:58، وطلاء المخزن على حذائها، والباقون لهم شهود."},
+{"t": "خريطة الجد", "intro": "اختفت خريطة قديمة من مكتب الجد بعد بدء المطر الساعة 4:00.", "who": 0, "s": [["خالد", "الابن الأكبر", "يريد الأرض", "لم أخرج من غرفتي.", 0, "خرجت... لأدخن فقط."], ["منى", "الابنة", "خلاف على الميراث", "كنت في الصيدلية.", 1, "الإيصال معي."], ["طارق", "حفيد", "مشروع خاسر", "كنت في مكالمة.", 2, "زملائي شاهدوني."], ["سلوى", "العمة", "وعد قديم", "كنت نائمة.", 3, "الممرضة كانت بجانبي."]], "e": [["أثر حذاء", "طين تحت نافذة المكتب بعد المطر، مقاس 45، وهو مقاس خالد وحده.", 1], ["إيصال", "منى في الصيدلية 4:10.", 1], ["مكالمة مرئية", "طارق متصل من 3:50 إلى 4:40.", 1], ["دفتر الممرضة", "سلوى نائمة من 3:30 إلى 5:00.", 1], ["ظرف ممزق", "فارغ وبلا تاريخ.", 0]], "q": ["أب عمره 3 أضعاف ابنه ومجموع عمريهما 48. كم عمر الأب؟", "36", "قسّم 48 على 4."], "end": "خالد: أنكر خروجه، وأثره تحت النافذة بعد المطر."},
+{"t": "لؤلؤة السفينة", "intro": "اختفت لؤلؤة من مقصورة القبطان الساعة 2:00 أثناء العاصفة.", "who": 2, "s": [["مروان", "طباخ", "يريد ترك البحر", "كنت في المطبخ.", 1, "معي شاهدان."], ["عادل", "بحّار", "خصم من راتبه", "كنت على الدفة.", 2, "الدفتر بخطي."], ["فؤاد", "طبيب", "ديون قمار", "كنت أعالج سارة الساعة 2:00.", 0, "لعلي أخطأت الساعة."], ["سارة", "راكبة", "جامعة مجوهرات", "كنت مع زوجة القبطان.", 3, "بقيت معها ساعة."]], "e": [["دفتر العيادة", "علاج سارة انتهى 1:20.", 1], ["شهادة المطبخ", "بحّاران مع مروان من 1:30 إلى 2:30.", 1], ["دفتر الدفة", "عادل على الدفة، ووقّع القبطان بجانبه 2:00.", 1], ["شهادة الزوجة", "سارة معها من 1:30 إلى 2:30.", 1], ["مسحوق قفاز", "مسحوق قفاز طبي على درج اللؤلؤة.", 1]], "q": ["أكمل: 1، 4، 9، 16، 25، ؟", "36", "مربعات الأعداد."], "end": "فؤاد: ادعى علاج سارة 2:00 وكانت وقتها مع زوجة القبطان، ومسحوق القفاز طبي."}];
+const STAGES=["بداية التحقيق","أسرار مخفية","التحقيق المعقد","الأدلة المتشابكة","القضايا الغامضة","المحقق المحترف","القضايا المستحيلة","ليلة العاصفة","الملف الأسود","القضية الأخيرة"];
 const ROLES=["المحقق الرئيسي","محلل الأدلة","مسؤول الاستجواب","محلل الشيفرات","مسؤول التسلسل الزمني","المحقق الميداني","مسؤول الملاحظات","المراجع النهائي"];
 const DIFF=["سهل","متوسط","صعب","عبقري"],KEY="khafaya";
 let S={rooms:{},xp:0,done:{}},R=null,V="home";
@@ -429,9 +583,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const btn=(t,f,c="",d=false)=>`<button class="${c}" onclick="${f}" ${d?"disabled":""}>${t}</button>`;
-const open=i=>i==0||(S.done[i-1]>=60&&S.xp>=[0,100,250,400,550,700][i]);
+const open=i=>i==0||(S.done[i-1]>=60&&S.xp>=[0,100,250,400,550,700,850,1000,1150,1300][i]);
 const rank=()=>["متدرب","محقق مبتدئ","محقق","محقق متقدم","خبير جنائي","رئيس المحققين","المحقق الأسطوري"][Math.min(6,Math.floor(S.xp/200))];
-const EX=[{"f": [["تقرير الشرطة", "لا كسر في الباب ولا النافذة. من دخل استعمل مفتاحًا."], ["مذكرة الدكتور", "«لم أعطِ مفتاحًا لضيوفي. اسألوا من صنع القفل»."]], "i": ["🔑 حلقة مفاتيح من الورشة", "✂️ مقص أعسر", "🧤 قفاز نسائي"], "r": ["ركّزوا على ثلاثة أشياء معًا: من معه مفتاح، ومن كان في الداخل، وأي يد قصّت الشريط.", "قرأت دفتر الورشة: النسخة الثالثة لم تُسجَّل مُسلَّمة لأحد.", "قبضة المقص عليها آثار إبهام بوضعية يد يسرى.", "القفاز نظيف بلا غبار معدن ولا أثر مقص، وقد يكون منسيًا.", "بين 9:00 و9:30 المطلوب شخص دخل بعد 9:00.", "صانع القفل قال إنه سلّم كل المفاتيح. قارنوا كلامه بدفتر الورشة."]}, {"f": [["بلاغ المتحف", "الكاميرا انقطعت 11:03 ضمن صيانة مجدولة."], ["تعليمات الحراسة", "البطاقات المنسية تُحفظ في خزانة الحارس."]], "i": ["💳 بطاقة دخول", "🔐 مفتاح خزانة", "✉️ رسالة تهديد بالشراء"], "r": ["صاحب البطاقة ليس بالضرورة من استعملها.", "قرأت التعليمات: لا أحد يفتح خزانة الأمانات إلا الحارس.", "على البطاقة بصمة قفاز قماشي من نوع قفازات الحراسة.", "المفتاح معلّق بسلسلة حزام ولا توجد منه نسخة.", "فُتح الباب 11:02، أي قبل الانقطاع بدقيقة.", "فارس يقول إنه لم يغادر مكتبه، ولا شاهد على ذلك."]}, {"f": [["مذكرة قائد القطار", "توقف واحد فقط، الساعة 1:15، ولدقائق قليلة."], ["مخطط القطار", "العربتان 1 و2 في المقدمة، وعربة الطعام في المؤخرة."]], "i": ["🎫 تذكرة مثقوبة", "🧾 فاتورة طعام", "⌚ صورة ساعة المحطة"], "r": ["ابحثوا عمّن يعرف شيئًا لا يمكن أن يعرفه من مكانه.", "قرأت محضر المحطة: كسر الساعة لم يُعلن للركاب.", "على مقبض العربة 1 بصمات قديمة كثيرة لا تكفي وحدها.", "التذكرة المثقوبة تخص العربة 2 ووقتها قبل التوقف بكثير.", "دانا ورامي لهما شاهد وقت التوقف.", "اسألوا أنفسكم: كيف رأى النائم الساعة المكسورة؟"]}, {"f": [["قانون المكتب", "الختم يُحفظ في الخزنة ولا يُفتح إلا أثناء المناوبة."], ["إفادة المحقق", "قول واحد فقط من الأربعة صادق."]], "i": ["🕯️ شمعة المكتب", "📜 خطاب إلغاء", "📒 دفتر المناوبة"], "r": ["جرّبوا كل مشتبه على أنه الفاعل وعدّوا الأقوال الصادقة.", "قرأت الدفتر: لا اسم ثانيًا في المناوبة المسائية.", "الشمع على الكم أحمر كشمع الختم، وشمعة المكتب بيضاء.", "خطاب يزن يدل على دافع، لا على أنه دخل الخزنة.", "الخزنة فُتحت مساءً، لا صباحًا.", "إن صدق قول «يزن أخذه» فاحسبوا كم قولًا آخر يصدق معه."]}, {"f": [["محضر القاعة", "الساعة المحطمة تشير إلى 10:10."], ["ملاحظة الصيانة", "طُلب ضبط ساعة القاعة ولم يأتِ أحد."]], "i": ["🎟️ تذكرة سينما", "📷 صورة كاميرا الشارع", "🕰️ عقرب ساعة"], "r": ["لا تثقوا بوقت الساعة قبل التأكد من دقتها.", "قرأت دفتر الساعاتي: الساعة متقدمة، لا متأخرة.", "زجاج الساعة مكسور من الخارج بضربة متعمدة.", "تذكرة السينما وقتها ينتهي قبل الكسر الحقيقي بمدة.", "احسبوا الوقت الحقيقي ثم ابحثوا من بلا شاهد وقتها.", "عمر متحمس جدًا لصورة 10:10. لماذا هذا الوقت بالذات؟"]}, {"f": [["نص الرسالة", "«ظننتم أنكم انتصرتم، لاكن الحساب قادم»."], ["سياسة الطباعة", "طابعة الطابق الثاني تحتاج بطاقة دخول للطابق."]], "i": ["🖨️ ورقة بخط باهت", "🪪 سجل البطاقات", "📝 مسودة شكوى"], "r": ["الفاعل يجمع: وصولًا للطابعة، ووقتًا مناسبًا، وأسلوب كتابة.", "قرأت الرسائل القديمة: واحد فقط يكتب «لاكن».", "الورقة عليها بصمات كثيرة من موظفي الطابق، فلا تحسم وحدها.", "المسودة بخط اليد ولم تُطبع على أي طابعة.", "الطباعة 6:05 مساءً. استبعدوا من خرج قبلها.", "مازن نفسه يقول إنه بلا بطاقة، والسجل يؤيده."]}];
+const EX=[{"f": [["تقرير الشرطة", "لا كسر في الباب ولا النافذة. من دخل استعمل مفتاحًا."], ["مذكرة الدكتور", "«لم أعطِ مفتاحًا لضيوفي. اسألوا من صنع القفل»."]], "i": ["🔑 حلقة مفاتيح من الورشة", "✂️ مقص أعسر", "🧤 قفاز نسائي"], "r": ["ركّزوا على ثلاثة أشياء معًا: من معه مفتاح، ومن كان في الداخل، وأي يد قصّت الشريط.", "قرأت دفتر الورشة: النسخة الثالثة لم تُسجَّل مُسلَّمة لأحد.", "قبضة المقص عليها آثار إبهام بوضعية يد يسرى.", "القفاز نظيف بلا غبار معدن ولا أثر مقص، وقد يكون منسيًا.", "بين 9:00 و9:30 المطلوب شخص دخل بعد 9:00.", "صانع القفل قال إنه سلّم كل المفاتيح. قارنوا كلامه بدفتر الورشة."]}, {"f": [["بلاغ المتحف", "الكاميرا انقطعت 11:03 ضمن صيانة مجدولة."], ["تعليمات الحراسة", "البطاقات المنسية تُحفظ في خزانة الحارس."]], "i": ["💳 بطاقة دخول", "🔐 مفتاح خزانة", "✉️ رسالة تهديد بالشراء"], "r": ["صاحب البطاقة ليس بالضرورة من استعملها.", "قرأت التعليمات: لا أحد يفتح خزانة الأمانات إلا الحارس.", "على البطاقة بصمة قفاز قماشي من نوع قفازات الحراسة.", "المفتاح معلّق بسلسلة حزام ولا توجد منه نسخة.", "فُتح الباب 11:02، أي قبل الانقطاع بدقيقة.", "فارس يقول إنه لم يغادر مكتبه، ولا شاهد على ذلك."]}, {"f": [["مذكرة قائد القطار", "توقف واحد فقط، الساعة 1:15، ولدقائق قليلة."], ["مخطط القطار", "العربتان 1 و2 في المقدمة، وعربة الطعام في المؤخرة."]], "i": ["🎫 تذكرة مثقوبة", "🧾 فاتورة طعام", "⌚ صورة ساعة المحطة"], "r": ["ابحثوا عمّن يعرف شيئًا لا يمكن أن يعرفه من مكانه.", "قرأت محضر المحطة: كسر الساعة لم يُعلن للركاب.", "على مقبض العربة 1 بصمات قديمة كثيرة لا تكفي وحدها.", "التذكرة المثقوبة تخص العربة 2 ووقتها قبل التوقف بكثير.", "دانا ورامي لهما شاهد وقت التوقف.", "اسألوا أنفسكم: كيف رأى النائم الساعة المكسورة؟"]}, {"f": [["قانون المكتب", "الختم يُحفظ في الخزنة ولا يُفتح إلا أثناء المناوبة."], ["إفادة المحقق", "قول واحد فقط من الأربعة صادق."]], "i": ["🕯️ شمعة المكتب", "📜 خطاب إلغاء", "📒 دفتر المناوبة"], "r": ["جرّبوا كل مشتبه على أنه الفاعل وعدّوا الأقوال الصادقة.", "قرأت الدفتر: لا اسم ثانيًا في المناوبة المسائية.", "الشمع على الكم أحمر كشمع الختم، وشمعة المكتب بيضاء.", "خطاب يزن يدل على دافع، لا على أنه دخل الخزنة.", "الخزنة فُتحت مساءً، لا صباحًا.", "إن صدق قول «يزن أخذه» فاحسبوا كم قولًا آخر يصدق معه."]}, {"f": [["محضر القاعة", "الساعة المحطمة تشير إلى 10:10."], ["ملاحظة الصيانة", "طُلب ضبط ساعة القاعة ولم يأتِ أحد."]], "i": ["🎟️ تذكرة سينما", "📷 صورة كاميرا الشارع", "🕰️ عقرب ساعة"], "r": ["لا تثقوا بوقت الساعة قبل التأكد من دقتها.", "قرأت دفتر الساعاتي: الساعة متقدمة، لا متأخرة.", "زجاج الساعة مكسور من الخارج بضربة متعمدة.", "تذكرة السينما وقتها ينتهي قبل الكسر الحقيقي بمدة.", "احسبوا الوقت الحقيقي ثم ابحثوا من بلا شاهد وقتها.", "عمر متحمس جدًا لصورة 10:10. لماذا هذا الوقت بالذات؟"]}, {"f": [["نص الرسالة", "«ظننتم أنكم انتصرتم، لاكن الحساب قادم»."], ["سياسة الطباعة", "طابعة الطابق الثاني تحتاج بطاقة دخول للطابق."]], "i": ["🖨️ ورقة بخط باهت", "🪪 سجل البطاقات", "📝 مسودة شكوى"], "r": ["الفاعل يجمع: وصولًا للطابعة، ووقتًا مناسبًا، وأسلوب كتابة.", "قرأت الرسائل القديمة: واحد فقط يكتب «لاكن».", "الورقة عليها بصمات كثيرة من موظفي الطابق، فلا تحسم وحدها.", "المسودة بخط اليد ولم تُطبع على أي طابعة.", "الطباعة 6:05 مساءً. استبعدوا من خرج قبلها.", "مازن نفسه يقول إنه بلا بطاقة، والسجل يؤيده."]},
+{"f": [["نظام الثلاجة", "لا تُفتح إلا بالرمز."], ["تعميم", "الرمز يتغير مساءً ويُرسل لأصحاب البحث."]], "i": ["🧪 أنبوب فارغ", "📱 هاتف", "☕ كوب قهوة"], "r": ["ابدؤوا بمن يعرف الرمز.", "قرأت الرسالة: مستلمان فقط.", "بصمات الباب من الاستعمال اليومي لا تحسم.", "القهوة جافة منذ الصباح.", "الفتح 8:14، فمن كان مشغولًا وقتها؟", "لينا تقول إنها لم تعرف الرمز. تأكدوا."]},
+{"f": [["برنامج العرض", "الاستراحة 9:00 إلى 9:15."], ["تقرير العمال", "انسكب طلاء أخضر في المخزن 8:55."]], "i": ["🎟️ دفتر تذاكر", "👟 حذاء ملطخ", "🎨 علبة طلاء"], "r": ["من داس المخزن حمل أثره.", "الطلاء لم يجف قبل 9:15.", "سامي دهن الديكور أمس، فبصمته على العلبة طبيعية.", "أثر أخضر يتجه نحو شباك التذاكر.", "قارنوا آخر بيع بقول البائعة.", "اسألوا من يدّعي البيع حتى 9:15."]},
+{"f": [["نشرة الطقس", "بدأ المطر 4:00 وقبله الأرض جافة."], ["وصية شفهية", "الخريطة في درج المكتب."]], "i": ["👞 حذاء موحل", "🧾 إيصال صيدلية", "🗺️ ظرف"], "r": ["الطين لا يكون قبل المطر.", "المقاس 45 لا يناسب إلا واحدًا.", "بصمة الزجاج قد تكون من تنظيف الصباح.", "الأثر يبدأ من باب الحديقة.", "الأثر تكوّن بعد 4:00.", "من قال إنه لم يخرج؟"]},
+{"f": [["سجل العاصفة", "اشتدت الساعة 1:45."], ["تعليمات القبطان", "المقصورة لا تُقفل أثناء العاصفة."]], "i": ["🧤 قفاز طبي", "📒 دفتر العيادة", "☕ كأس"], "r": ["كل قول له ساعة، دققوها.", "الدفتر يعطي وقتًا آخر للعلاج.", "الطباخ قدّم الكأس للقبطان، فبصمته طبيعية.", "على الدرج مسحوق أبيض.", "قارنوا 1:20 مع 2:00.", "اسألوا الطبيب متى عالج."]}];
 const RN=["المحقق الرئيسي","قارئ الأدلة","ماخذ البصمات","المعاين الميداني","خبير الزمن","خبير الاستجواب","خبير الشيفرة","كاتب المحضر"];
 const PAGE={home:"مكتب التحقيقات",new:"غرفة فتح القضية",join:"باب الغرفة",old:"أرشيف القضايا",map:"خريطة المراحل",lobby:"غرفة الانتظار",pass:"ممر سري",vpass:"ممر سري",vote:"قاعة الاتهام",res:"قاعة الحقيقة"};
 const TABS=["غرفة التحقيق","غرفة الملفات","خزنة الأدلة","غرفة المتعلقات","غرفة الاستجواب","غرفة الشيفرة"];
@@ -485,7 +643,11 @@ const STORY=[
 ["قطار ليلي مسافر، وفي العربة 1 حقيبة وثائق مهمة. توقف القطار مرة واحدة الساعة 1:15 في محطة الزيتون، وبعدها اختفت الوثائق.","على القطار: دانا الصحفية، كمال التاجر، رامي المضيف، وجود الطالبة.","اعرفوا مين كان قرب العربة 1 وقت التوقف وعم يخبي هالشي."],
 ["ختم المحكّم، اللي بدونه ما بتمشي ولا ورقة، اختفى من الخزنة. المحقق متأكد أن واحدًا من أربعة أخذه، وأن قولًا واحدًا فقط من أقوالهم صادق.","الأربعة: سعاد الكاتبة، يزن المحاسب، ريم المحامية، وباسل الحاجب.","حلّلوا الأقوال والأدلة واعرفوا مين أخذ الختم."],
 ["في دار المزادات اختفى عقد ثمين ليلة العرض. على أرض القاعة ساعة محطمة، عقاربها واقفة على 10:10، والكل فاكر أن السرقة صارت بهالوقت.","المشتبه بهم: تالا مديرة المزاد، عمر الوريث، هاني الطاهي، وسوسن خبيرة المجوهرات.","اعرفوا الوقت الحقيقي للسرقة، ومين ما إله شاهد وقتها."],
-["وصلت للمدير رسالة تهديد بدون توقيع، مطبوعة داخل الشركة. ما في كاميرا على الطابعة، بس الورقة نفسها وأسلوب الكتابة بيحكوا كثير.","أربعة موظفين زعلانين: مازن البائع، رنا المصممة، فادي المبرمج، وهبة من الموارد البشرية.","اعرفوا مين كتب الرسالة وطبعها."]];
+["وصلت للمدير رسالة تهديد بدون توقيع، مطبوعة داخل الشركة. ما في كاميرا على الطابعة، بس الورقة نفسها وأسلوب الكتابة بيحكوا كثير.","أربعة موظفين زعلانين: مازن البائع، رنا المصممة، فادي المبرمج، وهبة من الموارد البشرية.","اعرفوا مين كتب الرسالة وطبعها."],
+["مختبر أبحاث، وفي ثلاجته عينة دواء ما إلها بديل. المسا اختفت.", "المشتبه بهم: نادر، لينا، أبو خالد، وديما.", "اعرفوا مين فتح الثلاجة."],
+["ليلة العرض، وبالاستراحة اختفى كأس الجائزة من المخزن.", "المشتبه بهم: جواد، رهف، سامي، ونادين.", "اعرفوا مين دخل المخزن."],
+["ببيت العيلة القديم خريطة أرض خبّاها الجد. بعد ما بلّش المطر اختفت.", "المشتبه بهم: خالد، منى، طارق، وسلوى.", "اعرفوا مين أخذها."],
+["سفينة بنص العاصفة، ولؤلؤة القبطان اختفت الساعة 2:00.", "على السفينة: مروان، عادل، فؤاد، وسارة.", "اعرفوا مين دخل المقصورة."]];
 const DOORS=[["🗂️","غرفة الملفات"],["🧾","خزنة الأدلة"],["🧳","غرفة المتعلقات"],["💡","غرفة الاستجواب"],["🔐","غرفة الشيفرة"]];
 const door=(ic,t,f,c="")=>btn(`<i>${ic}</i>${t}`,f,c);
 const story=()=>{const s=STORY[R.c];return `<div class="c story"><h3>شو صار؟</h3><p>${s[0]}</p><h3>مين كان موجود؟</h3><p>${s[1]}</p><h3>مهمتكم</h3><p>${s[2]}</p></div>`};
@@ -504,7 +666,7 @@ function draw(){
   <select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("ابدأ","create()","p")}</div>`;
  if(V=="join")h=`<div class="c"><h2>دخول غرفة</h2><p class="muted" style="margin-bottom:12px">الغرف محفوظة على هذا الهاتف فقط.</p><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","join()","p")}</div>`;
  if(V=="old")h=Object.values(S.rooms).map(r=>btn(`📁 ${CASES[r.c].t} - ${r.code}<br><small>${esc(r.names.join("، "))}</small>`,`resume('${r.code}')`)).join("")||`<div class="c muted">لا توجد غرف بعد.</div>`;
- if(V=="map"){const d=Object.keys(S.done).length;h=`<div class="c">التقدم ${Math.round(d/7*100)}%<progress max="7" value="${d}"></progress></div>`+STAGES.map((s,i)=>`<div class="c"><b>المرحلة ${i+1}: ${s}</b><br><span class="muted">${!CASES[i]?"قريبًا":CASES[i].t+(S.done[i]?" ✅":open(i)?" 🔓":" 🔒")}</span></div>`).join("")}
+ if(V=="map"){const d=Object.keys(S.done).length;h=`<div class="c">التقدم ${Math.round(d/STAGES.length*100)}%<progress max="${STAGES.length}" value="${d}"></progress></div>`+STAGES.map((s,i)=>`<div class="c"><b>المرحلة ${i+1}: ${s}</b><br><span class="muted">${!CASES[i]?"قريبًا":CASES[i].t+(S.done[i]?" ✅":open(i)?" 🔓":" 🔒")}</span></div>`).join("")}
  if(V=="lobby")h=`<div class="c" style="text-align:center"><span class="muted">رمز الغرفة</span></div><div class="code">${R.code}</div>${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.names.length<R.max?btn("أضف لاعبًا من هذا الهاتف",`go('join');$('code').value='${R.code}'`):""}${btn("بدء اللعبة","step('pass')","p",R.names.length<2)}`;
  if(V=="pass"||V=="vpass")h=`<div class="cover"><span class="stamp">للعين فقط</span><h2 class="pass-name">مرّر الهاتف إلى</h2><div style="font-size:1.6rem;font-weight:800;color:var(--accent2);margin:12px 0">${esc(R.names[R.i])}</div></div>${btn("أنا "+esc(R.names[R.i])+"، جاهز",`step('${V=="pass"?"turn":"vote"}')`,"p")}`;
  if(inG){const x=EX[R.c],talk=V=="talk";title=tab?DOORS[tab-1][1]:talk?"طاولة النقاش":"غرفة التحقيق";
@@ -516,11 +678,113 @@ function draw(){
   if(tab==2)h=`<div class="c muted">افتحوا أكياس الأدلة. بعضها حاسم وبعضها للتمويه.</div>`+c.e.map((e,k)=>`<details ${R.seen.includes(k)?"open":""} ontoggle="if(this.open)see(${k})"><summary>دليل ${k+1}: ${e[0]}</summary><p>${e[1]}</p></details>`).join("");
   if(tab==3)h=`<div class="grid">${x.i.map(t=>{const p=t.split(" ");return `<div class="c"><i>${p[0]}</i>${p.slice(1).join(" ")}</div>`}).join("")}</div>`;
   if(tab==4)h=c.s.map((s,k)=>`<div class="c"><div class="face">${s[0][0]}</div><b style="color:var(--accent2)">${s[0]}</b><br><span class="muted">${s[1]}</span><p>الدافع المحتمل: ${s[2]}<br>قال: «${s[3]}»</p>${R.seen.includes(100+k)?`<p style="color:#e8c547">رده على المواجهة: «${s[5]}»</p>`:R.seen.includes(s[4])?btn("واجهه بالدليل",`ask(${k})`,"p"):`<small class="muted">افتح «${c.e[s[4]][0]}» بخزنة الأدلة حتى تواجهه.</small>`}</div>`).join("");
-  if(tab==5)h=`<div class="c">${c.q[0]}${R.diff==0?"<br><br><span class="muted">تلميح: "+c.q[2]+"</span>":""}${R.solved?"<br><br><b style="color:#5cff8d">✔ انفتح القفل</b>":`<input id="ans" placeholder="الإجابة">${btn("تحقق","puzzle()")}`}</div><div class="c muted">حل الشيفرة شرط لإغلاق القضية.</div>`}
+  }
  if(V=="vote")h=`<h2>${esc(R.names[R.i])}، مين الفاعل؟</h2>${c.s.map((s,k)=>`<label class="c"><input type="radio" name="s" value="${k}">${s[0]} — <span class="muted">${s[1]}</span></label>`).join("")}<div class="c"><b style="color:var(--accent2)">أدلتك</b>${c.e.map((e,k)=>`<label style="margin:8px 0;display:block"><input type="checkbox" name="e" value="${k}">${e[0]}</label>`).join("")}</div><textarea id="why" placeholder="تفسيرك">${esc(R.notes[R.i]||"")}</textarea>${btn("أرسل التصويت","vote()","p")}`;
  if(V=="res")h=`<div class="cover"><span class="stamp">أُغلقت القضية</span><h2 style="color:var(--accent2);margin-top:16px">الفاعل: ${c.s[c.who][0]}</h2></div><div class="c">${c.end}</div>`+R.votes.map((v,i)=>({v,n:R.names[i],p:score(v)})).sort((a,b)=>b.p-a.p).map(x=>`<div class="c ${x.v.s==c.who?"score-high":""}"><b>${esc(x.n)}: ${x.p} نقطة</b><br>اتهم ${c.s[x.v.s][0]} (${x.v.s==c.who?"✅ صحيح":"❌ خطأ"})<br><span class="muted">${esc(x.v.why)}</span></div>`).join("")+(R.bonus?`<div class="c" style="border-color:var(--success);color:#5cff8d">مكافأة المرحلة: +50 نقطة</div>`:"");
  $("m").innerHTML=(V=="home"?"":`<div class="top">${btn("→","back()","back")}<b>${title}</b><span id="clock"></span></div>`)+h;tick()}
 let one=false;draw();
 </script>
+<script>
+RN.splice(0,8,"المحقق العام","جامع الأدلة","خبير البصمات","المعاين الميداني","خبير الزمن","خبير الاستجواب","خبير الشيفرة","كاتب المحضر");
+DOORS.push(["🔍","مختبر البصمات"],["⏱️","الخط الزمني"]);
+// الغرفة المسموحة لكل مهمة
+const ACCESS=[[1],[2],[6],[3],[7],[4],[5],[]];
+// لكل قضية: [مكان البصمة، رقم صاحبها]
+const PRINTS=[["مقبض باب المكتب",1],["زجاج قاعة العرض",2],["مقبض العربة 2",2],["خطاب الإلغاء",1],["زجاج خزانة العقد",3],["مسودة الشكوى",0],["باب الثلاجة",0],["علبة الطلاء",2],["زجاج النافذة",1],["كأس القبطان",0]];
+
+deal=function(){
+ if(!R||(R.roles&&R.v==2))return;
+ const n=R.names.length,d=mix([...Array(Math.max(7,n)).keys()]);
+ R.roles=R.names.map((x,i)=>d.filter((r,j)=>j%n==i));R.v=2;R.w=null;save()};
+
+const me=()=>V=="turn"?R.i:R.w;
+const allowed=()=>me()==null?[]:R.roles[me()].flatMap(r=>ACCESS[r]);
+function who(i){R.w=i;tab=0;save();draw();scrollTo(0,0)}
+function fpStep(s){R.fp=s;save();draw()}
+function match(k){
+ if(k!=PRINTS[R.c][1])return alert("البصمة لا تطابق، دقق بالخطوط");
+ R.fp=4;save();draw()}
+const print=k=>`<svg viewBox="0 0 80 100" width="80" height="100" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(${k*9-12}deg)">${[6,12,18,24,30].map((r,i)=>`<ellipse cx="${40+(k-1.5)*i}" cy="50" rx="${r}" ry="${r*1.35}" stroke-dasharray="${["40 4","9 3","22 8 3 8","60 14"][k]}"/>`).join("")}</svg>`;
+function lab(){
+ const [place,k]=PRINTS[R.c],s=R.fp||0,c=CASES[R.c];
+ let h=`<div class="c" style="text-align:center">المكان: ${place}<br>${s?print(k):"<p class='muted'>لا يظهر شيء بالعين</p>"}</div>`;
+ if(s==0)h+=btn("🖌️ رش البودرة بالفرشاة","fpStep(1)","p");
+ if(s==1)h+=btn("📎 ارفع البصمة بالشريط","fpStep(2)","p");
+ if(s==2)h+=btn("🔎 قارنها بعدسة المكبر","fpStep(3)","p");
+ if(s==3)h+=`<div class="c muted">اضغط البصمة المطابقة</div><div class="grid">${c.s.map((x,i)=>btn(print(i)+"<br>"+x[0],`match(${i})`)).join("")}</div>`;
+ if(s==4)h+=`<div class="c" style="color:#5cff8d">✔ البصمة تعود إلى ${c.s[k][0]}. تثبت أنه لمس المكان، لا متى.</div>`;
+ return h}
+
+const baseDraw=draw;
+draw=function(){
+ const inG=R&&(V=="turn"||V=="talk");
+ if(inG){deal();if(tab&&!allowed().includes(tab))tab=0}
+ baseDraw();
+ if(!inG)return;
+ const m=$("m"),c=CASES[R.c];
+ if(tab==0){
+  const g=m.querySelector(".grid"),a=[...new Set(allowed())].sort();
+  if(V=="talk"){
+   let h=`<div class="c">مين ماسك الهاتف؟${R.names.map((n,i)=>btn(esc(n),`who(${i})`,i==R.w?"p":"")).join("")}</div>`;
+   if(R.w!=null)h+=R.roles[R.w].map(r=>card(r,c)).join("");
+   g.insertAdjacentHTML("beforebegin",h)}
+  g.innerHTML=a.map((t,i)=>door(DOORS[t-1][0],DOORS[t-1][1],`tab=${t};draw();scrollTo(0,0)`,i==a.length-1&&a.length%2?"wide":"")).join("");
+ }
+ let h="";
+ if(tab==5)h=`<div class="c">${c.q[0]}${R.diff==0?"<br><small>تلميح: "+c.q[2]+"</small>":""}${R.solved?"<br><b>✔ انفتح القفل</b>":`<input id="ans" placeholder="الإجابة">${btn("تحقق","puzzle()")}`}</div>`;
+ if(tab==6)h=lab();
+ if(tab==7)h=c.e.filter(e=>/\d:\d\d|\d{1,2}:/.test(e[1])).map(e=>`<div class="c"><b>${e[0]}</b><br>${e[1]}</div>`).join("")||`<div class="c muted">لا توجد أوقات مسجلة بالأدلة.</div>`;
+ m.insertAdjacentHTML("beforeend",h)};
+
+// يقبل الأرقام العربية
+puzzle=function(){
+ const t=x=>x.trim().replace(/[أإآ]/g,"ا").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+ if(t($("ans").value)!=t(CASES[R.c].q[1]))return alert("ليست الإجابة");
+ R.solved=true;save();draw()};
+draw();
+</script>
+
+<script id="khafaya-total-redesign-js">
+(function(){
+ const atmos=document.getElementById('khAtmos');
+ if(atmos){
+  for(let i=0;i<22;i++){
+   const p=document.createElement('i');p.className='particle';
+   p.style.setProperty('--x',(3+Math.random()*94)+'%');
+   p.style.setProperty('--y',(7+Math.random()*86)+'%');
+   p.style.setProperty('--t',(8+Math.random()*17)+'s');
+   p.style.setProperty('--d',(-Math.random()*18)+'s');
+   atmos.appendChild(p);
+  }
+ }
+ const priorDraw=draw;
+ draw=function(){
+  priorDraw();
+  const caseIndex=(typeof R!=='undefined'&&R&&Number.isFinite(R.c))?R.c:0;
+  document.body.dataset.case=String(caseIndex%10);
+  const m=document.getElementById('m');
+  if(!m)return;
+  // A compact case-file strip makes each investigation feel like a distinct dossier.
+  if(R&&['turn','talk','vote','res'].includes(V)&&!m.querySelector('#khCaseBanner')){
+   const caseName=(CASES[R.c]&&CASES[R.c].t)||'ملف التحقيق';
+   const banner=document.createElement('div');banner.id='khCaseBanner';
+   banner.innerHTML='<b>ملف القضية</b><span>'+caseName+'</span><span>● سري</span>';
+   const top=m.querySelector('.top');
+   if(top)top.insertAdjacentElement('afterend',banner);else m.insertAdjacentElement('afterbegin',banner);
+  }
+  // Evidence drawers gain a clear interaction cue and a reveal animation.
+  m.querySelectorAll('details').forEach((d,i)=>{
+   d.style.animationDelay=(Math.min(i,8)*35)+'ms';
+   const s=d.querySelector('summary');
+   if(s&&!s.dataset.polished){s.dataset.polished='1';}
+  });
+  m.querySelectorAll('.grid button').forEach((b,i)=>b.style.animationDelay=(i*45)+'ms');
+  const foot=document.createElement('div');
+  if(!m.querySelector('#khFootnote')){foot.id='khFootnote';foot.textContent='خفايا  •  كل تفصيل قد يغيّر مجرى التحقيق';m.appendChild(foot);}
+ };
+ draw();
+})();
+</script>
+
 </body>
 </html> 
