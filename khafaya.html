@@ -2,55 +2,386 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>خفايا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html{background:#b98a55}
-body{margin:0;min-height:100vh;color:#231a14;font:17px/1.8 "Noto Naskh Arabic",Tahoma,sans-serif;background:radial-gradient(#0000002b 1px,#0000 2px) 0 0/9px 9px,radial-gradient(#fff3 1px,#0000 2px) 4px 5px/13px 13px,#b98a55}
-main{max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 40px}
-h1,h2,h3{margin:8px 0;line-height:1.5}
-.top{display:flex;gap:10px;align-items:center;min-height:48px;position:sticky;top:env(safe-area-inset-top);z-index:3}
-.top .back{width:48px;height:44px;margin:0;font-size:24px;padding:0;border-radius:10px;background:#231a14;color:#fff}
-.top b{background:#fffdf5;padding:4px 14px;box-shadow:2px 3px 0 #0004;transform:rotate(-1deg)}
-#clock{margin-inline-start:auto;direction:ltr;background:#231a14;color:#7dffa1;border-radius:8px;padding:4px 12px;font-weight:700;font-variant-numeric:tabular-nums}
-#clock:empty{display:none}#clock.low{color:#ff6b5e}
-.c,details{position:relative;background:#fffdf5;padding:14px;margin:18px 0 8px;box-shadow:3px 5px 0 #0003}
-.c:before,details:before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#c0271f;box-shadow:1px 3px 0 #0005}
-button,input,select,textarea{font:inherit;width:100%;padding:11px;margin:6px 0;border:2px solid #231a14;border-radius:10px;background:#fffdf5;color:#231a14}
-button{cursor:pointer;font-weight:700;box-shadow:0 4px 0 #231a14}
-button.p{background:#c0271f;color:#fff}
-button:disabled{opacity:.45}
-summary{cursor:pointer;font-weight:700}
-label{display:block}label input{width:auto;margin-inline-end:8px}
-.cover{background:#e3bd72;border:3px solid #231a14;border-radius:4px 18px 18px 18px;padding:26px 16px;margin-top:46px;text-align:center;position:relative;box-shadow:8px 10px 0 #0004}
-.cover:before{content:"ملف رقم 7";position:absolute;bottom:100%;right:-3px;background:#e3bd72;border:3px solid #231a14;border-bottom:0;border-radius:12px 12px 0 0;padding:2px 22px;font-weight:700}
-.cover h1{font-size:68px;margin:0}
-.stamp{display:inline-block;border:4px double #c0271f;color:#c0271f;padding:0 16px;font-weight:700;transform:rotate(-8deg);font-size:22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.grid button{margin:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.grid button i{font-style:normal;font-size:34px;line-height:1.3}
+:root{
+  --bg:#0a0c10;
+  --bg2:#12161e;
+  --card:#161b24;
+  --card2:#1c2330;
+  --border:#2a3344;
+  --accent:#c9a227;
+  --accent2:#e8c547;
+  --danger:#c0392b;
+  --danger2:#e74c3c;
+  --success:#27ae60;
+  --text:#e8e6e3;
+  --muted:#8b95a5;
+  --shadow:0 8px 32px rgba(0,0,0,.45);
+  --radius:14px;
+  --ease:cubic-bezier(.22,.68,0,1.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  min-height:100vh;color:var(--text);
+  font:16px/1.75 "Cairo",Tahoma,sans-serif;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -20%,#1a1525 0%,transparent 55%),
+    radial-gradient(ellipse 80% 50% at 100% 100%,#0d1520 0%,transparent 50%),
+    var(--bg);
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle at 20% 30%,rgba(201,162,39,.04) 0%,transparent 40%),
+    radial-gradient(circle at 80% 70%,rgba(192,57,43,.03) 0%,transparent 35%),
+    repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
+  opacity:.9;
+}
+main{max-width:540px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 48px;position:relative;z-index:1}
+
+/* ===== Theme variants per room ===== */
+html.r1{ /* ملفات */
+  background:#0c1018;
+}
+html.r1 body{
+  background:
+    radial-gradient(ellipse at 30% 0%,#1a2030 0%,transparent 50%),
+    linear-gradient(180deg,#0c1018 0%,#0a0e14 100%);
+}
+html.r2{ /* خزنة */
+  background:#0a0e12;
+}
+html.r2 body{
+  background:
+    radial-gradient(ellipse at 50% 20%,#1a252f 0%,transparent 55%),
+    repeating-linear-gradient(90deg,#0a0e12 0 36px,#0d1218 36px 38px);
+}
+html.r3{ /* متعلقات */
+  background:#120e0a;
+}
+html.r3 body{
+  background:
+    radial-gradient(ellipse at 70% 10%,#2a1a12 0%,transparent 45%),
+    repeating-linear-gradient(#120e0a 0 110px,#0e0a08 110px 124px);
+}
+html.r4{ /* استجواب */
+  background:#08060a;
+}
+html.r4 body{
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 0%,#2a1f14 0%,#08060a 55%),
+    radial-gradient(circle at 50% 100%,#1a0e08 0%,transparent 40%);
+}
+html.r5{ /* شيفرة */
+  background:#030a06;
+}
+html.r5 body{
+  background:
+    radial-gradient(ellipse at 50% 30%,#0a1a12 0%,transparent 50%),
+    repeating-linear-gradient(#030a06 0 3px,#05140c 3px 4px);
+}
+
+/* ===== Top bar ===== */
+.top{
+  display:flex;gap:10px;align-items:center;min-height:52px;
+  position:sticky;top:env(safe-area-inset-top);z-index:10;
+  background:linear-gradient(180deg,rgba(10,12,16,.95) 60%,transparent);
+  padding:6px 0 12px;margin-bottom:4px;
+  backdrop-filter:blur(8px);
+}
+.top .back{
+  width:46px;height:42px;margin:0;font-size:22px;padding:0;
+  border-radius:12px;background:var(--card2);color:var(--text);
+  border:1px solid var(--border);box-shadow:none;
+  display:grid;place-items:center;transition:all .2s var(--ease);
+}
+.top .back:hover{background:var(--accent);color:#0a0c10;border-color:var(--accent)}
+.top b{
+  background:linear-gradient(135deg,var(--card2),var(--card));
+  padding:6px 16px;border-radius:10px;
+  border:1px solid var(--border);
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+  font-weight:700;font-size:15px;letter-spacing:.3px;
+}
+#clock{
+  margin-inline-start:auto;direction:ltr;
+  background:linear-gradient(135deg,#0d1a12,#0a1510);
+  color:#5cff8d;border:1px solid #1a3a28;border-radius:10px;
+  padding:5px 14px;font-weight:800;font-variant-numeric:tabular-nums;
+  font-size:15px;letter-spacing:1px;
+  box-shadow:0 0 16px rgba(92,255,141,.12);
+}
+#clock:empty{display:none}
+#clock.low{color:#ff6b5e;border-color:#3a1a18;background:linear-gradient(135deg,#1a0d0c,#150a0a);box-shadow:0 0 16px rgba(255,107,94,.15)}
+
+/* ===== Cards & surfaces ===== */
+.c,details{
+  position:relative;
+  background:linear-gradient(165deg,var(--card) 0%,var(--card2) 100%);
+  padding:16px 18px;margin:16px 0 10px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  transition:transform .25s var(--ease),box-shadow .25s;
+}
+.c:hover{box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.c:before,details:before{display:none}
+
+details{
+  background:linear-gradient(165deg,#141a24,#1a222e);
+  border-color:#2e3a4c;
+}
+details[open]{border-color:var(--accent);box-shadow:0 0 0 1px rgba(201,162,39,.25),var(--shadow)}
+summary{
+  cursor:pointer;font-weight:700;list-style:none;
+  display:flex;align-items:center;gap:10px;
+  color:var(--accent2);
+}
+summary::-webkit-details-marker{display:none}
+summary::before{
+  content:"▸";font-size:12px;transition:transform .2s;
+  color:var(--accent);
+}
+details[open] summary::before{transform:rotate(90deg)}
+details p,details div{margin-top:12px;color:var(--muted);line-height:1.7}
+
+/* ===== Buttons & inputs ===== */
+button,input,select,textarea{
+  font:inherit;width:100%;padding:12px 14px;margin:7px 0;
+  border:1.5px solid var(--border);border-radius:12px;
+  background:var(--bg2);color:var(--text);
+  transition:all .2s var(--ease);
+}
+button{
+  cursor:pointer;font-weight:700;
+  background:linear-gradient(180deg,#1e2533,#161b24);
+  border-color:#2f3a4d;
+  box-shadow:0 4px 0 #0a0c10,0 6px 16px rgba(0,0,0,.35);
+  position:relative;top:0;
+}
+button:active{top:3px;box-shadow:0 1px 0 #0a0c10,0 2px 8px rgba(0,0,0,.3)}
+button.p{
+  background:linear-gradient(180deg,#d4a82a,#a87e1a);
+  color:#0a0c10;border-color:#e8c547;
+  box-shadow:0 4px 0 #6b4e0a,0 6px 20px rgba(201,162,39,.25);
+}
+button.p:active{box-shadow:0 1px 0 #6b4e0a,0 2px 8px rgba(201,162,39,.2)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button:not(:disabled):hover{filter:brightness(1.08)}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(201,162,39,.18);
+}
+textarea{min-height:90px;resize:vertical}
+label{display:block;cursor:pointer}
+label input{width:auto;margin-inline-end:10px;accent-color:var(--accent)}
+
+/* ===== Cover / logo ===== */
+.cover{
+  background:
+    linear-gradient(160deg,rgba(26,20,12,.9),rgba(12,10,8,.95)),
+    radial-gradient(ellipse at 50% 0%,#3a2a14 0%,transparent 60%);
+  border:1.5px solid #3a3020;
+  border-radius:20px;
+  padding:36px 20px 28px;margin-top:20px;text-align:center;
+  position:relative;overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.cover::after{
+  content:"";position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a227' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity:.6;pointer-events:none;
+}
+.cover:before{
+  content:"ملف رقم ٧";
+  position:absolute;top:12px;right:16px;
+  background:linear-gradient(135deg,#2a2010,#1a1508);
+  border:1px solid #4a3a20;border-radius:8px;
+  padding:3px 14px;font-weight:700;font-size:12px;
+  color:var(--accent);letter-spacing:1px;
+}
+.cover h1{
+  font-family:"Amiri",serif;font-size:64px;margin:8px 0 4px;
+  background:linear-gradient(180deg,#f0e6c8,#c9a227);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-shadow:0 4px 24px rgba(201,162,39,.3);
+  letter-spacing:4px;
+}
+.stamp{
+  display:inline-block;
+  border:3px double var(--danger);
+  color:var(--danger2);
+  padding:2px 18px;font-weight:800;
+  transform:rotate(-7deg);
+  font-size:18px;letter-spacing:2px;
+  background:rgba(192,57,43,.08);
+  border-radius:4px;
+}
+
+/* ===== Grid doors ===== */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.grid button{
+  margin:0;min-height:100px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-size:14px;
+  background:linear-gradient(165deg,#1a2030,#12161e);
+  border:1px solid #2a3344;
+  transition:transform .2s var(--ease),border-color .2s,box-shadow .2s;
+}
+.grid button:hover{
+  transform:translateY(-3px);
+  border-color:var(--accent);
+  box-shadow:0 8px 24px rgba(201,162,39,.15);
+}
+.grid button i{font-style:normal;font-size:32px;line-height:1.2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .grid button.wide{grid-column:1/-1}
-.story p{margin:4px 0 12px}.story h3{color:#c0271f}
-.role{background:#fff3a8;transform:rotate(-1deg)}
-.code{font-size:40px;letter-spacing:8px;text-align:center;direction:ltr;background:#fffdf5;border:3px dashed #231a14}
-progress{width:100%;accent-color:#c0271f}
-/* الملفات */
-.r1 details{background:#e3bd72;border-radius:0 12px 4px 4px;margin-top:32px}
-.r1 details:before{content:"سري";top:-24px;left:auto;right:0;width:auto;height:24px;border-radius:8px 8px 0 0;background:#e3bd72;color:#c0271f;padding:0 16px;margin:0;box-shadow:none;font-size:14px}
-/* خزنة الأدلة */
-html.r2{background:#2b3138}html.r2 body{background:repeating-linear-gradient(90deg,#2b3138 0 38px,#323a43 38px 40px)}
-.r2 details{background:#dfeaf0;border:2px solid #8fa3b0;border-top:16px solid #c0271f;border-radius:6px}.r2 details:before{display:none}
-/* المتعلقات */
-html.r3{background:#6b4226}html.r3 body{background:repeating-linear-gradient(#6b4226 0 126px,#3c2314 126px 140px)}
-.r3 .grid .c{margin:0;text-align:center;border-radius:12px;font-weight:700}.r3 .grid .c i{display:block;font-size:52px;font-style:normal}
-/* الاستجواب */
-html.r4{background:#0c0c0f}html.r4 body{background:radial-gradient(ellipse at 50% 0,#8d7a45,#0c0c0f 60%) fixed}
-.r4 .c{background:#1c1c22;color:#f4efe2;border:1px solid #6d6448;border-radius:14px}.r4 .c:before{display:none}
-.face{width:58px;height:58px;border-radius:50%;background:#e8c568;color:#231a14;font-size:28px;font-weight:700;display:grid;place-items:center;float:right;margin-left:12px}
-/* الشيفرة */
-html.r5{background:#04130a}html.r5 body{background:repeating-linear-gradient(#04130a 0 3px,#082013 3px 4px)}
-.r5 .c,.r5 input,.r5 button{background:#06180d;color:#5cff8d;border-color:#5cff8d;box-shadow:0 0 14px #5cff8d44}.r5 .c:before{display:none}
+
+/* ===== Story ===== */
+.story p{margin:6px 0 14px;color:var(--muted)}
+.story h3{color:var(--accent2);font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.story h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* ===== Role cards ===== */
+.role{
+  background:linear-gradient(165deg,#1e1a12,#18140e);
+  border-color:#3a3020;
+  transform:rotate(-.4deg);
+}
+.role h3{color:var(--accent2);margin-bottom:8px}
+
+/* ===== Code display ===== */
+.code{
+  font-size:42px;letter-spacing:10px;text-align:center;direction:ltr;
+  background:linear-gradient(180deg,#0d1218,#0a0e12);
+  border:2px dashed #2a3a2a;border-radius:16px;
+  color:#5cff8d;padding:20px;font-weight:800;
+  box-shadow:inset 0 0 30px rgba(92,255,141,.05),0 0 20px rgba(92,255,141,.08);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ===== Progress ===== */
+progress{
+  width:100%;height:10px;border-radius:6px;overflow:hidden;
+  appearance:none;background:var(--bg2);border:1px solid var(--border);
+}
+progress::-webkit-progress-bar{background:var(--bg2);border-radius:6px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
+progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
+
+/* ===== Room-specific details ===== */
+.r1 details{
+  background:linear-gradient(165deg,#1a2230,#141a24);
+  border-radius:0 14px 14px 14px;margin-top:28px;
+  border-color:#2a3a4c;
+}
+.r1 details:before{
+  content:"سري";display:block;
+  position:absolute;top:-26px;left:auto;right:0;
+  width:auto;height:26px;border-radius:10px 10px 0 0;
+  background:linear-gradient(135deg,#2a1a10,#1a1208);
+  color:var(--danger2);padding:0 16px;margin:0;
+  box-shadow:none;font-size:12px;font-weight:700;
+  border:1px solid #3a2a18;border-bottom:0;
+  line-height:26px;
+}
+
+.r2 details{
+  background:linear-gradient(165deg,#1a222a,#141a20);
+  border:1.5px solid #2a3a44;
+  border-top:14px solid var(--danger);
+  border-radius:8px;
+}
+.r2 details:before{display:none}
+
+.r3 .grid .c{
+  margin:0;text-align:center;border-radius:14px;font-weight:700;
+  background:linear-gradient(165deg,#1e1810,#16120c);
+  border-color:#3a2a1a;
+  padding:20px 12px;
+}
+.r3 .grid .c i{display:block;font-size:48px;font-style:normal;margin-bottom:8px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+
+.r4 .c{
+  background:linear-gradient(165deg,#14121a,#0e0c12);
+  color:#f0ebe0;border:1px solid #2a2430;border-radius:16px;
+}
+.r4 .c:before{display:none}
+.face{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(145deg,#e8c568,#c9a227);
+  color:#0a0c10;font-size:26px;font-weight:800;
+  display:grid;place-items:center;float:right;margin-left:14px;
+  box-shadow:0 4px 12px rgba(201,162,39,.3);
+  border:2px solid #3a2a10;
+}
+
+.r5 .c,.r5 input,.r5 button{
+  background:linear-gradient(165deg,#06140c,#04100a);
+  color:#5cff8d;border-color:#1a3a28;
+  box-shadow:0 0 20px rgba(92,255,141,.08);
+}
+.r5 .c:before{display:none}
+.r5 button.p{
+  background:linear-gradient(180deg,#1a4a30,#0e2a1a);
+  color:#5cff8d;border-color:#2a5a3a;
+  box-shadow:0 4px 0 #061a10,0 0 16px rgba(92,255,141,.15);
+}
+
+/* ===== Vote labels ===== */
+label.c{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;margin:8px 0;
+  transition:border-color .2s,background .2s;
+}
+label.c:hover,label.c:has(input:checked){
+  border-color:var(--accent);
+  background:linear-gradient(165deg,#1e1a12,#18140e);
+}
+
+/* ===== Animations ===== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.c,details,.cover,.grid button{
+  animation:fadeUp .4s var(--ease) both;
+}
+.grid button:nth-child(1){animation-delay:.05s}
+.grid button:nth-child(2){animation-delay:.1s}
+.grid button:nth-child(3){animation-delay:.15s}
+.grid button:nth-child(4){animation-delay:.2s}
+.grid button:nth-child(5){animation-delay:.25s}
+
+/* ===== Misc ===== */
+h1,h2,h3{margin:8px 0;line-height:1.4;font-weight:700}
+h2{font-size:1.25rem;color:var(--accent2)}
+a{color:var(--accent);text-decoration:none;font-weight:600}
+a:hover{color:var(--accent2)}
+small{color:var(--muted);font-size:.85em}
+.muted{color:var(--muted)}
+
+/* Link to all games */
+.home-link{
+  display:block;text-align:center;margin-top:28px;
+  color:var(--muted);font-weight:600;font-size:14px;
+  padding:10px;border-radius:10px;
+  transition:color .2s;
+}
+.home-link:hover{color:var(--accent)}
+
+/* Pass screen polish */
+.pass-name{font-size:1.4rem;color:var(--accent2);margin:8px 0}
+
+/* Result score */
+.score-high{border-color:var(--success)!important;box-shadow:0 0 0 1px rgba(39,174,96,.2),var(--shadow)}
 </style>
 </head>
 <body><main id="m"></main>
@@ -164,30 +495,30 @@ function draw(){
  const c=R&&CASES[R.c],solo=R&&R.max==1,inG=V=="turn"||V=="talk";let h="",title=PAGE[V]||"";
  document.documentElement.className=inG&&tab?"r"+tab:"";
  if(V=="home"){const last=Object.values(S.rooms).filter(r=>r.step!="res").pop();
-  h=`<div class="cover"><span class="stamp">سري للغاية</span><h1>خفايا</h1><div>${rank()} • ${S.xp} نقطة خبرة</div></div>`
+  h=`<div class="cover"><span class="stamp">سري للغاية</span><h1>خفايا</h1><div class="muted" style="margin-top:8px">${rank()} • ${S.xp} نقطة خبرة</div></div>`
   +(last?btn("▶ متابعة آخر قضية",`resume('${last.code}')`,"p"):"")
-  +`<div class="grid">${door("🕵️","اللعب الفردي","R=null;one=true;go('new')")}${door("👥","إنشاء غرفة","R=null;one=false;go('new')")}${door("🚪","دخول غرفة","go('join')")}${door("🗺️","خريطة المراحل","go('map')")}${door("🗄️","الغرف السابقة","go('old')","wide")}</div><a href="/" style="display:block;text-align:center;color:#231a14;font-weight:700">كل الألعاب</a>`}
+  +`<div class="grid">${door("🕵️","اللعب الفردي","R=null;one=true;go('new')")}${door("👥","إنشاء غرفة","R=null;one=false;go('new')")}${door("🚪","دخول غرفة","go('join')")}${door("🗺️","خريطة المراحل","go('map')")}${door("🗄️","الغرف السابقة","go('old')","wide")}</div><a href="/" class="home-link">كل الألعاب</a>`}
  if(V=="new")h=`<div class="c"><h2>${one?"تحقيق فردي":"غرفة جديدة"}</h2><input id="n" maxlength="20" placeholder="اسمك">
   <select id="max">${(one?[1]:[2,3,4,5,6,7,8]).map(n=>`<option value="${n}">عدد اللاعبين: ${n}</option>`).join("")}</select>
   <select id="case">${CASES.map((x,i)=>open(i)?`<option value="${i}">${x.t}</option>`:"").join("")}</select>
   <select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("ابدأ","create()","p")}</div>`;
- if(V=="join")h=`<div class="c"><h2>دخول غرفة</h2><p>الغرف محفوظة على هذا الهاتف فقط.</p><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","join()","p")}</div>`;
- if(V=="old")h=Object.values(S.rooms).map(r=>btn(`📁 ${CASES[r.c].t} - ${r.code}<br><small>${esc(r.names.join("، "))}</small>`,`resume('${r.code}')`)).join("")||`<div class="c">لا توجد غرف بعد.</div>`;
- if(V=="map"){const d=Object.keys(S.done).length;h=`<div class="c">التقدم ${Math.round(d/7*100)}%<progress max="7" value="${d}"></progress></div>`+STAGES.map((s,i)=>`<div class="c"><b>المرحلة ${i+1}: ${s}</b><br>${!CASES[i]?"قريبًا":CASES[i].t+(S.done[i]?" ✅":open(i)?" 🔓":" 🔒")}</div>`).join("")}
- if(V=="lobby")h=`<div class="c">رمز الغرفة</div><div class="code">${R.code}</div>${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.names.length<R.max?btn("أضف لاعبًا من هذا الهاتف",`go('join');$('code').value='${R.code}'`):""}${btn("بدء اللعبة","step('pass')","p",R.names.length<2)}`;
- if(V=="pass"||V=="vpass")h=`<div class="cover"><span class="stamp">للعين فقط</span><h2>مرّر الهاتف إلى ${esc(R.names[R.i])}</h2></div>${btn("أنا "+esc(R.names[R.i])+"، جاهز",`step('${V=="pass"?"turn":"vote"}')`,"p")}`;
+ if(V=="join")h=`<div class="c"><h2>دخول غرفة</h2><p class="muted" style="margin-bottom:12px">الغرف محفوظة على هذا الهاتف فقط.</p><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","join()","p")}</div>`;
+ if(V=="old")h=Object.values(S.rooms).map(r=>btn(`📁 ${CASES[r.c].t} - ${r.code}<br><small>${esc(r.names.join("، "))}</small>`,`resume('${r.code}')`)).join("")||`<div class="c muted">لا توجد غرف بعد.</div>`;
+ if(V=="map"){const d=Object.keys(S.done).length;h=`<div class="c">التقدم ${Math.round(d/7*100)}%<progress max="7" value="${d}"></progress></div>`+STAGES.map((s,i)=>`<div class="c"><b>المرحلة ${i+1}: ${s}</b><br><span class="muted">${!CASES[i]?"قريبًا":CASES[i].t+(S.done[i]?" ✅":open(i)?" 🔓":" 🔒")}</span></div>`).join("")}
+ if(V=="lobby")h=`<div class="c" style="text-align:center"><span class="muted">رمز الغرفة</span></div><div class="code">${R.code}</div>${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.names.length<R.max?btn("أضف لاعبًا من هذا الهاتف",`go('join');$('code').value='${R.code}'`):""}${btn("بدء اللعبة","step('pass')","p",R.names.length<2)}`;
+ if(V=="pass"||V=="vpass")h=`<div class="cover"><span class="stamp">للعين فقط</span><h2 class="pass-name">مرّر الهاتف إلى</h2><div style="font-size:1.6rem;font-weight:800;color:var(--accent2);margin:12px 0">${esc(R.names[R.i])}</div></div>${btn("أنا "+esc(R.names[R.i])+"، جاهز",`step('${V=="pass"?"turn":"vote"}')`,"p")}`;
  if(inG){const x=EX[R.c],talk=V=="talk";title=tab?DOORS[tab-1][1]:talk?"طاولة النقاش":"غرفة التحقيق";
   if(tab==0){h=`<h2>قضية: ${c.t}</h2>${story()}`
-   +(talk?`<div class="c">كل واحد يحكي شو عرف من دوره.<br>${R.names.map((n,i)=>`<b>${esc(n)}</b>: ${R.roles[i].map(r=>RN[r]).join("، ")}`).join("<br>")}</div>`:`<h3>${esc(R.names[R.i])}، هذا دورك. احكيه للكل بالنقاش</h3>`+R.roles[R.i].map(r=>card(r,c)).join(""))
+   +(talk?`<div class="c">كل واحد يحكي شو عرف من دوره.<br><br>${R.names.map((n,i)=>`<b style="color:var(--accent2)">${esc(n)}</b>: ${R.roles[i].map(r=>RN[r]).join("، ")}`).join("<br>")}</div>`:`<h3 style="color:var(--accent2);margin:16px 0 8px">${esc(R.names[R.i])}، هذا دورك. احكيه للكل بالنقاش</h3>`+R.roles[R.i].map(r=>card(r,c)).join(""))
    +`<div class="grid">${DOORS.map((d,k)=>door(d[0],d[1],`tab=${k+1};draw();scrollTo(0,0)`,k==4?"wide":"")).join("")}</div>`
    +(talk?btn("إغلاق النقاش وبدء التصويت","step('vpass')","p"):`<textarea placeholder="ملاحظاتك الخاصة" oninput="R.notes[R.i]=this.value;save()">${esc(R.notes[R.i]||"")}</textarea>`+(solo?btn("قدّم اتهامك","step('vote')","p"):btn("خلصت، أخفِ الشاشة","next()","p")))}
-  if(tab==1)h=x.f.map(f=>`<details><summary>📁 ${f[0]}</summary>${f[1]}</details>`).join("");
-  if(tab==2)h=`<div class="c">افتحوا أكياس الأدلة. بعضها حاسم وبعضها للتمويه.</div>`+c.e.map((e,k)=>`<details ${R.seen.includes(k)?"open":""} ontoggle="if(this.open)see(${k})"><summary>دليل ${k+1}: ${e[0]}</summary>${e[1]}</details>`).join("");
+  if(tab==1)h=x.f.map(f=>`<details><summary>📁 ${f[0]}</summary><p>${f[1]}</p></details>`).join("");
+  if(tab==2)h=`<div class="c muted">افتحوا أكياس الأدلة. بعضها حاسم وبعضها للتمويه.</div>`+c.e.map((e,k)=>`<details ${R.seen.includes(k)?"open":""} ontoggle="if(this.open)see(${k})"><summary>دليل ${k+1}: ${e[0]}</summary><p>${e[1]}</p></details>`).join("");
   if(tab==3)h=`<div class="grid">${x.i.map(t=>{const p=t.split(" ");return `<div class="c"><i>${p[0]}</i>${p.slice(1).join(" ")}</div>`}).join("")}</div>`;
-  if(tab==4)h=c.s.map((s,k)=>`<div class="c"><div class="face">${s[0][0]}</div><b>${s[0]}</b><br>${s[1]}<p>الدافع المحتمل: ${s[2]}<br>قال: «${s[3]}»</p>${R.seen.includes(100+k)?`<p>رده على المواجهة: «${s[5]}»</p>`:R.seen.includes(s[4])?btn("واجهه بالدليل",`ask(${k})`,"p"):`<small>افتح «${c.e[s[4]][0]}» بخزنة الأدلة حتى تواجهه.</small>`}</div>`).join("");
-  if(tab==5)h=`<div class="c">${c.q[0]}${R.diff==0?"<br>تلميح: "+c.q[2]:""}${R.solved?"<br><b>✔ انفتح القفل</b>":`<input id="ans" placeholder="الإجابة">${btn("تحقق","puzzle()")}`}</div><div class="c">حل الشيفرة شرط لإغلاق القضية.</div>`}
- if(V=="vote")h=`<h2>${esc(R.names[R.i])}، مين الفاعل؟</h2>${c.s.map((s,k)=>`<label class="c"><input type="radio" name="s" value="${k}">${s[0]}</label>`).join("")}<div class="c"><b>أدلتك</b>${c.e.map((e,k)=>`<label><input type="checkbox" name="e" value="${k}">${e[0]}</label>`).join("")}</div><textarea id="why" placeholder="تفسيرك">${esc(R.notes[R.i]||"")}</textarea>${btn("أرسل التصويت","vote()","p")}`;
- if(V=="res")h=`<div class="cover"><span class="stamp">أُغلقت القضية</span><h2>الفاعل: ${c.s[c.who][0]}</h2></div><div class="c">${c.end}</div>`+R.votes.map((v,i)=>({v,n:R.names[i],p:score(v)})).sort((a,b)=>b.p-a.p).map(x=>`<div class="c"><b>${esc(x.n)}: ${x.p} نقطة</b><br>اتهم ${c.s[x.v.s][0]} (${x.v.s==c.who?"صحيح":"خطأ"})<br>${esc(x.v.why)}</div>`).join("")+(R.bonus?`<div class="c">مكافأة المرحلة: 50 نقطة</div>`:"");
+  if(tab==4)h=c.s.map((s,k)=>`<div class="c"><div class="face">${s[0][0]}</div><b style="color:var(--accent2)">${s[0]}</b><br><span class="muted">${s[1]}</span><p>الدافع المحتمل: ${s[2]}<br>قال: «${s[3]}»</p>${R.seen.includes(100+k)?`<p style="color:#e8c547">رده على المواجهة: «${s[5]}»</p>`:R.seen.includes(s[4])?btn("واجهه بالدليل",`ask(${k})`,"p"):`<small class="muted">افتح «${c.e[s[4]][0]}» بخزنة الأدلة حتى تواجهه.</small>`}</div>`).join("");
+  if(tab==5)h=`<div class="c">${c.q[0]}${R.diff==0?"<br><br><span class="muted">تلميح: "+c.q[2]+"</span>":""}${R.solved?"<br><br><b style="color:#5cff8d">✔ انفتح القفل</b>":`<input id="ans" placeholder="الإجابة">${btn("تحقق","puzzle()")}`}</div><div class="c muted">حل الشيفرة شرط لإغلاق القضية.</div>`}
+ if(V=="vote")h=`<h2>${esc(R.names[R.i])}، مين الفاعل؟</h2>${c.s.map((s,k)=>`<label class="c"><input type="radio" name="s" value="${k}">${s[0]} — <span class="muted">${s[1]}</span></label>`).join("")}<div class="c"><b style="color:var(--accent2)">أدلتك</b>${c.e.map((e,k)=>`<label style="margin:8px 0;display:block"><input type="checkbox" name="e" value="${k}">${e[0]}</label>`).join("")}</div><textarea id="why" placeholder="تفسيرك">${esc(R.notes[R.i]||"")}</textarea>${btn("أرسل التصويت","vote()","p")}`;
+ if(V=="res")h=`<div class="cover"><span class="stamp">أُغلقت القضية</span><h2 style="color:var(--accent2);margin-top:16px">الفاعل: ${c.s[c.who][0]}</h2></div><div class="c">${c.end}</div>`+R.votes.map((v,i)=>({v,n:R.names[i],p:score(v)})).sort((a,b)=>b.p-a.p).map(x=>`<div class="c ${x.v.s==c.who?"score-high":""}"><b>${esc(x.n)}: ${x.p} نقطة</b><br>اتهم ${c.s[x.v.s][0]} (${x.v.s==c.who?"✅ صحيح":"❌ خطأ"})<br><span class="muted">${esc(x.v.why)}</span></div>`).join("")+(R.bonus?`<div class="c" style="border-color:var(--success);color:#5cff8d">مكافأة المرحلة: +50 نقطة</div>`:"");
  $("m").innerHTML=(V=="home"?"":`<div class="top">${btn("→","back()","back")}<b>${title}</b><span id="clock"></span></div>`)+h;tick()}
 let one=false;draw();
 </script>
