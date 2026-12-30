@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>خفايا</title>
+<title>كونان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -603,6 +603,8 @@ function tick(){
  if(!R||!R.end||!["pass","turn","talk"].includes(V)){e.textContent="";return}
  const s=Math.max(0,Math.ceil((R.end-Date.now())/1000));
  e.textContent=`⏳ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;e.className=s<=60?"low":"";
+ if(!s&&R.net){R.end=0;R.over=true;tab=0;V="vote";draw();return}
+ if(!s&&R.net){R.end=0;R.over=true;V="vote";tab=0;draw();return}
  if(!s){R.i=0;R.end=0;R.over=true;step("vpass");alert("خلص وقت القضية! يلا على التصويت")}}
 setInterval(tick,500);
 function go(v){V=v;save();draw();scrollTo(0,0)}
@@ -657,7 +659,7 @@ function draw(){
  const c=R&&CASES[R.c],solo=R&&R.max==1,inG=V=="turn"||V=="talk";let h="",title=PAGE[V]||"";
  document.documentElement.className=inG&&tab?"r"+tab:"";
  if(V=="home"){const last=Object.values(S.rooms).filter(r=>r.step!="res").pop();
-  h=`<div class="cover"><span class="stamp">سري للغاية</span><h1>خفايا</h1><div class="muted" style="margin-top:8px">${rank()} • ${S.xp} نقطة خبرة</div></div>`
+  h=`<div class="cover"><span class="stamp">سري للغاية</span><h1>كونان</h1><div class="muted" style="margin-top:8px">${rank()} • ${S.xp} نقطة خبرة</div></div>`
   +(last?btn("▶ متابعة آخر قضية",`resume('${last.code}')`,"p"):"")
   +`<div class="grid">${door("🕵️","اللعب الفردي","R=null;one=true;go('new')")}${door("👥","إنشاء غرفة","R=null;one=false;go('new')")}${door("🚪","دخول غرفة","go('join')")}${door("🗺️","خريطة المراحل","go('map')")}${door("🗄️","الغرف السابقة","go('old')","wide")}</div><a href="/" class="home-link">كل الألعاب</a>`}
  if(V=="new")h=`<div class="c"><h2>${one?"تحقيق فردي":"غرفة جديدة"}</h2><input id="n" maxlength="20" placeholder="اسمك">
@@ -780,7 +782,7 @@ draw();
   });
   m.querySelectorAll('.grid button').forEach((b,i)=>b.style.animationDelay=(i*45)+'ms');
   const foot=document.createElement('div');
-  if(!m.querySelector('#khFootnote')){foot.id='khFootnote';foot.textContent='خفايا  •  كل تفصيل قد يغيّر مجرى التحقيق';m.appendChild(foot);}
+  if(!m.querySelector('#khFootnote')){foot.id='khFootnote';foot.textContent='كونان  •  كل تفصيل قد يغيّر مجرى التحقيق';m.appendChild(foot);}
  };
  draw();
 })();
@@ -874,6 +876,135 @@ draw();
 <script>
 ["gesturestart","gesturechange","gestureend","dblclick"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+</script>
+<script>
+(()=>{
+let N=null,timer=0,ver=0,busy=false;
+const KEYN="kh_net",saved=()=>{try{return JSON.parse(localStorage.getItem(KEYN))||{}}catch(e){return{}}};
+const link=()=>location.origin+location.pathname+"?room="+N.code;
+async function api(a,d={}){
+ const r=await fetch("/api/k",{method:"POST",body:JSON.stringify({a,code:N&&N.code,token:N&&N.token,...d})});
+ const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function send(a,d){try{apply(await api(a,d))}catch(e){alert(e.message||"انقطع الاتصال")}}
+function apply(j){
+ const first=!N||!R||!R.net;N={code:j.code,token:j.token};
+ const s=saved();s[j.code]=j.token;try{localStorage.setItem(KEYN,JSON.stringify(s))}catch(e){}
+ if(!first&&j.v<ver)return;
+ const changed=first||j.v!=ver,old=first?{}:R,was=V;
+ R={net:true,code:j.code,me:j.me,c:j.c,diff:j.diff,max:j.max,names:j.names,roles:j.roles,v:2,seen:j.seen,asked:[],solved:j.solved,step:j.step,voted:j.voted,
+  votes:j.votes.filter(Boolean),i:j.me,w:j.me,notes:old.notes||[],fp:old.fp||0,end:j.step=="play"?Date.now()+j.left:0,over:j.left==0};
+ if(j.step=="res")R.names=j.names.filter((x,i)=>j.votes[i]);
+ let v=j.step=="lobby"?"onlobby":j.step=="res"?"res":j.voted[j.me]?"onwait":(was=="vote"||(j.left==0))?"vote":"turn";
+ if(v!=was){tab=0;V=v;draw();scrollTo(0,0)}
+ else if(changed){
+  const busyInput=document.activeElement&&document.activeElement.matches("input,textarea");
+  if(v!="vote"&&!busyInput)draw();else if(busyInput)return}
+ ver=j.v}
+function poll(){clearInterval(timer);timer=setInterval(async()=>{
+ if(!R||!R.net||busy)return;busy=true;
+ try{apply(await api("get"))}catch(e){}busy=false},2000)}
+window.onNew=()=>{R=null;go("onnew")};
+window.onJoinPage=(c="")=>{R=null;go("onjoin");$("code").value=c};
+window.onCreate=async()=>{try{N=null;const j=await api("create",{name:$("n").value,c:+$("case").value,diff:+$("diff").value});R=null;ver=0;apply(j);poll()}catch(e){alert(e.message||"تعذر الاتصال")}};
+window.onJoin=async()=>{try{const code=$("code").value.trim();N={code,token:saved()[code]};const j=await api("join",{name:$("n").value});R=null;ver=0;apply(j);poll()}catch(e){N=null;alert(e.message||"تعذر الاتصال")}};
+window.onStart=()=>send("start");
+window.onEnd=()=>send("end");
+window.onShare=async()=>{try{if(navigator.share)await navigator.share({title:"كونان",url:link()});else{await navigator.clipboard.writeText(link());alert("انتسخ الرابط")}}catch(e){}};
+const oSee=see;see=function(k){const had=R.seen.includes(k);oSee(k);if(R.net&&!had)send("see",{k})};
+const oPuz=puzzle;puzzle=function(){oPuz();if(R.net&&R.solved)send("solve")};
+const oVote=vote;vote=function(){
+ if(!R.net)return oVote();
+ const s=document.querySelector("[name=s]:checked"),ev=[...document.querySelectorAll("[name=e]:checked")].map(x=>+x.value),why=$("why").value.trim();
+ if(!s||!ev.length||!why)return alert("اختر المشتبه به ودليلًا واكتب تفسيرك");
+ document.activeElement.blur();send("vote",{s:+s.value,ev,why})};
+const oNext=next;next=function(){if(!R.net)return oNext();tab=0;V="vote";draw();scrollTo(0,0)};
+const oBack=back;back=function(){
+ if(!R||!R.net)return oBack();
+ if(V=="turn"&&tab){tab=0;draw()}else if(V=="vote"&&R.end>Date.now()){V="turn";draw()}
+ else{clearInterval(timer);R=null;go("home")}};
+const oDraw=draw;draw=function(){
+ oDraw();const m=$("m");
+ if(V=="home")m.querySelectorAll(".grid button").forEach(b=>{
+  if(b.textContent.includes("إنشاء غرفة"))b.onclick=onNew;
+  if(b.textContent.includes("دخول غرفة"))b.onclick=()=>onJoinPage()});
+ let h="";
+ if(V=="onnew")h=`<div class="c"><h2>غرفة أونلاين</h2><input id="n" maxlength="20" placeholder="اسمك"><select id="case">${CASES.map((x,i)=>`<option value="${i}">${x.t}</option>`).join("")}</select><select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("أنشئ الغرفة","onCreate()","p")}</div>`;
+ if(V=="onjoin")h=`<div class="c"><h2>دخول غرفة</h2><input id="code" inputmode="numeric" placeholder="رمز الغرفة"><input id="n" maxlength="20" placeholder="اسمك">${btn("انضم","onJoin()","p")}</div>`;
+ if(V=="onlobby")h=`<div class="code">${R.code}</div>${btn("📤 شارك رابط الدعوة","onShare()","p")}${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.me==0?btn("بدء اللعبة","onStart()","p",R.names.length<2):"<div class='c muted'>بانتظار صاحب الغرفة…</div>"}`;
+ if(V=="onwait")h=`<div class="c">بانتظار تصويت الباقين</div>${R.names.map((n,i)=>`<div class="c">${R.voted[i]?"✅":"⏳"} ${esc(n)}</div>`).join("")}${R.me==0?btn("أظهر النتيجة بدون المتأخرين","onEnd()"):""}`;
+ m.insertAdjacentHTML("beforeend",h)};
+const q=new URLSearchParams(location.search).get("room");
+if(q&&/^\d{6}$/.test(q)){
+ if(saved()[q]){N={code:q,token:saved()[q]};api("get").then(j=>{R=null;ver=0;apply(j);poll()}).catch(()=>{N=null;onJoinPage(q)})}
+ else onJoinPage(q)}
+else draw();
+})();
+</script>
+<script>
+(()=>{
+Object.assign(PAGE,{onl:"لعب أونلاين",olobby:"غرفة الانتظار",wait:"بانتظار الباقين"});
+let net=null,busy=false,mode="create";
+const q=new URLSearchParams(location.search).get("room");
+const load=()=>{try{return JSON.parse(localStorage.getItem("kh_net"))}catch(e){return null}};
+const api=async b=>{
+ const r=await fetch("/kh/api",{method:"POST",body:JSON.stringify({...net,...b})}),d=await r.json();
+ if(d.error)throw Error(d.error);return d};
+function apply(d,force){
+ const same=R&&R.net&&R.code==d.code;
+ const view=d.step=="lobby"?"olobby":d.step=="res"?"res":d.voted?"wait":V=="vote"?"vote":"turn";
+ if(!force&&same&&R.ver==d.ver&&view==V)return;
+ const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+ if(!force&&same&&view==V&&(V=="vote"||typing))return;
+ if(view!=V)tab=0;
+ R={notes:same?R.notes:[],fp:same?R.fp:0,...d,net:true,w:d.i,v:2,max:8,over:!d.left,end:d.step=="play"&&d.left?Date.now()+d.left:0};
+ V=view;draw()}
+async function act(b){
+ try{const d=await api(b);net={code:d.code,token:d.token};
+  try{localStorage.setItem("kh_net",JSON.stringify(net))}catch(e){}
+  apply(d,!["see","solve"].includes(b.a))}
+ catch(e){alert(e.message||"تعذر الاتصال بالسيرفر")}}
+setInterval(async()=>{
+ if(!net||!R?.net||R.step=="res"||busy)return;busy=true;
+ try{const code=net.code,d=await api({a:"get"});if(R?.net&&R.code==code)apply(d)}catch(e){}
+ busy=false},1500);
+window.onl=m=>{mode=m;R=null;tab=0;V="onl";draw()};
+window.okCreate=()=>{net={};act({a:"create",name:$("n").value,c:+$("case").value,diff:+$("diff").value})};
+window.okJoin=()=>{net={};act({a:"join",code:$("code").value.trim(),name:$("n").value})};
+window.okStart=()=>act({a:"start"});
+window.okEnd=()=>act({a:"end"});
+window.share=()=>{
+ const url=location.origin+location.pathname+"?room="+R.code;
+ if(navigator.share)navigator.share({title:"كونان",text:"تعال حقق معنا",url}).catch(()=>{});
+ else navigator.clipboard.writeText(url).then(()=>alert("انتسخ الرابط")).catch(()=>prompt("انسخ الرابط",url))};
+const oSee=see,oPuz=puzzle,oVote=vote,oNext=next,oBack=back;
+see=k=>{if(!R.net)return oSee(k);if(!R.seen.includes(k)){R.seen.push(k);draw();act({a:"see",k})}};
+puzzle=()=>{oPuz();if(R.net&&R.solved)act({a:"solve"})};
+next=()=>{if(!R.net)return oNext();V="vote";tab=0;draw();scrollTo(0,0)};
+vote=()=>{if(!R.net)return oVote();
+ const s=document.querySelector("[name=s]:checked"),ev=[...document.querySelectorAll("[name=e]:checked")].map(x=>+x.value),why=$("why").value.trim();
+ if(!s||!ev.length||!why)return alert("اختر المشتبه به ودليلًا واكتب تفسيرك");
+ act({a:"vote",s:+s.value,ev,why})};
+back=()=>{
+ if(!R?.net&&V!="onl")return oBack();
+ if(tab){tab=0;draw()}else if(V=="vote"){V="turn";draw()}else{R=null;V="home";draw()}};
+const prev=draw;
+draw=function(){
+ prev();const m=$("m"),add=h=>m.insertAdjacentHTML("beforeend",h);
+ if(V=="home"){
+  m.querySelectorAll(".grid button").forEach(b=>{const f=b.getAttribute("onclick")||"";
+   if(f.includes("one=false"))b.setAttribute("onclick","onl('create')");
+   if(f.includes("go('join')"))b.setAttribute("onclick","onl('join')")});
+  const s=load();if(s?.code)add(btn("▶ رجوع للغرفة "+esc(s.code),"resumeNet()"))}
+ if(V=="onl")add(`<div class="c"><h2>${mode=="create"?"غرفة أونلاين":"دخول غرفة"}</h2><input id="n" maxlength="20" placeholder="اسمك">`+(mode=="create"
+  ?`<select id="case">${CASES.map((x,i)=>`<option value="${i}">${x.t}</option>`).join("")}</select><select id="diff">${DIFF.map((d,i)=>`<option value="${i}" ${i==2?"selected":""}>${d}</option>`).join("")}</select>${btn("أنشئ الغرفة","okCreate()","p")}`
+  :`<input id="code" inputmode="numeric" placeholder="رمز الغرفة" value="${esc(q||"")}">${btn("انضم","okJoin()","p")}`)+`</div>`);
+ if(V=="olobby")add(`<div class="code">${R.code}</div>${btn("📤 شارك رابط الدعوة","share()","p")}${R.names.map(n=>`<div class="c">🕵️ ${esc(n)}</div>`).join("")}${R.i==0?btn("بدء اللعبة","okStart()","p",R.names.length<2):"<div class='c muted'>بانتظار صاحب الغرفة</div>"}`);
+ if(V=="wait")add(`<div class="c">وصل تصويتك. صوّت ${R.count} من ${R.names.length}.</div>${R.i==0?btn("أنهِ التصويت وأظهر النتيجة","okEnd()"):""}`);
+ if(R?.net&&V=="turn")m.querySelectorAll('[onclick="next()"]').forEach(b=>b.textContent="قدّم اتهامك")};
+window.resumeNet=()=>{net=load();act({a:"get"})};
+const saved=load();
+if(q){if(saved?.code==q)resumeNet();else onl("join")}else draw();
+})();
 </script>
 </body>
 </html> 
