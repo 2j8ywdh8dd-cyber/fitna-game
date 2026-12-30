@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>لُقطة</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -254,6 +254,12 @@ h2:after{bottom:11px;left:13px;border-top:0;border-right:0;transform:rotate(6deg
 .fade-in{animation:fadeIn .5s ease both}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
+<style>*{touch-action:pan-x pan-y!important;-webkit-text-size-adjust:100%}input,textarea,select{font-size:16px!important}html,body{overflow-x:hidden}</style>
+<script>
+["gesturestart","gesturechange","gestureend","dblclick"].forEach(t=>window.addEventListener(t,e=>e.preventDefault(),{passive:false,capture:true}));
+["touchstart","touchmove"].forEach(t=>window.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false,capture:true}));
+window.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+</script>
 </head>
 <body>
 <div class="float-dot d1"></div>
@@ -303,9 +309,10 @@ const SFX={
 
 async function call(act,body={}){
   const n=++seq;
-  const res=await fetch('/api/l/'+act,{method:'POST',body:JSON.stringify({...me,...body})});
+  const res=await fetch('/api/l/'+act,{method:'POST',body:JSON.stringify({...me,...body,...(act==='start'?{seen:lqSeen()}:{})})});
   const d=await res.json();
   if(!res.ok)throw Object.assign(new Error(d.error),{s:res.status});
+  if(d.q){const l=lqSeen();if(!l.includes(d.q))try{localStorage.setItem('lq_seen',JSON.stringify([...l,d.q].slice(-32)))}catch(e){}}
   if(d.phase&&n===seq){V=d;draw()}
   return d;
 }
@@ -465,6 +472,7 @@ async function poll(){
   setTimeout(poll,1200);
 }
 home();poll();
+function lqSeen(){try{return JSON.parse(localStorage.getItem('lq_seen'))||[]}catch(e){return[]}}
 </script>
 </body>
 </html>
