@@ -1236,6 +1236,54 @@ function luqtaApi(url,b){
   };
 }
 
+const conanRooms=new Map();
+function conanApi(b){
+  const num=(v,max)=>Math.min(max,Math.max(0,parseInt(v,10)||0));
+  const name=String(b.name||'').trim().slice(0,20);
+  const fail=m=>[400,{error:m}];
+  let code=String(b.code||''),r=conanRooms.get(code),token=String(b.token||'');
+  if(b.a==='create'){
+    if(!name)return fail('اكتب اسمك');
+    for(const [k,x] of conanRooms)if(Date.now()-x.t>6*3600e3)conanRooms.delete(k);
+    if(conanRooms.size>500)return fail('السيرفر مشغول');
+    do code=String(crypto.randomInt(100000,1000000));while(conanRooms.has(code));
+    token=crypto.randomBytes(12).toString('hex');
+    r={c:num(b.c,999),diff:num(b.diff,3),players:[{name,token}],step:'lobby',seen:[],solved:false,roles:null,end:0,ver:1,t:Date.now()};
+    conanRooms.set(code,r);
+  }
+  if(!r)return fail('الغرفة غير موجودة أو انتهت');
+  if(b.a==='join'){
+    if(r.step!=='lobby')return fail('اللعبة بدأت');
+    if(!name||r.players.some(p=>p.name===name))return fail('اكتب اسمًا غير مكرر');
+    if(r.players.length>=8)return fail('الغرفة ممتلئة');
+    token=crypto.randomBytes(12).toString('hex');
+    r.players.push({name,token});r.ver++;
+  }
+  const i=r.players.findIndex(p=>p.token===token);
+  if(i<0)return fail('لست ضمن هذه الغرفة');
+  const me=r.players[i];
+  const finish=()=>{if(r.players.some(p=>p.vote))r.step='res';};
+  if(b.a==='start'&&i===0&&r.step==='lobby'&&r.players.length>1){
+    const n=r.players.length,d=[...Array(Math.max(7,n)).keys()];
+    for(let k=d.length-1;k>0;k--){const j=crypto.randomInt(k+1);[d[k],d[j]]=[d[j],d[k]];}
+    r.roles=r.players.map((p,x)=>d.filter((v,j)=>j%n===x));
+    r.step='play';r.end=Date.now()+30*60000;r.ver++;
+  }
+  if(r.step==='play'){
+    if(b.a==='see'){const k=num(b.k,200);if(!r.seen.includes(k)){r.seen.push(k);r.ver++;}}
+    if(b.a==='solve'&&!r.solved){r.solved=true;r.ver++;}
+    if(b.a==='vote'&&!me.vote){
+      me.vote={s:num(b.s,10),ev:(Array.isArray(b.ev)?b.ev:[]).slice(0,10).map(x=>num(x,20)),why:String(b.why||'').slice(0,300)};
+      r.ver++;if(r.players.every(p=>p.vote))finish();
+    }
+    if(b.a==='end'&&i===0){finish();r.ver++;}
+  }
+  const res=r.step==='res',list=res?r.players.filter(p=>p.vote):r.players;
+  return [200,{code,token,i,c:r.c,diff:r.diff,step:r.step,names:list.map(p=>p.name),votes:res?list.map(p=>p.vote):[],
+    voted:!!me.vote,count:r.players.filter(p=>p.vote).length,seen:r.seen,solved:r.solved,roles:r.roles,
+    left:Math.max(0,r.end-Date.now()),ver:r.ver}];
+}
+
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
 
@@ -1248,6 +1296,16 @@ http.createServer((req,res)=>{
     res.end(d);
   };
 
+  // ===== كونان: لعب أونلاين =====
+  if(url==='/kh/api'&&req.method==='POST'){
+    let body='';
+    req.on('data',d=>{body+=d;if(body.length>5000)req.destroy();});
+    req.on('end',()=>{
+      try{const [st,out]=conanApi(JSON.parse(body));send(st,JSON.stringify(out));}
+      catch(e){send(400,JSON.stringify({error:'طلب غير صالح'}));}
+    });
+    return;
+  }
   if(req.method==='GET'){
     // صورك الخاصة: حطها بمجلد img جنب server.js
     const pic=url.match(/^\/img\/([\w-]+)\.(jpg|jpeg|png|webp)$/i);
@@ -1255,7 +1313,7 @@ http.createServer((req,res)=>{
       try{ return send(200,fs.readFileSync(path.join(__dirname,'img',pic[1]+'.'+pic[2])),'image/'+pic[2].toLowerCase().replace('jpg','jpeg')); }
       catch(e){ return send(404,'404','text/plain'); }
     }
-    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html','/who':'who.html','/luqta':'luqta.html','/khafaya':'khafaya.html'}[url];
+    const f={'/':'index.html','/admin':'admin.html','/spy':'spy.html','/who':'who.html','/luqta':'luqta.html','/khafaya':'khafaya.html','/conan':'khafaya.html'}[url];
     try{
       return f
         ?send(200,fs.readFileSync(path.join(__dirname,f)),'text/html')
